@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modal open and close, pure CSS and JS</title>
+  <style>
+/*
+ * Modal open and close: pure CSS. The state lives on the root as data-open and data-sent; the dialog,
+ * the backdrop, the team card's two subtexts and the status all follow from those attributes.
+ * Motion sits inside no-preference, so reduced motion switches states at once.
+ */
+
+.mo {
+  --mo-d-fast: var(--duration-fast, 150ms);
+  --mo-d-base: var(--duration-base, 250ms);
+  --mo-d-slow: var(--duration-slow, 450ms);
+  --mo-d-instant: var(--duration-instant, 60ms);
+  --mo-ease-entrance: var(--ease-entrance, cubic-bezier(0.22, 1, 0.36, 1));
+  --mo-ease-exit: var(--ease-exit, cubic-bezier(0.7, 0, 0.84, 0));
+  --mo-travel: var(--travel-md, 8px);
+  position: relative;
+  display: flex;
+  height: 340px;
+  width: min(420px, var(--motion-w, 420px));
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  color: var(--foreground, #111);
+}
+
+/* ---- the page behind the dialog ---- */
+.mo-page {
+  width: min(300px, var(--motion-w, 300px));
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 12px;
+  background: var(--card, #fff);
+  padding: 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+.mo-title { margin: 0; font-size: 14px; font-weight: 600; }
+
+.mo-sub {
+  display: grid;
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary, #666);
+}
+.mo-sub > span { grid-area: 1 / 1; }
+
+.mo-members { display: flex; flex-direction: column; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.mo-member { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mo-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-muted, #f4f4f4);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary, #666);
+}
+.mo-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mo-who { min-width: 0; flex: 1; }
+.mo-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.mo-email { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-secondary, #666); }
+.mo-role { flex: none; font-size: 12px; color: var(--text-tertiary, #888); }
+
+/* ---- buttons ---- */
+.mo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mo-btn:focus-visible,
+.mo-icon-btn:focus-visible,
+.mo-input:focus-visible,
+.mo-seg-btn:focus-visible { outline: 2px solid var(--primary, #2563eb); outline-offset: 2px; }
+.mo-btn-dark { background: var(--dark, #171717); color: var(--dark-foreground, #fff); }
+.mo-btn-plain { background: transparent; color: var(--foreground, #111); }
+.mo-btn-plain:hover { background: var(--bg-subtle, #f5f5f5); }
+.mo-btn-full { width: 100%; margin-top: 16px; }
+.mo-icon { width: 16px; height: 16px; flex: none; }
+
+/* ---- the click area behind the dialog; it only takes clicks while open ---- */
+.mo-backdrop { position: absolute; inset: 0; }
+
+/* ---- the dialog ---- */
+.mo-holder {
+  position: absolute;
+  left: 50px;
+  top: 26px;
+  width: min(320px, var(--motion-w, 320px));
+  pointer-events: none;
+}
+
+.mo-dialog {
+  position: relative;
+  border-radius: 12px;
+  background: var(--popover, #fff);
+  padding: 16px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 12px 32px rgb(0 0 0 / 0.14);
+  opacity: 0;
+  scale: 0.96;
+  translate: 0 var(--mo-travel);
+  pointer-events: none;
+}
+.mo[data-open] .mo-dialog {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.mo-icon-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--foreground, #111);
+  cursor: pointer;
+}
+.mo-icon-btn:hover { background: var(--bg-subtle, #f5f5f5); }
+
+.mo-h { margin: 0; padding-right: 32px; font-size: 16px; font-weight: 600; }
+.mo-lede { margin: 8px 0 0; font-size: 14px; color: var(--text-secondary, #666); }
+
+.mo-field { display: block; margin-top: 16px; }
+.mo-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; }
+.mo-input {
+  width: 100%;
+  height: 36px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-control, #d4d4d4);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: var(--background, #fff);
+  color: var(--foreground, #111);
+  font: inherit;
+  font-size: 14px;
+}
+
+.mo-role-label { margin: 20px 0 0; font-size: 13px; font-weight: 500; }
+
+/* the role choice: a segmented control, one radio per option */
+.mo-seg {
+  display: flex;
+  margin-top: 8px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--bg-muted, #f4f4f4);
+}
+.mo-seg-btn {
+  flex: 1;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-secondary, #666);
+  cursor: pointer;
+}
+.mo-seg-btn[aria-checked="true"] {
+  background: var(--card, #fff);
+  color: var(--foreground, #111);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.mo-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+.mo-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- states ---- */
+/* the two subtexts swap: the one for the current state shows */
+.mo-sub-a,
+.mo-sub-b { opacity: 0; translate: 0 4px; filter: blur(2px); }
+.mo:not([data-sent]) .mo-sub-a,
+.mo[data-sent] .mo-sub-b { opacity: 1; translate: 0 0; filter: none; }
+
+/* the backdrop takes clicks only while the dialog is open */
+.mo-backdrop { pointer-events: none; }
+.mo[data-open] .mo-backdrop { pointer-events: auto; }
+
+/* ---- motion: only when the user has not asked for less ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .mo-sub > span {
+    transition: opacity var(--mo-d-fast) var(--mo-ease-exit), filter var(--mo-d-fast) var(--mo-ease-exit), translate var(--mo-d-fast) var(--mo-ease-exit);
+  }
+  .mo:not([data-sent]) .mo-sub-a,
+  .mo[data-sent] .mo-sub-b {
+    transition: opacity var(--mo-d-base) var(--mo-ease-entrance) var(--mo-d-instant), filter var(--mo-d-base) var(--mo-ease-entrance) var(--mo-d-instant), translate var(--mo-d-base) var(--mo-ease-entrance) var(--mo-d-instant);
+  }
+
+  .mo-dialog {
+    transition: opacity var(--mo-d-fast) var(--mo-ease-exit), scale var(--mo-d-fast) var(--mo-ease-exit), translate var(--mo-d-fast) var(--mo-ease-exit);
+  }
+  .mo[data-open] .mo-dialog {
+    transition: opacity var(--mo-d-slow) var(--mo-ease-entrance), scale var(--mo-d-slow) var(--mo-ease-entrance), translate var(--mo-d-slow) var(--mo-ease-entrance);
+  }
+
+  .mo-btn,
+  .mo-icon-btn,
+  .mo-seg-btn { transition: background-color var(--mo-d-fast) var(--mo-ease-entrance); }
+}
+
+/* reduced motion: every state changes at once */
+@media (prefers-reduced-motion: reduce) {
+  .mo *, .mo *::before, .mo *::after { transition: none !important; }
+}
+
+/* ---- dark: the surfaces come from the page's tokens; these only fix the shadow ---- */
+.dark .mo-dialog { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 12px 32px rgb(0 0 0 / 0.5); }
+
+/* ---- demo page only ---- */
+.mo-demo { margin: 0; padding: 32px 16px; min-height: 100vh; background: #f6f6f5; font-family: system-ui, sans-serif; color: #171717; }
+.mo-demo h1 { margin: 0 0 4px; font-size: 20px; }
+.mo-demo .mo-lede-page { margin: 0 0 24px; font-size: 14px; color: #555; }
+.mo-demo .mo-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); justify-items: center; }
+.mo-demo figure { margin: 0; }
+.mo-demo figcaption { margin-bottom: 4px; font-size: 13px; color: #555; text-align: center; }
+</style>
+  <script>
+/*
+ * Modal open and close, plain JavaScript. It keeps the open and sent state, the role, the focus
+ * moves and the Escape key, and writes data-open and data-sent on the root. The look and the
+ * motion are in modal-open-close.css.
+ */
+(function () {
+  "use strict";
+
+  // The loop: closed, open, closed and sent, sent, closed again. ms is how long each step stays.
+  var STEPS = [
+    { open: false, sent: false, ms: 1100 },
+    { open: true, sent: false, ms: 1700 },
+    { open: false, sent: true, ms: 900 },
+    { open: false, sent: true, ms: 1500 },
+    { open: false, sent: false, ms: 900 },
+  ];
+
+  var SENT_TEXT = "Invite sent to daniel.okafor@wunderui.com";
+
+  function init(root) {
+    if (!root) return null;
+    if (root.__modal) return root.__modal;
+
+    var auto = root.getAttribute("data-mode") === "auto";
+    var trigger = root.querySelector("[data-trigger]");
+    var backdrop = root.querySelector("[data-backdrop]");
+    var dialog = root.querySelector("[data-dialog]");
+    var input = root.querySelector("[data-input]");
+    var closeBtns = root.querySelectorAll("[data-close]");
+    var sendBtn = root.querySelector("[data-send]");
+    var segButtons = root.querySelectorAll("[data-role]");
+    var subA = root.querySelector(".mo-sub-a");
+    var subB = root.querySelector(".mo-sub-b");
+    var live = root.querySelector("[data-live]");
+
+    var state = { open: false, sent: false, role: "editor" };
+    var loopTimer = null;
+    var running = false;
+    var frame = 0;
+
+    /** Writes the state to the DOM. */
+    function render() {
+      var open = auto ? STEPS[frame].open : state.open;
+      var sent = auto ? STEPS[frame].sent : state.sent;
+
+      root.toggleAttribute("data-open", open);
+      root.toggleAttribute("data-sent", sent);
+      dialog.toggleAttribute("inert", !open);
+
+      // the two team subtexts: only the one for the current state is read
+      subA.setAttribute("aria-hidden", String(sent));
+      subB.setAttribute("aria-hidden", String(!sent));
+
+      for (var i = 0; i < segButtons.length; i++) {
+        var checked = segButtons[i].getAttribute("data-role") === state.role;
+        segButtons[i].setAttribute("aria-checked", String(checked));
+        segButtons[i].tabIndex = checked ? 0 : -1;
+      }
+
+      if (live) live.textContent = !auto && state.sent ? SENT_TEXT : "";
+    }
+
+    // ---- the auto loop ----
+    function loop() {
+      if (!running) return;
+      render();
+      loopTimer = window.setTimeout(function () {
+        frame = (frame + 1) % STEPS.length;
+        loop();
+      }, STEPS[frame].ms);
+    }
+
+    function play() {
+      if (!auto || running) return;
+      running = true;
+      loop();
+    }
+
+    function pause() {
+      running = false;
+      window.clearTimeout(loopTimer);
+      loopTimer = null;
+    }
+
+    // ---- the interactive dialog ----
+    function openDialog() {
+      if (auto) return;
+      state.sent = false;
+      state.open = true;
+      render();
+      input.focus();
+    }
+
+    function closeDialog() {
+      if (auto || !state.open) return;
+      state.open = false;
+      render();
+      trigger.focus();
+    }
+
+    function sendInvite() {
+      if (auto) return;
+      state.sent = true;
+      state.open = false;
+      render();
+      trigger.focus();
+    }
+
+    function setRole(role) {
+      if (auto) return;
+      state.role = role;
+      render();
+    }
+
+    // ---- events ----
+    trigger.addEventListener("click", openDialog);
+    backdrop.addEventListener("click", closeDialog);
+    for (var c = 0; c < closeBtns.length; c++) closeBtns[c].addEventListener("click", closeDialog);
+    sendBtn.addEventListener("click", sendInvite);
+
+    for (var s = 0; s < segButtons.length; s++) {
+      segButtons[s].addEventListener("click", function () {
+        setRole(this.getAttribute("data-role"));
+      });
+    }
+
+    // arrow keys move the role choice, as in a radio group
+    root.querySelector("[data-seg]").addEventListener("keydown", function (event) {
+      if (auto) return;
+      var keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      if (!(event.key in keys)) return;
+      event.preventDefault();
+      var list = Array.prototype.slice.call(segButtons);
+      var index = list.findIndex(function (b) {
+        return b.getAttribute("data-role") === state.role;
+      });
+      var next = list[(index + keys[event.key] + list.length) % list.length];
+      setRole(next.getAttribute("data-role"));
+      next.focus();
+    });
+
+    // Escape closes the dialog while it is open
+    window.addEventListener("keydown", function (event) {
+      if (!auto && state.open && event.key === "Escape") closeDialog();
+    });
+
+    // ---- start ----
+    if (auto) {
+      render();
+      if (!root.hasAttribute("data-paused")) play();
+    } else {
+      render();
+    }
+
+    var api = { play: play, pause: pause };
+    root.__modal = api;
+    return api;
+  }
+
+  function initAll() {
+    var roots = document.querySelectorAll("[data-modal-open-close]");
+    for (var i = 0; i < roots.length; i++) init(roots[i]);
+  }
+
+  window.ModalOpenClose = { init: init, initAll: initAll };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAll);
+  else initAll();
+})();
+</script>
+</head>
+<body class="mo-demo">
+  <!-- icon sprite: close, invite and send from @hugeicons/core-free-icons 4.4.0 -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none">
+      <path d="M18.9991 19L5 5.00098" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+      <path d="M19 5L5.00092 18.999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-invite" viewBox="0 0 24 24" fill="none">
+      <path d="M3 20.5002C3.28417 16.8058 6.3 13.7193 10.0008 13.5379C10.3134 13.5226 10.6446 13.5097 11 13.5L11.995 13.5663C12.6939 13.6129 13.3665 13.7543 14 13.9777" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+      <path d="M18 15.5V21.5M21 18.5L15 18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+      <circle cx="11" cy="6.5" r="4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none">
+      <path d="M22 12.5C22 12.0086 21.9947 11.0172 21.9842 10.5244C21.9189 7.45883 21.8862 5.92606 20.7551 4.79063C19.6239 3.6552 18.0497 3.61565 14.9012 3.53654C12.9607 3.48778 11.0393 3.48778 9.09882 3.53653C5.95033 3.61563 4.37608 3.65518 3.24495 4.79062C2.11382 5.92605 2.08114 7.45882 2.01576 10.5243C1.99474 11.51 1.99475 12.4899 2.01577 13.4756C2.08114 16.5411 2.11383 18.0739 3.24496 19.2093C4.37608 20.3448 5.95033 20.3843 9.09883 20.4634C9.90159 20.4836 10.7011 20.4954 11.5 20.4989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+      <path d="M2 6L8.91302 9.92462C11.4387 11.3585 12.5613 11.3585 15.087 9.92462L22 6" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" />
+      <path d="M22 17.5L14 17.5M22 17.5C22 16.7998 20.0057 15.4915 19.5 15M22 17.5C22 18.2002 20.0057 19.5085 19.5 20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+  </svg>
+
+  <h1>Invite dialog</h1>
+  <p class="mo-lede-page">Open the dialog, then close it with the X, Cancel, the backdrop or Escape, or send the invite.</p>
+
+  <div class="mo-grid">
+    <figure>
+      <figcaption>Interactive</figcaption>
+      <section class="mo" data-modal-open-close data-mode="interactive" aria-label="Invite dialog">
+        <div class="mo-page">
+          <p class="mo-title">Team</p>
+          <p class="mo-sub"><span class="mo-sub-a" aria-hidden="false">2 members</span><span class="mo-sub-b" aria-hidden="true">2 members · 1 invite pending</span></p>
+          <ul class="mo-members">
+            <li class="mo-member">
+              <span class="mo-avatar" aria-hidden="true">NL<img src="/avatars/05.png" alt=""></span>
+              <span class="mo-who"><p class="mo-name">Nora Lindgren</p><p class="mo-email">nora.lindgren@wunderui.com</p></span>
+              <span class="mo-role">Owner</span>
+            </li>
+            <li class="mo-member">
+              <span class="mo-avatar" aria-hidden="true">PR<img src="/avatars/14.png" alt=""></span>
+              <span class="mo-who"><p class="mo-name">Priya Raman</p><p class="mo-email">priya.raman@wunderui.com</p></span>
+              <span class="mo-role">Editor</span>
+            </li>
+          </ul>
+          <button type="button" class="mo-btn mo-btn-dark mo-btn-full" data-trigger><svg class="mo-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-invite"/></svg>Invite teammates</button>
+        </div>
+
+        <div class="mo-backdrop" data-backdrop aria-hidden="true"></div>
+
+        <div class="mo-holder">
+          <div class="mo-dialog" role="dialog" aria-modal="true" aria-labelledby="mo-title-1" data-dialog inert>
+            <button type="button" class="mo-icon-btn" aria-label="Close" data-close><svg class="mo-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+            <h2 class="mo-h" id="mo-title-1">Invite to WunderUI</h2>
+            <p class="mo-lede">They get access to all projects.</p>
+
+            <div class="mo-field">
+              <label class="mo-label" for="mo-email-1">Email</label>
+              <input id="mo-email-1" class="mo-input" type="email" spellcheck="false" value="daniel.okafor@wunderui.com" data-input>
+            </div>
+
+            <p class="mo-role-label" id="mo-role-1">Role</p>
+            <div class="mo-seg" role="radiogroup" aria-labelledby="mo-role-1" data-seg>
+              <button type="button" class="mo-seg-btn" role="radio" aria-checked="false" tabindex="-1" data-role="viewer">Viewer</button>
+              <button type="button" class="mo-seg-btn" role="radio" aria-checked="true" tabindex="0" data-role="editor">Editor</button>
+              <button type="button" class="mo-seg-btn" role="radio" aria-checked="false" tabindex="-1" data-role="admin">Admin</button>
+            </div>
+
+            <div class="mo-actions">
+              <button type="button" class="mo-btn mo-btn-plain" data-close>Cancel</button>
+              <button type="button" class="mo-btn mo-btn-dark" data-send><svg class="mo-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg>Send invite</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="mo-live" aria-live="polite" data-live></p>
+      </section>
+    </figure>
+
+    <figure>
+      <figcaption>Auto loop: no interaction</figcaption>
+      <section class="mo" data-modal-open-close data-mode="auto" inert aria-label="Invite dialog, looping example">
+        <div class="mo-page">
+          <p class="mo-title">Team</p>
+          <p class="mo-sub"><span class="mo-sub-a" aria-hidden="false">2 members</span><span class="mo-sub-b" aria-hidden="true">2 members · 1 invite pending</span></p>
+          <ul class="mo-members">
+            <li class="mo-member">
+              <span class="mo-avatar" aria-hidden="true">NL<img src="/avatars/05.png" alt=""></span>
+              <span class="mo-who"><p class="mo-name">Nora Lindgren</p><p class="mo-email">nora.lindgren@wunderui.com</p></span>
+              <span class="mo-role">Owner</span>
+            </li>
+            <li class="mo-member">
+              <span class="mo-avatar" aria-hidden="true">PR<img src="/avatars/14.png" alt=""></span>
+              <span class="mo-who"><p class="mo-name">Priya Raman</p><p class="mo-email">priya.raman@wunderui.com</p></span>
+              <span class="mo-role">Editor</span>
+            </li>
+          </ul>
+          <button type="button" class="mo-btn mo-btn-dark mo-btn-full" data-trigger tabindex="-1"><svg class="mo-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-invite"/></svg>Invite teammates</button>
+        </div>
+
+        <div class="mo-backdrop" data-backdrop aria-hidden="true"></div>
+
+        <div class="mo-holder">
+          <div class="mo-dialog" role="dialog" aria-modal="true" aria-labelledby="mo-title-2" data-dialog inert>
+            <button type="button" class="mo-icon-btn" aria-label="Close" data-close tabindex="-1"><svg class="mo-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+            <h2 class="mo-h" id="mo-title-2">Invite to WunderUI</h2>
+            <p class="mo-lede">They get access to all projects.</p>
+
+            <div class="mo-field">
+              <label class="mo-label" for="mo-email-2">Email</label>
+              <input id="mo-email-2" class="mo-input" type="email" spellcheck="false" value="daniel.okafor@wunderui.com" tabindex="-1">
+            </div>
+
+            <p class="mo-role-label" id="mo-role-2">Role</p>
+            <div class="mo-seg" role="radiogroup" aria-labelledby="mo-role-2" data-seg>
+              <button type="button" class="mo-seg-btn" role="radio" aria-checked="false" tabindex="-1" data-role="viewer">Viewer</button>
+              <button type="button" class="mo-seg-btn" role="radio" aria-checked="true" tabindex="-1" data-role="editor">Editor</button>
+              <button type="button" class="mo-seg-btn" role="radio" aria-checked="false" tabindex="-1" data-role="admin">Admin</button>
+            </div>
+
+            <div class="mo-actions">
+              <button type="button" class="mo-btn mo-btn-plain" data-close tabindex="-1">Cancel</button>
+              <button type="button" class="mo-btn mo-btn-dark" data-send tabindex="-1"><svg class="mo-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg>Send invite</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </figure>
+  </div>
+</body>
+</html>

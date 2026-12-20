@@ -1,0 +1,309 @@
+{
+  "plan": {
+    "serveRoot": "final",
+    "runs": 5,
+    "warmupRuns": 1,
+    "viewport": {
+      "width": 412,
+      "height": 860
+    },
+    "compression": "gzip",
+    "pages": [
+      {
+        "name": "rebuild",
+        "path": "index.html"
+      }
+    ],
+    "cpuRates": [
+      1,
+      4,
+      6
+    ],
+    "networks": [
+      "none",
+      "fast3g",
+      "slow3g"
+    ],
+    "motion": [
+      "normal",
+      "reduce"
+    ],
+    "cache": [
+      "cold"
+    ],
+    "ready": {
+      "selector": ".rcpt__paper"
+    },
+    "domScope": ".rcpt",
+    "screenshot": true,
+    "screenshotDir": "bench-screenshots",
+    "steps": [
+      {
+        "type": "wait",
+        "ms": 2600
+      },
+      {
+        "type": "eval",
+        "label": "stamp visible after print",
+        "expression": "getComputedStyle(document.querySelector('.rcpt__stamp')).opacity",
+        "expect": "1"
+      },
+      {
+        "type": "screenshot",
+        "label": "printed"
+      },
+      {
+        "type": "click",
+        "selector": "[data-print-again]",
+        "label": "print again"
+      },
+      {
+        "type": "wait",
+        "ms": 2600
+      },
+      {
+        "type": "eval",
+        "label": "stamp visible after reprint",
+        "expression": "getComputedStyle(document.querySelector('.rcpt__stamp')).opacity",
+        "expect": "1"
+      }
+    ],
+    "serveRootAbs": "F:\\projects\\Components\\receipt-printer\\final"
+  },
+  "only": "network=fast3g",
+  "browser": {
+    "label": "Chrome (channel chrome)",
+    "version": "158.0.8127.108"
+  },
+  "results": [
+    {
+      "page": "rebuild",
+      "network": "fast3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 389.4,
+        "fcpMs": 420,
+        "readyMs": 182.2,
+        "transferBytes": 4882,
+        "domNodes": 118,
+        "longTasks": 0,
+        "taskMs": 70.3,
+        "scriptMs": 1.4,
+        "layoutMs": 26.6
+      },
+      "clicks": [
+        {
+          "label": "print again",
+          "handlerMs": 0.7,
+          "commitMs": 0.7,
+          "frameMs": 22
+        }
+      ],
+      "evals": {
+        "stamp visible after print": [
+          "\"1\""
+        ],
+        "stamp visible after reprint": [
+          "\"1\""
+        ]
+      }
+    },
+    {
+      "page": "rebuild",
+      "network": "fast3g",
+      "cpuRate": 1,
+      "motion": "reduce",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 384.7,
+        "fcpMs": 416,
+        "readyMs": 177.1,
+        "transferBytes": 4882,
+        "domNodes": 118,
+        "longTasks": 0,
+        "taskMs": 54.7,
+        "scriptMs": 1.4,
+        "layoutMs": 25.7
+      },
+      "clicks": [
+        {
+          "label": "print again",
+          "handlerMs": 0.5,
+          "commitMs": 0.5,
+          "frameMs": 19.8
+        }
+      ],
+      "evals": {
+        "stamp visible after print": [
+          "\"1\""
+        ],
+        "stamp visible after reprint": [
+          "\"1\""
+        ]
+      }
+    },
+    {
+      "page": "rebuild",
+      "network": "fast3g",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 525.1,
+        "fcpMs": 552,
+        "readyMs": 205.3,
+        "transferBytes": 4882,
+        "domNodes": 118,
+        "longTasks": 1,
+        "taskMs": 289.7,
+        "scriptMs": 8.3,
+        "layoutMs": 130.8
+      },
+      "clicks": [
+        {
+          "label": "print again",
+          "handlerMs": 4,
+          "commitMs": 4,
+          "frameMs": 18.9
+        }
+      ],
+      "evals": {
+        "stamp visible after print": [
+          "\"1\""
+        ],
+        "stamp visible after reprint": [
+          "\"1\""
+        ]
+      }
+    },
+    {
+      "page": "rebuild",
+      "network": "fast3g",
+      "cpuRate": 4,
+      "motion": "reduce",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 510.3,
+        "fcpMs": 528,
+        "readyMs": 202.6,
+        "transferBytes": 4882,
+        "domNodes": 118,
+        "longTasks": 1,
+        "taskMs": 264.2,
+        "scriptMs": 7.1,
+        "layoutMs": 131.3
+      },
+      "clicks": [
+        {
+          "label": "print again",
+          "handlerMs": 2.1,
+          "commitMs": 2.1,
+          "frameMs": 9.3
+        }
+      ],
+      "evals": {
+        "stamp visible after print": [
+          "\"1\""
+        ],
+        "stamp visible after reprint": [
+          "\"1\""
+        ]
+      }
+    },
+    {
+      "page": "rebuild",
+      "network": "fast3g",
+      "cpuRate": 6,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 616.4,
+        "fcpMs": 636,
+        "readyMs": 225.1,
+        "transferBytes": 4882,
+        "domNodes": 118,
+        "longTasks": 1,
+        "taskMs": 488.1,
+        "scriptMs": 13,
+        "layoutMs": 220.7
+      },
+      "clicks": [
+        {
+          "label": "print again",
+          "handlerMs": 5.9,
+          "commitMs": 6.1,
+          "frameMs": 29.6
+        }
+      ],
+      "evals": {
+        "stamp visible after print": [
+          "\"1\""
+        ],
+        "stamp visible after reprint": [
+          "\"1\""
+        ]
+      }
+    },
+    {
+      "page": "rebuild",
+      "network": "fast3g",
+      "cpuRate": 6,
+      "motion": "reduce",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 614.3,
+        "fcpMs": 636,
+        "readyMs": 219.3,
+        "transferBytes": 4882,
+        "domNodes": 118,
+        "longTasks": 1,
+        "taskMs": 430.3,
+        "scriptMs": 12.9,
+        "layoutMs": 216.7
+      },
+      "clicks": [
+        {
+          "label": "print again",
+          "handlerMs": 3.9,
+          "commitMs": 4,
+          "frameMs": 29.3
+        }
+      ],
+      "evals": {
+        "stamp visible after print": [
+          "\"1\""
+        ],
+        "stamp visible after reprint": [
+          "\"1\""
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T19:20:16.874Z"
+}

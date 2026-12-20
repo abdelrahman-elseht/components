@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option C: Bell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600&family=Open+Sans:wght@400;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Option C: bell. One large bell button: enter the table, then press and hold it (or press Enter/Space).
+   Identity: only --primary and --secondary change per business; everything else is derived with color-mix(). */
+:root { --primary: #490f24; --secondary: #e7dac3; }
+body[data-palette="teal"]  { --primary: #0f3d3e; --secondary: #e8dcc2; }
+body[data-palette="navy"]  { --primary: #1e2a78; --secondary: #f2e6d8; }
+body {
+  --canvas: var(--secondary);
+  --paper: color-mix(in srgb, var(--secondary) 22%, #fffdf8);
+  --ink: color-mix(in srgb, var(--primary) 82%, #000);
+  --muted: color-mix(in srgb, var(--ink) 60%, var(--canvas));
+  --rule: color-mix(in srgb, var(--primary) 22%, transparent);
+  --soft: color-mix(in srgb, var(--primary) 7%, var(--paper));
+  --on-primary: #fffaf1;
+  --alert: #a33a22;
+  margin: 0;
+  font-family: 'Open Sans', 'Noto Sans Arabic', system-ui, sans-serif;
+  background: #e9e7e3;
+  color: var(--ink);
+}
+[hidden] { display: none !important; }
+
+/* ---------- Lab bar (outside the phone): palette, language, state ---------- */
+.lab { position: sticky; top: 0; z-index: 10; display: grid; gap: 10px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #ddd; font: 400 13px/1.4 'Open Sans', system-ui, sans-serif; color: #222; }
+.lab-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.lab-title { margin: 0 auto 0 0; font-weight: 600; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid #cfcfcf; border-radius: 999px; }
+.seg button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px; background: transparent; color: #333; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #222; color: #fff; }
+.seg button:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
+.sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.25); background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); }
+
+/* ---------- Phone canvas ---------- */
+.stage { display: flex; justify-content: center; padding: 32px 16px 48px; }
+.phone { position: relative; display: flex; flex-direction: column; width: 390px; max-width: 100%; min-height: 760px; overflow: hidden; background: var(--canvas); border-radius: 28px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 48px -20px rgba(0, 0, 0, 0.3); }
+@media (max-width: 420px) {
+  .stage { padding: 0; }
+  .phone { min-height: 100vh; border-radius: 0; box-shadow: none; }
+}
+
+.head { display: flex; align-items: center; gap: 12px; padding: 22px 20px 0; }
+.back { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 12px; background: var(--paper); color: var(--primary); cursor: pointer; }
+.back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .back svg { transform: scaleX(-1); }
+.heading { margin: 0; font: 600 20px/1.2 'Poppins', 'Noto Sans Arabic', sans-serif; color: var(--primary); }
+
+/* ---------- Table entry and bell ---------- */
+.zone { display: flex; flex-direction: column; align-items: center; padding: 18px 20px 0; }
+.field-label { margin: 0 0 6px; font: 600 12px/1.2 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); }
+.table-input { width: 170px; height: 56px; padding: 0 12px; box-sizing: border-box; border: 1.5px dashed color-mix(in srgb, var(--primary) 45%, transparent); border-radius: 12px; background: var(--paper); color: var(--ink); text-align: center; font: 600 28px/1 'Poppins', sans-serif; letter-spacing: 0.12em; outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.table-input::placeholder { color: var(--muted); font: 400 16px/1 'Open Sans', 'Noto Sans Arabic', sans-serif; letter-spacing: normal; opacity: 1; }
+.table-input:focus { border: 1.5px solid var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent); }
+.table-input[aria-invalid="true"] { border: 1.5px solid var(--alert); }
+.table-input:read-only { color: var(--primary); }
+.msg { min-height: 18px; margin: 6px 0 0; font: 400 12px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--alert); text-align: center; }
+
+.bell-wrap { position: relative; display: grid; place-items: center; width: 196px; height: 196px; margin-top: 8px; }
+/* sent: two soft waves, then stop */
+.bell-wrap::before { content: ""; position: absolute; inset: 8px; border: 2px solid var(--primary); border-radius: 50%; opacity: 0; pointer-events: none; }
+.phone[data-state="sent"] .bell-wrap::before { animation: wave 1.8s ease-out 2; }
+@keyframes wave {
+  0%   { transform: scale(0.85); opacity: 0.5; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+.bell { position: relative; isolation: isolate; display: grid; place-items: center; overflow: hidden; width: 176px; height: 176px; padding: 0; border: 0; border-radius: 50%; background: var(--primary); color: var(--on-primary); cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.21), inset 0 0 0 1px rgba(255, 255, 255, 0.072), 0 1px 2px 0 rgba(0, 0, 0, 0.108), 0 10px 24px -6px rgba(0, 0, 0, 0.2);
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), filter 150ms ease; }
+.bell:hover:not(:disabled) { filter: brightness(1.06); }
+.bell:active:not(:disabled), .bell.is-holding { transform: scale(0.98); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.152), 0 1px 1px rgba(0, 0, 0, 0.072); }
+.bell:disabled { background: color-mix(in srgb, var(--primary) 38%, var(--paper)); color: var(--paper); cursor: default; }
+/* press-and-hold charge: a disc that grows from the centre over 600 ms; releasing early cancels it */
+.bell-fill { position: absolute; inset: 0; z-index: 0; border-radius: 50%; background: color-mix(in srgb, var(--on-primary) 22%, transparent); transform: scale(0); }
+.bell.is-holding .bell-fill { animation: bell-charge 600ms linear forwards; }
+@keyframes bell-charge { from { transform: scale(0); } to { transform: scale(1); } }
+.bell-ico { position: relative; z-index: 1; width: 84px; height: 84px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 8%; }
+.phone[data-state="sending"] .bell-ico { animation: swing 1.6s ease-in-out infinite; }
+.phone[data-state="sent"] .bell-ico { animation: settle 2.4s ease-out 1 both; }
+@keyframes swing {
+  0%, 100% { transform: rotate(0); }
+  25%      { transform: rotate(7deg); }
+  75%      { transform: rotate(-7deg); }
+}
+/* a calm ring that decays and comes to rest */
+@keyframes settle {
+  0%   { transform: rotate(0); }
+  10%  { transform: rotate(16deg); }
+  20%  { transform: rotate(-14deg); }
+  32%  { transform: rotate(11deg); }
+  44%  { transform: rotate(-8deg); }
+  56%  { transform: rotate(5deg); }
+  68%  { transform: rotate(-3deg); }
+  80%  { transform: rotate(1.5deg); }
+  100% { transform: rotate(0); }
+}
+
+.hint { margin: 10px 0 0; font: 400 13px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); text-align: center; }
+.status { min-height: 20px; margin: 10px 0 0; max-width: 300px; font: 600 14px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--ink); text-align: center; }
+.phone[data-state="limited"] .status { color: var(--alert); }
+
+/* failed: the card staff can read from across the room */
+.card { display: none; justify-items: center; gap: 6px; margin: 16px 20px 0; padding: 16px; border-radius: 14px; background: var(--paper); text-align: center; box-shadow: 0 2px 2.5px color-mix(in srgb, var(--primary) 14%, transparent); }
+.phone[data-state="failed"] .card { display: grid; animation: rise 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes rise {
+  from { transform: translateY(18px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.card-cap { margin: 0; font: 600 12px/1.3 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); }
+.card-no { margin: 0; font: 600 40px/1.1 'Poppins', sans-serif; color: var(--primary); font-variant-numeric: tabular-nums; }
+.card-text { margin: 0; font: 600 14px/1.45 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--ink); }
+
+/* order stays on screen in every state */
+.order { margin: auto 20px 0; padding: 14px 16px 16px; border-radius: 14px; background: var(--soft); }
+.order-cap { margin: 0 0 8px; font: 600 12px/1.3 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); }
+.order ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.order li { display: flex; justify-content: space-between; gap: 12px; font: 400 13px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; }
+.order li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.order .total { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--rule); font: 600 14px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--primary); }
+
+button:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.table-input:focus-visible { outline: none; }
+.bell:focus-visible { outline: 2px solid var(--primary); outline-offset: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .phone[data-state="sending"] .bell-ico { animation: none; }
+  .phone[data-state="sent"] .bell-ico { animation: none; }
+}
+</style>
+</head>
+<body data-palette="plum">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+</svg>
+
+<header class="lab" aria-label="Design controls (not part of the design)">
+  <div class="lab-row">
+    <p class="lab-title">Option C: Bell</p>
+    <div class="seg" role="group" aria-label="Palette">
+      <button type="button" data-set-palette="plum" aria-pressed="true"><i class="sw" style="--a:#490f24;--b:#e7dac3"></i>Plum</button>
+      <button type="button" data-set-palette="teal" aria-pressed="false"><i class="sw" style="--a:#0f3d3e;--b:#e8dcc2"></i>Teal</button>
+      <button type="button" data-set-palette="navy" aria-pressed="false"><i class="sw" style="--a:#1e2a78;--b:#f2e6d8"></i>Navy</button>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="ar" aria-pressed="false">AR</button>
+    </div>
+  </div>
+  <div class="lab-row">
+    <div class="seg" role="group" aria-label="Guest state">
+      <button type="button" data-set-state="entry" aria-pressed="true">1 Entry</button>
+      <button type="button" data-set-state="sending" aria-pressed="false">2 Sending</button>
+      <button type="button" data-set-state="sent" aria-pressed="false">3 Sent</button>
+      <button type="button" data-set-state="limited" aria-pressed="false">4 Rate limited</button>
+      <button type="button" data-set-state="failed" aria-pressed="false">5 Failed</button>
+    </div>
+    <div class="seg" id="entry-sub" role="group" aria-label="Entry sub-state">
+      <button type="button" data-set-entry="empty">Empty</button>
+      <button type="button" data-set-entry="focused">Focused</button>
+      <button type="button" data-set-entry="invalid">Invalid</button>
+      <button type="button" data-set-entry="filled">Filled</button>
+    </div>
+  </div>
+</header>
+
+<div class="stage">
+  <main class="phone" id="phone" data-state="entry">
+    <div class="head">
+      <button type="button" class="back" data-al="back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <h1 class="heading" data-i="heading">Review your items</h1>
+    </div>
+
+    <section class="zone" aria-labelledby="field-label">
+      <label class="field-label" id="field-label" for="table" data-i="field_label">Table number</label>
+      <input id="table" class="table-input" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" autocomplete="off" data-ph="ph" aria-describedby="table-msg">
+      <p class="msg" id="table-msg" aria-live="polite"></p>
+
+      <div class="bell-wrap">
+        <button type="button" class="bell" id="bell" data-al="ring_label" aria-describedby="hint">
+          <span class="bell-fill" aria-hidden="true"></span>
+          <svg class="bell-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"/></svg>
+        </button>
+      </div>
+      <p class="hint" id="hint" data-i="hint">Press and hold to ring staff</p>
+      <p class="status" id="status" role="status" hidden></p>
+    </section>
+
+    <section class="card" aria-label="Show this screen to staff">
+      <p class="card-cap" data-i="field_label">Table number</p>
+      <p class="card-no" id="card-no">—</p>
+      <p class="card-text" data-i="failed_msg">If no one comes, show this screen to staff</p>
+    </section>
+
+    <section class="order" aria-labelledby="order-cap">
+      <p class="order-cap" id="order-cap" data-i="order_cap">Your order</p>
+      <ul>
+        <li><span data-i="name1">Flat white</span><span>× 2 · 6.50</span></li>
+        <li><span data-i="name2">Croissant</span><span>× 1 · 2.75</span></li>
+      </ul>
+      <p class="total"><span data-i="total">Total</span> · 9.25 EGP</p>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const html = document.documentElement;
+  const body = document.body;
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const phone = $('#phone');
+  const input = $('#table');
+  const msg = $('#table-msg');
+  const bell = $('#bell');
+  const hint = $('#hint');
+  const statusEl = $('#status');
+  const cardNo = $('#card-no');
+  const subRow = $('#entry-sub');
+
+  const T = {
+    en: {
+      heading: 'Review your items', field_label: 'Table number', ph: 'e.g. 12', ring_label: 'Ring staff',
+      hint: 'Press and hold to ring staff', tap_hint: 'Keep holding for a moment to ring staff.',
+      sending: 'Sending…', sent_msg: 'Request sent. Staff will be with you soon.',
+      limited_msg: 'Please wait a moment, then try again.', failed_title: 'We could not reach staff.',
+      failed_msg: 'If no one comes, show this screen to staff', invalid_msg: 'Enter the number on your table stand (1 to 4 digits).',
+      back: 'Back', order_cap: 'Your order', name1: 'Flat white', name2: 'Croissant', total: 'Total',
+    },
+    ar: {
+      heading: 'راجع أصنافك', field_label: 'رقم الطاولة', ph: 'مثال: 12', ring_label: 'استدعاء الطاقم',
+      hint: 'اضغط مع الاستمرار لاستدعاء الطاقم', tap_hint: 'استمر بالضغط لحظة لاستدعاء الطاقم.',
+      sending: 'جارٍ الإرسال…', sent_msg: 'تم إرسال الطلب. سيأتيك أحد أفراد الطاقم قريبًا.',
+      limited_msg: 'انتظر لحظة ثم حاول مرة أخرى.', failed_title: 'تعذّر الوصول إلى الطاقم.',
+      failed_msg: 'إذا لم يأتِ أحد، اعرض هذه الشاشة على الموظف', invalid_msg: 'أدخل الرقم المطبوع على حامل الطاولة (من 1 إلى 4 أرقام).',
+      back: 'رجوع', order_cap: 'طلبك', name1: 'فلات وايت', name2: 'كرواسون', total: 'الإجمالي',
+    },
+  };
+
+  // Per guest state: the status line key (null hides it) and whether the bell and input are locked.
+  const STATE = {
+    entry:   { status: null,          lock: false },
+    sending: { status: 'sending',     lock: true },
+    sent:    { status: 'sent_msg',    lock: true },
+    limited: { status: 'limited_msg', lock: true },
+    failed:  { status: 'failed_title', lock: false },
+  };
+
+  let lang = 'en';
+  let state = 'entry';
+  let errKey = null;
+  let timer = 0;
+  const t = (k) => T[lang][k];
+  const valid = (v) => /^[0-9]{1,4}$/.test(v);
+
+  function refresh() {
+    html.lang = lang;
+    html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $$('[data-i]').forEach((el) => { el.textContent = t(el.dataset.i); });
+    $$('[data-ph]').forEach((el) => { el.placeholder = t(el.dataset.ph); });
+    $$('[data-al]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.al)); });
+    const s = STATE[state];
+    bell.disabled = s.lock;
+    input.readOnly = s.lock;
+    input.setAttribute('aria-invalid', String(errKey !== null));
+    msg.textContent = errKey ? t(errKey) : '';
+    statusEl.hidden = !s.status;
+    statusEl.textContent = s.status ? t(s.status) : '';
+    hint.hidden = !(state === 'entry' || state === 'failed');
+    cardNo.textContent = input.value || '—';
+  }
+
+  function setState(name) {
+    clearTimeout(timer);
+    state = name;
+    if (name !== 'entry') errKey = null;
+    phone.dataset.state = name;
+    subRow.hidden = name !== 'entry';
+    $$('[data-set-state]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setState === name)));
+    refresh();
+  }
+
+  function setEntry(mode) {
+    setState('entry');
+    errKey = mode === 'invalid' ? 'invalid_msg' : null;
+    input.value = mode === 'filled' ? '12' : '';
+    if (mode === 'focused') input.focus(); else input.blur();
+    $$('[data-set-entry]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setEntry === mode)));
+    refresh();
+  }
+
+  // Ring: needs a valid table number. Keyboard (Enter/Space) rings at once; pointer must hold for the full charge.
+  function ring() {
+    if (state !== 'entry' && state !== 'failed') return;
+    if (!valid(input.value)) { errKey = 'invalid_msg'; refresh(); input.focus(); return; }
+    errKey = null;
+    setState('sending');
+    timer = setTimeout(() => setState('sent'), 1400);   // prototype only: stands in for the staff push result
+  }
+
+  const release = () => bell.classList.remove('is-holding');
+  bell.addEventListener('pointerdown', (e) => {
+    if (!valid(input.value)) { ring(); return; }
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    bell.classList.add('is-holding');
+  });
+  bell.addEventListener('pointerup', () => {
+    if (bell.classList.contains('is-holding')) { release(); hint.textContent = t('tap_hint'); }
+  });
+  bell.addEventListener('pointerleave', release);
+  bell.addEventListener('pointercancel', release);
+  bell.addEventListener('animationend', (e) => {
+    if (e.animationName === 'bell-charge') { release(); ring(); }
+  });
+  bell.addEventListener('click', (e) => { if (e.detail === 0) ring(); });   // keyboard activation only
+
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g, '');
+    errKey = null;
+    refresh();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); bell.focus(); }
+  });
+
+  $$('[data-set-palette]').forEach((b) => b.addEventListener('click', () => {
+    body.dataset.palette = b.dataset.setPalette;
+    $$('[data-set-palette]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  $$('[data-set-lang]').forEach((b) => b.addEventListener('click', () => {
+    lang = b.dataset.setLang;
+    $$('[data-set-lang]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    refresh();
+  }));
+  $$('[data-set-state]').forEach((b) => b.addEventListener('click', () => setState(b.dataset.setState)));
+  $$('[data-set-entry]').forEach((b) => b.addEventListener('click', () => setEntry(b.dataset.setEntry)));
+
+  setEntry('empty');
+})();
+</script>
+</body>
+</html>

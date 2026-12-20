@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LocationPicker (pure HTML, CSS and JS)</title>
+<style>
+  /* Theme tokens. Same names as the shadcn tokens the original used, as oklch values. */
+  :root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --border: oklch(0.922 0 0);
+    --accent: oklch(0.97 0 0);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: oklch(0.145 0 0);
+      --foreground: oklch(0.985 0 0);
+      --muted: oklch(0.269 0 0);
+      --muted-foreground: oklch(0.708 0 0);
+      --border: oklch(1 0 0 / 10%);
+      --accent: oklch(0.269 0 0);
+    }
+  }
+
+  /* Component. Every rule is scoped to .location-picker. */
+  .location-picker {
+    /* Spring from the original (stiffness 420, damping 26, mass 1), sampled over 0.6 s. */
+    --lp-spring: linear(0.0000 0.00%, 0.0194 1.67%, 0.0706 3.33%, 0.1443 5.00%, 0.2327 6.67%, 0.3292 8.33%, 0.4283 10.00%, 0.5257 11.67%, 0.6184 13.33%, 0.7038 15.00%, 0.7807 16.67%, 0.8480 18.33%, 0.9054 20.00%, 0.9532 21.67%, 0.9918 23.33%, 1.0218 25.00%, 1.0442 26.67%, 1.0598 28.33%, 1.0696 30.00%, 1.0746 31.67%, 1.0757 33.33%, 1.0737 35.00%, 1.0695 36.67%, 1.0637 38.33%, 1.0569 40.00%, 1.0495 41.67%, 1.0420 43.33%, 1.0347 45.00%, 1.0277 46.67%, 1.0214 48.33%, 1.0157 50.00%, 1.0107 51.67%, 1.0065 53.33%, 1.0030 55.00%, 1.0002 56.67%, 0.9980 58.33%, 0.9964 60.00%, 0.9953 61.67%, 0.9946 63.33%, 0.9943 65.00%, 0.9943 66.67%, 0.9945 68.33%, 0.9948 70.00%, 0.9953 71.67%, 0.9958 73.33%, 0.9964 75.00%, 0.9969 76.67%, 0.9975 78.33%, 0.9980 80.00%, 0.9985 81.67%, 0.9989 83.33%, 0.9992 85.00%, 0.9996 86.67%, 0.9998 88.33%, 1.0000 90.00%, 1.0002 91.67%, 1.0003 93.33%, 1.0004 95.00%, 1.0004 96.67%, 1.0004 98.33%, 1.0000 100.00%);
+    --lp-glide: cubic-bezier(0.16, 1, 0.3, 1);
+    --lp-grid: color-mix(in srgb, var(--border) 70%, transparent);
+
+    width: 100%;
+    max-width: 24rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .location-picker *,
+  .location-picker *::before,
+  .location-picker *::after {
+    box-sizing: border-box;
+  }
+  .location-picker p {
+    margin: 0;
+  }
+
+  /* Map: the pannable layer, the grid, the tiles and the fixed pin. */
+  .lp-map {
+    position: relative;
+    height: 11rem;
+    width: 100%;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--muted) 60%, transparent);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .lp-layer {
+    position: absolute;
+    inset: -6rem; /* same bleed as -inset-24 in the original */
+    cursor: grab;
+    touch-action: none;
+    background-image:
+      linear-gradient(to right, var(--lp-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--lp-grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+    transition: transform 500ms var(--lp-glide);
+  }
+  .lp-layer:active {
+    cursor: grabbing;
+  }
+  .location-picker.is-dragging .lp-layer {
+    transition: none;
+  }
+  .lp-cells {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 6rem;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .lp-cell {
+    border-radius: 0.375rem;
+    background: color-mix(in srgb, var(--background) 80%, transparent);
+  }
+
+  .lp-pin-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .lp-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    background: var(--foreground);
+    color: var(--background);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    transition: transform 600ms ease-out;            /* fallback for browsers without linear() */
+    transition: transform 600ms var(--lp-spring);
+  }
+  .location-picker.is-dragging .lp-pin {
+    transform: translateY(-10px) scale(1.06);
+  }
+  .lp-shadow {
+    margin-top: 0.25rem;
+    width: 1.25rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--foreground) 50%, transparent);
+    filter: blur(1px);
+    opacity: 0.45;
+    transition: transform 600ms ease-out, opacity 300ms ease-out;
+    transition: transform 600ms var(--lp-spring), opacity 300ms ease-out;
+  }
+  .location-picker.is-dragging .lp-shadow {
+    transform: scale(0.7);
+    opacity: 0.25;
+  }
+
+  .lp-reset {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--background) 95%, transparent);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    cursor: pointer;
+    transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .lp-reset:hover {
+    background: var(--accent);
+  }
+
+  /* Bottom panel */
+  .lp-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+  .lp-address {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .lp-walk {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--muted-foreground);
+  }
+  .lp-confirm {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: var(--foreground);
+    color: var(--background);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .lp-confirm:hover {
+    opacity: 0.9;
+  }
+
+  .lp-reset:focus-visible,
+  .lp-confirm:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  /* Icons: lucide paths inlined, so no icon library is needed. */
+  .lp-svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .lp-svg-sm {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  /* Reduced motion: keep the same end states, drop the movement. */
+  @media (prefers-reduced-motion: reduce) {
+    .location-picker,
+    .location-picker * {
+      transition-duration: 1ms !important;
+    }
+  }
+
+  /* Demo page only (not part of the component) */
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    box-sizing: border-box;
+    background: #f4f4f5;
+    color: #18181b;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .demo {
+    width: 100%;
+    max-width: 24rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .demo-output {
+    font-size: 0.8125rem;
+  }
+  .demo-output pre {
+    margin: 0.5rem 0 0;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    background: rgb(0 0 0 / 0.05);
+    white-space: pre-wrap;
+  }
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #09090b;
+      color: #fafafa;
+    }
+    .demo-output pre {
+      background: rgb(255 255 255 / 0.08);
+    }
+  }
+</style>
+</head>
+<body>
+<main class="demo">
+  <div class="location-picker" data-location-picker>
+    <div class="lp-map" data-map>
+      <div class="lp-layer" data-layer>
+        <div class="lp-cells">
+          <div class="lp-cell"></div><div class="lp-cell"></div><div class="lp-cell"></div><div class="lp-cell"></div>
+          <div class="lp-cell"></div><div class="lp-cell"></div><div class="lp-cell"></div><div class="lp-cell"></div>
+          <div class="lp-cell"></div><div class="lp-cell"></div><div class="lp-cell"></div><div class="lp-cell"></div>
+          <div class="lp-cell"></div><div class="lp-cell"></div><div class="lp-cell"></div><div class="lp-cell"></div>
+        </div>
+      </div>
+
+      <!-- Fixed centre pin -->
+      <div class="lp-pin-wrap">
+        <div class="lp-pin">
+          <svg class="lp-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="lp-shadow"></div>
+      </div>
+
+      <button type="button" class="lp-reset" data-reset aria-label="Reset pickup pin">
+        <svg class="lp-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="lp-body">
+      <div>
+        <p class="lp-address" data-address>394 Grand Ave</p>
+        <p class="lp-walk">
+          <svg class="lp-svg lp-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>
+          <span data-walk>2 min walk</span>
+        </p>
+      </div>
+      <button type="button" class="lp-confirm" data-confirm>Confirm pickup</button>
+    </div>
+  </div>
+
+  <section class="demo-output" aria-live="polite">
+    <strong>Last confirmed pickup</strong>
+    <pre data-output>Nothing confirmed yet.</pre>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var STREETS = ["Grand Ave", "Mercer Ave", "Hudson Ave", "Orchard Ave", "Bowery", "1st St", "2nd St", "3rd St"];
+  var LIMIT_X = 90;          // same clamp as the original onDragEnd
+  var LIMIT_Y = 60;
+  var ELASTIC = 0.12;        // dragElastic
+  var INERTIA_POWER = 0.25;  // dragTransition.power
+  var DRAG_THRESHOLD = 3;    // px of movement before a press becomes a drag
+  var FLING_WINDOW_MS = 100; // release velocity is measured over this window
+
+  // Same logic as resolvePickup in the original.
+  function resolvePickup(x, y) {
+    var streetIndex = Math.abs(Math.round(x / 48) + Math.round(y / 48)) % STREETS.length;
+    var houseNumber = Math.max(100, Math.min(999, Math.round(394 - x * 0.4 + y * 0.25)));
+    var distanceUnits = Math.hypot(x, y);
+    var walkMinutes = Math.max(1, Math.min(12, Math.round(2 + distanceUnits / 55)));
+    return { address: houseNumber + " " + STREETS[streetIndex], walkMinutes: walkMinutes };
+  }
+
+  function clamp(v, limit) {
+    return Math.max(-limit, Math.min(limit, v));
+  }
+
+  // Past the limit the layer still follows the pointer, at ELASTIC speed.
+  function rubberband(v, limit) {
+    if (v > limit) return limit + (v - limit) * ELASTIC;
+    if (v < -limit) return -limit + (v + limit) * ELASTIC;
+    return v;
+  }
+
+  // Current translate of an element, including one that is part way through a transition.
+  function readTranslate(el) {
+    var t = getComputedStyle(el).transform;
+    if (!t || t === "none") return { x: 0, y: 0 };
+    var m = new DOMMatrixReadOnly(t);
+    return { x: m.m41, y: m.m42 };
+  }
+
+  function mount(root, options) {
+    options = options || {};
+    var map = root.querySelector("[data-map]");
+    var layer = root.querySelector("[data-layer]");
+    var addressEl = root.querySelector("[data-address]");
+    var walkEl = root.querySelector("[data-walk]");
+    var resetBtn = root.querySelector("[data-reset]");
+    var confirmBtn = root.querySelector("[data-confirm]");
+
+    var committed = { x: 0, y: 0 }; // the offset the address is based on
+    var drag = null;
+
+    function place(x, y) {
+      layer.style.transform = "translate3d(" + x + "px, " + y + "px, 0)";
+    }
+
+    function showAddress(o) {
+      var r = resolvePickup(o.x, o.y);
+      addressEl.textContent = r.address;
+      walkEl.textContent = r.walkMinutes + " min walk";
+    }
+
+    function commit(x, y) {
+      committed = { x: x, y: y };
+      showAddress(committed);
+    }
+
+    function paint() {
+      drag.raf = 0;
+      place(rubberband(drag.bx + drag.dx, LIMIT_X), rubberband(drag.by + drag.dy, LIMIT_Y));
+    }
+
+    function onPointerDown(e) {
+      if (e.button !== 0 || drag) return;
+      if (e.target.closest && e.target.closest("[data-reset]")) return;
+      var t = readTranslate(layer);
+      place(t.x, t.y); // stop any glide where it is now
+      drag = {
+        id: e.pointerId, sx: e.clientX, sy: e.clientY,
+        bx: t.x, by: t.y, dx: 0, dy: 0,
+        moved: false, samples: [], raf: 0
+      };
+      map.setPointerCapture(e.pointerId);
+    }
+
+    function onPointerMove(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag.dx = e.clientX - drag.sx;
+      drag.dy = e.clientY - drag.sy;
+      if (!drag.moved) {
+        if (Math.hypot(drag.dx, drag.dy) < DRAG_THRESHOLD) return;
+        drag.moved = true;
+        root.classList.add("is-dragging");
+      }
+      var now = e.timeStamp;
+      drag.samples.push({ t: now, x: drag.bx + drag.dx, y: drag.by + drag.dy });
+      while (drag.samples.length && now - drag.samples[0].t > 200) drag.samples.shift();
+      if (!drag.raf) drag.raf = requestAnimationFrame(paint); // one write per frame
+    }
+
+    function onPointerEnd(e, withFling) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag;
+      drag = null;
+      if (d.raf) cancelAnimationFrame(d.raf);
+      if (map.hasPointerCapture(d.id)) map.releasePointerCapture(d.id);
+
+      if (!d.moved) {
+        place(committed.x, committed.y); // a tap: resume any glide to the committed spot
+        return;
+      }
+
+      root.classList.remove("is-dragging");
+
+      var vx = 0, vy = 0;
+      if (withFling) {
+        var now = e.timeStamp;
+        var recent = d.samples.filter(function (s) { return now - s.t <= FLING_WINDOW_MS; });
+        if (recent.length > 1) {
+          var a = recent[0], b = recent[recent.length - 1];
+          var secs = (b.t - a.t) / 1000;
+          if (secs > 0) {
+            vx = (b.x - a.x) / secs;
+            vy = (b.y - a.y) / secs;
+          }
+        }
+      }
+
+      var x = clamp(d.bx + d.dx + vx * INERTIA_POWER, LIMIT_X);
+      var y = clamp(d.by + d.dy + vy * INERTIA_POWER, LIMIT_Y);
+      place(x, y); // glides, because the is-dragging class is gone
+      commit(x, y);
+    }
+
+    map.addEventListener("pointerdown", onPointerDown);
+    map.addEventListener("pointermove", onPointerMove);
+    map.addEventListener("pointerup", function (e) { onPointerEnd(e, true); });
+    map.addEventListener("pointercancel", function (e) { onPointerEnd(e, false); });
+
+    resetBtn.addEventListener("click", function () {
+      commit(0, 0);
+      place(0, 0);
+    });
+
+    confirmBtn.addEventListener("click", function () {
+      var r = resolvePickup(committed.x, committed.y);
+      var pickup = {
+        address: r.address,
+        x: Math.round(committed.x),
+        y: Math.round(committed.y)
+      };
+      if (typeof options.onConfirm === "function") options.onConfirm(pickup);
+      root.dispatchEvent(new CustomEvent("pickupconfirm", { bubbles: true, detail: pickup }));
+    });
+
+    showAddress(committed);
+    return {
+      getPickup: function () {
+        var r = resolvePickup(committed.x, committed.y);
+        return { address: r.address, x: Math.round(committed.x), y: Math.round(committed.y) };
+      }
+    };
+  }
+
+  function mountAll(scope) {
+    var roots = (scope || document).querySelectorAll("[data-location-picker]");
+    for (var i = 0; i < roots.length; i++) {
+      if (roots[i].dataset.lpReady) continue;
+      roots[i].dataset.lpReady = "1";
+      mount(roots[i]);
+    }
+  }
+
+  window.LocationPicker = { mount: mount, mountAll: mountAll, resolvePickup: resolvePickup };
+  mountAll();
+
+  // Demo page only: show the last confirmed pickup.
+  var output = document.querySelector("[data-output]");
+  document.addEventListener("pickupconfirm", function (e) {
+    output.textContent = JSON.stringify(e.detail, null, 2);
+  });
+})();
+</script>
+</body>
+</html>

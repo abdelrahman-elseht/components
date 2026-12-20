@@ -1,0 +1,121 @@
+{
+  "serveRoot": ".",
+  "runs": 5,
+  "warmupRuns": 1,
+  "compression": "br",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "pages": [
+    {
+      "name": "original",
+      "path": "confirm-bottom-up/index.html"
+    },
+    {
+      "name": "optimised",
+      "path": "confirm-bottom-up-v4/final/index.html"
+    }
+  ],
+  "cpuRates": [
+    1,
+    4,
+    6
+  ],
+  "networks": [
+    "none",
+    "fast3g",
+    "slow3g"
+  ],
+  "motion": [
+    "normal",
+    "reduce"
+  ],
+  "cache": [
+    "cold"
+  ],
+  "ready": {
+    "expression": "(() => { const el = document.elementFromPoint(195, 809); return !!(el && el.closest('.tabbar')); })()"
+  },
+  "steps": [
+    {
+      "type": "wait",
+      "ms": 600
+    },
+    {
+      "type": "screenshot",
+      "label": "home"
+    },
+    {
+      "type": "click",
+      "selector": ".tab[data-index=\"1\"]",
+      "label": "open catalog",
+      "input": "mouse",
+      "timeoutMs": 30000
+    },
+    {
+      "type": "wait",
+      "ms": 700
+    },
+    {
+      "type": "screenshot",
+      "label": "catalog"
+    },
+    {
+      "type": "click",
+      "selector": ".product-add",
+      "label": "open item",
+      "input": "mouse"
+    },
+    {
+      "type": "wait",
+      "ms": 800
+    },
+    {
+      "type": "screenshot",
+      "label": "item window"
+    },
+    {
+      "type": "click",
+      "selector": "#add-cart",
+      "label": "add to cart",
+      "input": "mouse"
+    },
+    {
+      "type": "wait",
+      "ms": 1200
+    },
+    {
+      "type": "click",
+      "selector": "#sheet-close",
+      "label": "close item window",
+      "input": "mouse"
+    },
+    {
+      "type": "wait",
+      "ms": 700
+    },
+    {
+      "type": "click",
+      "selector": ".tab[data-index=\"2\"]",
+      "label": "open cart",
+      "input": "mouse"
+    },
+    {
+      "type": "wait",
+      "ms": 900
+    },
+    {
+      "type": "eval",
+      "label": "cart lines",
+      "expression": "document.querySelectorAll('#cart-items > *').length > 0",
+      "expect": true
+    },
+    {
+      "type": "screenshot",
+      "label": "cart"
+    }
+  ],
+  "screenshot": true,
+  "screenshotDir": "perf-notes/bench/screens"
+}

@@ -1,0 +1,82 @@
+/* src/faq.module.css */
+.faq_item {
+  display: flex;
+  flex-direction: column;
+}
+.faq_question {
+  transition:
+    transform 0.2s ease-out,
+    background-color 0.2s ease-out,
+    color 0.2s ease-out,
+    box-shadow 0.2s ease-out;
+}
+.faq_question:active {
+  transform: scale(0.97);
+}
+.faq_track {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s linear(0 0%, 0.029 4.2%, 0.1 8.3%, 0.194 12.5%, 0.296 16.7%, 0.398 20.8%, 0.494 25%, 0.582 29.2%, 0.659 33.3%, 0.726 37.5%, 0.783 41.7%, 0.83 45.8%, 0.868 50%, 0.9 54.2%, 0.925 58.3%, 0.944 62.5%, 0.96 66.7%, 0.971 70.8%, 0.98 75%, 0.987 79.2%, 0.992 83.3%, 0.995 87.5%, 0.998 91.7%, 0.999 95.8%, 1 100%) 0.16s;
+}
+.faq_track[data-open] {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.4s linear(0 0%, 0.029 4.2%, 0.1 8.3%, 0.194 12.5%, 0.296 16.7%, 0.398 20.8%, 0.494 25%, 0.582 29.2%, 0.659 33.3%, 0.726 37.5%, 0.783 41.7%, 0.83 45.8%, 0.868 50%, 0.9 54.2%, 0.925 58.3%, 0.944 62.5%, 0.96 66.7%, 0.971 70.8%, 0.98 75%, 0.987 79.2%, 0.992 83.3%, 0.995 87.5%, 0.998 91.7%, 0.999 95.8%, 1 100%);
+}
+.faq_clip {
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 24px;
+  margin-bottom: -24px;
+  visibility: hidden;
+  transition: visibility 0s linear 0.56s;
+}
+.faq_track[data-open] .faq_clip {
+  visibility: visible;
+  transition: none;
+}
+.faq_row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  transform-origin: right bottom;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.16s cubic-bezier(0.4, 0, 1, 1), transform 0.16s cubic-bezier(0.4, 0, 1, 1);
+}
+.faq_track[data-open] .faq_row {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: faq_pop 0.42s linear(0 0%, 0.03 4.2%, 0.106 8.3%, 0.209 12.5%, 0.324 16.7%, 0.442 20.8%, 0.554 25%, 0.656 29.2%, 0.746 33.3%, 0.822 37.5%, 0.884 41.7%, 0.933 45.8%, 0.971 50%, 0.998 54.2%, 1.017 58.3%, 1.029 62.5%, 1.036 66.7%, 1.038 70.8%, 1.038 75%, 1.035 79.2%, 1.032 83.3%, 1.027 87.5%, 1.023 91.7%, 1.018 95.8%, 1 100%);
+}
+@keyframes faq_pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq_question,
+  .faq_question:active,
+  .faq_track,
+  .faq_track[data-open],
+  .faq_clip,
+  .faq_row,
+  .faq_track[data-open] .faq_row {
+    transition: none;
+    animation: none;
+  }
+  .faq_question:active {
+    transform: none;
+  }
+  .faq_track[data-open] .faq_row {
+    opacity: 1;
+    transform: none;
+  }
+}

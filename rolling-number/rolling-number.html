@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vanilla Rolling Number</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      gap: 1.5rem;
+      background: #fafafa;
+    }
+
+    rolling-number {
+      font-size: 3.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+      /* Top & bottom gradient fade mask just like NumberFlow */
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+      padding: 0.2em 0;
+    }
+
+    button {
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      background: white;
+      cursor: pointer;
+    }
+    button:hover { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+
+  <rolling-number id="counter" value="3243.60" currency="USD"></rolling-number>
+  <button id="shuffle">Shuffle Number</button>
+
+  <script>
+    class RollingNumber extends HTMLElement {
+      constructor() {
+        super();
+        this.attachShadow({ mode: 'open' });
+        this.shadowRoot.innerHTML = `
+          <style>
+            :host {
+              display: inline-flex;
+              overflow: hidden;
+            }
+            .digit-slot {
+              display: inline-block;
+              height: 1em;
+              overflow: hidden;
+              position: relative;
+            }
+            .digit-reel {
+              display: flex;
+              flex-direction: column;
+              transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+              will-change: transform;
+            }
+            .digit-reel span {
+              height: 1em;
+              line-height: 1em;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+            .symbol {
+              display: inline-flex;
+              align-items: center;
+              height: 1em;
+            }
+          </style>
+          <span id="container" aria-live="polite"></span>
+        `;
+        this.container = this.shadowRoot.getElementById('container');
+      }
+
+      static get observedAttributes() {
+        return ['value', 'currency'];
+      }
+
+      connectedCallback() {
+        this.render(false);
+      }
+
+      attributeChangedCallback(name, oldVal, newVal) {
+        if (oldVal !== newVal && this.isConnected) {
+          this.render(true);
+        }
+      }
+
+      formatValue(val) {
+        const num = parseFloat(val) || 0;
+        const currency = this.getAttribute('currency');
+        return new Intl.NumberFormat('en-US', currency ? {
+          style: 'currency',
+          currency: currency,
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        } : {}).format(num);
+      }
+
+      render(animate) {
+        const formatted = this.formatValue(this.getAttribute('value'));
+        const chars = formatted.split('');
+
+        // Rebuild slots if character count changed (e.g., $999 -> $1,000)
+        if (this.container.children.length !== chars.length) {
+          this.container.innerHTML = '';
+          chars.forEach((char) => {
+            if (/\d/.test(char)) {
+              const slot = document.createElement('span');
+              slot.className = 'digit-slot';
+
+              const reel = document.createElement('span');
+              reel.className = 'digit-reel';
+              for (let i = 0; i <= 9; i++) {
+                const numSpan = document.createElement('span');
+                numSpan.textContent = i;
+                reel.appendChild(numSpan);
+              }
+              slot.appendChild(reel);
+              this.container.appendChild(slot);
+            } else {
+              const sym = document.createElement('span');
+              sym.className = 'symbol';
+              sym.textContent = char;
+              this.container.appendChild(sym);
+            }
+          });
+        }
+
+        // Slide each digit reel to its target number
+        chars.forEach((char, idx) => {
+          const el = this.container.children[idx];
+          if (/\d/.test(char)) {
+            const reel = el.querySelector('.digit-reel');
+            const digit = parseInt(char, 10);
+            if (!animate) reel.style.transition = 'none';
+            reel.style.transform = `translateY(-${digit * 10}%)`;
+            if (!animate) {
+              reel.offsetHeight; // Force reflow
+              reel.style.transition = '';
+            }
+          } else {
+            el.textContent = char;
+          }
+        });
+      }
+    }
+
+    customElements.define('rolling-number', RollingNumber);
+
+    // Demo interaction
+    const counter = document.getElementById('counter');
+    document.getElementById('shuffle').addEventListener('click', () => {
+      const randomVal = (Math.random() * 9000 + 100).toFixed(2);
+      counter.setAttribute('value', randomVal);
+    });
+  </script>
+</body>
+</html>

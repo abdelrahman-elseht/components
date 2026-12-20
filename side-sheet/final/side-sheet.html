@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Side sheet, pure CSS and JS</title>
+  <link rel="stylesheet" href="side-sheet.css">
+  <script src="side-sheet.js" defer></script>
+</head>
+<body class="ss-demo">
+  <!-- icon sprite: arrows, close and download from @hugeicons/core-free-icons 4.4.0 -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none">
+      <path d="M17.9998 15C17.9998 15 13.5809 9.00001 11.9998 9C10.4187 8.99999 5.99985 15 5.99985 15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none">
+      <path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none">
+      <path d="M18.9991 19L5 5.00098" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+      <path d="M19 5L5.00092 18.999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none">
+      <path d="M16.9504 12.1817C17.1981 12.814 16.5076 13.5726 15.1267 15.0899C13.6702 16.6902 12.9201 17.4904 12 17.5C11.0799 17.4904 10.3298 16.6902 8.87331 15.0899C7.49239 13.5726 6.80193 12.814 7.04964 12.1817C7.05868 12.1586 7.06851 12.1359 7.0791 12.1135C7.34928 11.542 8.24477 11.5029 10 11.5002V4.99998C10 4.53501 10 4.30253 10.0511 4.11179C10.1898 3.59414 10.5941 3.1898 11.1118 3.05111C11.3025 3 11.535 3 12 3C12.4649 3 12.6974 3 12.8882 3.05111C13.4058 3.1898 13.8102 3.59414 13.9489 4.11179C14 4.30253 14 4.53501 14 4.99998V11.5002C15.7552 11.5029 16.6507 11.542 16.9209 12.1135C16.9315 12.1359 16.9413 12.1586 16.9504 12.1817Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+      <path d="M5.00006 21H19.0001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+  </svg>
+
+  <h1>Customer side sheet</h1>
+  <p class="ss-lede-page">Click a row to open its details. Another row swaps the content in place; Escape, the close button or a click on the page closes it. The up and down buttons move between customers.</p>
+
+  <div class="ss-grid">
+    <figure>
+      <figcaption>Interactive</figcaption>
+      <section class="ss" data-side-sheet data-mode="interactive" aria-label="Customers, with a details sheet">
+        <div class="ss-frame">
+          <div class="ss-page" data-page>
+            <div class="ss-head">
+              <div>
+                <h2 class="ss-h">Customers</h2>
+                <p class="ss-sub">5 accounts · $1,684 MRR</p>
+              </div>
+              <button type="button" class="ss-btn ss-btn-plain"><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>Export</button>
+            </div>
+            <table class="ss-table">
+              <colgroup>
+                <col>
+                <col class="c-plan">
+                <col class="c-status">
+                <col class="c-mrr">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Plan</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="ss-num">MRR</th>
+                </tr>
+              </thead>
+              <tbody data-rows></tbody>
+            </table>
+          </div>
+
+          <div class="ss-sheet" role="dialog" tabindex="-1" data-sheet data-via="fresh" aria-label="Customer" inert>
+            <div class="ss-rise" style="--i: 0">
+              <div class="ss-sheet-head">
+                <button type="button" class="ss-ghost" aria-label="Previous customer" data-prev><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg></button>
+                <button type="button" class="ss-ghost" aria-label="Next customer" data-next><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg></button>
+                <span class="ss-count" data-count>3 of 5</span>
+                <button type="button" class="ss-ghost ss-ghost-close" aria-label="Close" data-close><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+              </div>
+            </div>
+            <div class="ss-stack" data-stack></div>
+          </div>
+        </div>
+        <p class="ss-live" aria-live="polite" data-live></p>
+      </section>
+    </figure>
+
+    <figure>
+      <figcaption>Auto loop: no interaction</figcaption>
+      <section class="ss" data-side-sheet data-mode="auto" aria-label="Customers, with a details sheet, looping example" inert>
+        <div class="ss-frame">
+          <div class="ss-page" data-page>
+            <div class="ss-head">
+              <div>
+                <h2 class="ss-h">Customers</h2>
+                <p class="ss-sub">5 accounts · $1,684 MRR</p>
+              </div>
+              <button type="button" class="ss-btn ss-btn-plain" tabindex="-1"><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>Export</button>
+            </div>
+            <table class="ss-table">
+              <colgroup>
+                <col>
+                <col class="c-plan">
+                <col class="c-status">
+                <col class="c-mrr">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Plan</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="ss-num">MRR</th>
+                </tr>
+              </thead>
+              <tbody data-rows></tbody>
+            </table>
+          </div>
+
+          <div class="ss-sheet" role="dialog" tabindex="-1" data-sheet data-via="fresh" aria-label="Customer" inert>
+            <div class="ss-rise" style="--i: 0">
+              <div class="ss-sheet-head">
+                <button type="button" class="ss-ghost" aria-label="Previous customer" data-prev tabindex="-1"><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg></button>
+                <button type="button" class="ss-ghost" aria-label="Next customer" data-next tabindex="-1"><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg></button>
+                <span class="ss-count" data-count>3 of 5</span>
+                <button type="button" class="ss-ghost ss-ghost-close" aria-label="Close" data-close tabindex="-1"><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+              </div>
+            </div>
+            <div class="ss-stack" data-stack></div>
+          </div>
+        </div>
+      </section>
+    </figure>
+  </div>
+</body>
+</html>

@@ -1,0 +1,644 @@
+/*
+ * Wizard (expandable panels): pure CSS. No framework, no per-frame JavaScript.
+ *
+ * The state is on data attributes that the script writes:
+ *   .wz[data-step="0..3"]    the step on show (3 = done)
+ *   .wz[data-done]           present when done (the footer collapses)
+ *   .wz[data-mode="auto"]    the auto loop (no "Start over")
+ *   .wz-panel[data-pos]      current | before | after (the panel and its slide)
+ *   .wz-dot[data-state]      done | current | todo
+ *   .wz-fill[data-filled]    the track fill between two dots
+ *   .wz-label[data-current]  the step name in bold
+ *
+ * Colours and durations read the project's tokens when they exist. Where a token is missing,
+ * the value after the comma is used (the values the React code falls back to, or guesses for the
+ * theme). Motion is inside the no-preference block; reduced motion switches every change to instant.
+ */
+
+.wz {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: min(380px, 100%);
+  height: 360px;
+  color: var(--foreground, #18181b);
+  font-family: inherit;
+}
+
+.wz-card {
+  box-sizing: border-box;
+  width: min(320px, 100%);
+  padding: 16px;
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+/* ---------- trail: dots joined by two tracks ---------- */
+
+.wz-trail {
+  display: flex;
+  align-items: center;
+}
+
+.wz-track {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  margin: 0 8px;
+  border-radius: 999px;
+  background: var(--border-control, #d4d4d8);
+}
+
+.wz-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--foreground, #18181b);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.wz-fill[data-filled="true"] {
+  transform: scaleX(1);
+}
+
+.wz-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-control, #d4d4d8);
+  border-radius: 999px;
+  color: var(--text-tertiary, #a1a1aa);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.wz-dot[data-state="current"] {
+  border: 2px solid var(--foreground, #18181b);
+  background: var(--card, #ffffff);
+  color: var(--foreground, #18181b);
+}
+
+.wz-dot[data-state="done"] {
+  border-color: var(--foreground, #18181b);
+  background: var(--foreground, #18181b);
+  color: var(--background, #ffffff);
+}
+
+.wz-dot .wz-tick {
+  display: none;
+}
+
+.wz-dot[data-state="done"] .wz-tick {
+  display: block;
+}
+
+.wz-dot[data-state="done"] .wz-num {
+  display: none;
+}
+
+.wz-labels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.wz-label {
+  color: var(--text-tertiary, #a1a1aa);
+  transition: color 220ms ease;
+}
+
+.wz-label[data-current="true"] {
+  font-weight: 500;
+  color: var(--foreground, #18181b);
+}
+
+.wz-label--center { text-align: center; }
+.wz-label--end    { text-align: right; }
+
+/* ---------- panels: each one expands while current and collapses otherwise ---------- */
+
+.wz-panels {
+  margin-top: 16px;
+}
+
+.wz-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.wz-panel[data-pos="current"] {
+  grid-template-rows: 1fr;
+}
+
+/* clipped only above and below, so a focus ring at the edge is never cut off; sideways content can slide into the padding */
+.wz-clip {
+  min-height: 0;
+  margin-block: -2px;
+  padding-block: 2px;
+  overflow-y: clip;
+}
+
+/* the slide: the current panel sits in place, a panel behind slides left, one ahead slides right */
+.wz-slide {
+  translate: 16px 0;
+  opacity: 0;
+  filter: blur(2px);
+}
+
+.wz-panel[data-pos="current"] .wz-slide {
+  translate: 0 0;
+  opacity: 1;
+  filter: none;
+}
+
+.wz-panel[data-pos="before"] .wz-slide {
+  translate: -16px 0;
+  opacity: 0;
+  filter: blur(2px);
+}
+
+.wz-heading {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--foreground, #18181b);
+}
+
+.wz-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+/* ---------- step 1: workspace name ---------- */
+
+.wz-field {
+  display: block;
+}
+
+.wz-field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.wz-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-control, #d4d4d8);
+  border-radius: 8px;
+  background: var(--card, #ffffff);
+  color: var(--foreground, #18181b);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.wz-input:focus-visible {
+  border-color: var(--foreground, #18181b);
+  box-shadow: 0 0 0 2px rgb(252 76 1 / 0.6);
+}
+
+.wz-helper {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+/* ---------- step 2: team ---------- */
+
+.wz-team {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.wz-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* AvatarLabel placeholder: initials under the picture */
+.wz-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-muted, #e4e4e7);
+  color: var(--text-secondary, #71717a);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.wz-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wz-member-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.wz-member-name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.wz-member-mail {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+/* Badge color="grey" badgeStyle="light" shape="pill" (colours are guesses) */
+.wz-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--bg-subtle, #f4f4f5);
+  color: #52525b;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------- step 3: plan (a choice of two, shown as buttons with aria-pressed) ---------- */
+
+.wz-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.wz-plan {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 56px;
+  padding: 0 12px;
+  border: 1px solid var(--border-control, #d4d4d8);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.wz-plan:hover {
+  background: var(--bg-subtle, #f4f4f5);
+}
+
+.wz-plan[aria-pressed="true"] {
+  border-color: var(--foreground, #18181b);
+  background: var(--bg-subtle, #f4f4f5);
+}
+
+.wz-plan:focus-visible {
+  box-shadow: 0 0 0 2px rgb(252 76 1 / 0.6);
+}
+
+.wz-radio {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-control, #d4d4d8);
+  border-radius: 999px;
+  background: var(--card, #ffffff);
+}
+
+.wz-plan[aria-pressed="true"] .wz-radio {
+  border-color: var(--foreground, #18181b);
+}
+
+.wz-radio-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--foreground, #18181b);
+  transform: scale(0.6);
+  opacity: 0;
+}
+
+.wz-plan[aria-pressed="true"] .wz-radio-dot {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.wz-plan-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.wz-plan-name {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.wz-plan-note {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+.wz-price {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.wz-price-amount {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wz-price-unit {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary, #a1a1aa);
+}
+
+/* ---------- done ---------- */
+
+.wz-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* a white check on a 36 px green circle */
+.wz-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--success, #16a34a);
+  color: var(--success-foreground, #ffffff);
+}
+
+.wz-done-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.wz-done-title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.wz-done-note {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+/* ---------- footer: Back, and Continue (its label swaps on the last step) ---------- */
+
+.wz-footer {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.wz[data-done] .wz-footer {
+  grid-template-rows: 0fr;
+}
+
+.wz-footer-row {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 16px;
+}
+
+.wz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--foreground, #18181b);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+.wz-btn:hover {
+  background: var(--bg-subtle, #f4f4f5);
+}
+
+.wz-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgb(252 76 1 / 0.6);
+}
+
+.wz-btn--dark {
+  background: var(--dark, #18181b);
+  color: var(--dark-foreground, #fafafa);
+}
+
+.wz-btn--dark:hover {
+  background: var(--dark, #18181b);
+  opacity: 0.9;
+}
+
+.wz-back {
+  opacity: 1;
+}
+
+.wz[data-step="0"] .wz-back {
+  opacity: 0;
+}
+
+.wz-cta {
+  position: relative;
+  display: inline-grid;
+}
+
+.wz-cta-a,
+.wz-cta-b {
+  grid-area: 1 / 1;
+}
+
+/* the label is "Continue" on steps 1 and 2, and "Create workspace" on the last one */
+.wz-cta-a {
+  opacity: 1;
+  filter: none;
+  translate: 0 0;
+}
+
+.wz-cta-b {
+  opacity: 0;
+  filter: blur(2px);
+  translate: 0 2px;
+}
+
+.wz[data-step="2"] .wz-cta-a {
+  opacity: 0;
+  filter: blur(2px);
+  translate: 0 2px;
+}
+
+.wz[data-step="2"] .wz-cta-b {
+  opacity: 1;
+  filter: none;
+  translate: 0 0;
+}
+
+/* Start over is a button of the done panel; the auto loop has no buttons to press */
+.wz[data-mode="auto"] .wz-restart {
+  display: none;
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .wz-fill {
+    transition: transform 350ms ease;
+  }
+
+  .wz-panel {
+    transition: grid-template-rows 350ms ease;
+  }
+
+  .wz-panel[data-pos="current"] .wz-slide {
+    transition: opacity 220ms ease 150ms, filter 220ms ease 150ms, translate 220ms ease 150ms;
+  }
+
+  .wz-panel[data-pos="before"] .wz-slide,
+  .wz-panel[data-pos="after"] .wz-slide {
+    transition: opacity 150ms ease, filter 150ms ease, translate 150ms ease;
+  }
+
+  .wz-footer {
+    transition: grid-template-rows 350ms ease;
+  }
+
+  .wz-cta-a,
+  .wz-cta-b,
+  .wz-back {
+    transition: opacity 150ms ease, filter 150ms ease, translate 150ms ease;
+  }
+
+  .wz[data-step="2"] .wz-cta-b {
+    transition: opacity 220ms ease 150ms, filter 220ms ease 150ms, translate 220ms ease 150ms;
+  }
+
+  .wz[data-step="2"] .wz-cta-a {
+    transition: opacity 150ms ease, filter 150ms ease, translate 150ms ease;
+  }
+
+  .wz[data-step="0"] .wz-back,
+  .wz-back {
+    transition: opacity 150ms ease;
+  }
+
+  .wz-radio-dot {
+    transition: transform 80ms ease, opacity 80ms ease;
+  }
+
+  .wz-plan[aria-pressed="true"] .wz-radio-dot {
+    transition: transform 150ms ease, opacity 150ms ease;
+  }
+}
+
+/* ---------- reduced motion: no transitions at all (the states still change) ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .wz *,
+  .wz *::before,
+  .wz *::after {
+    transition: none !important;
+  }
+}
+
+/* ---------- screen reader only ---------- */
+
+.wz-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* icons: the hugeicons symbols are drawn with currentColor strokes */
+.wz-icon {
+  flex: none;
+  fill: none;
+}

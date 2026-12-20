@@ -1,0 +1,111 @@
+{
+  "plan": {
+    "serveRoot": "confirm-bottom-up",
+    "runs": 5,
+    "warmupRuns": 1,
+    "viewport": {
+      "width": 412,
+      "height": 860
+    },
+    "compression": "gzip",
+    "pages": [
+      {
+        "name": "js-app-receipt",
+        "path": "index.html"
+      }
+    ],
+    "cpuRates": [
+      1,
+      4,
+      6
+    ],
+    "networks": [
+      "fast3g"
+    ],
+    "motion": [
+      "normal",
+      "reduce"
+    ],
+    "cache": [
+      "cold"
+    ],
+    "ready": {
+      "expression": "!!document.querySelector('.cart-confirm') && (!document.getElementById('preloader') || getComputedStyle(document.getElementById('preloader')).display === 'none')"
+    },
+    "screenshot": true,
+    "screenshotDir": "bench-screenshots",
+    "steps": [
+      {
+        "type": "eval",
+        "label": "add items and pick on-site",
+        "expression": "(window.Cart.add({ key: 'flat-white', name: 'Flat white', desc: 'Double shot', price: 85, photo: 'assets/flat-white.png' }, 2), document.querySelector('.cart-seg[data-mode=\"0\"]').click(), true)"
+      },
+      {
+        "type": "click",
+        "selector": ".cart-confirm",
+        "label": "confirm opens receipt"
+      },
+      {
+        "type": "wait",
+        "ms": 2600
+      },
+      {
+        "type": "eval",
+        "label": "stamp visible after open",
+        "expression": "getComputedStyle(document.querySelector('.cf-stamp')).opacity",
+        "expect": "1"
+      },
+      {
+        "type": "screenshot",
+        "label": "receipt open"
+      }
+    ],
+    "serveRootAbs": "F:\\projects\\Components\\receipt-printer\\confirm-bottom-up"
+  },
+  "only": "cpu=1,motion=normal",
+  "browser": {
+    "label": "Chrome (channel chrome)",
+    "version": "158.0.8127.108"
+  },
+  "results": [
+    {
+      "page": "js-app-receipt",
+      "network": "fast3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 102823.4,
+        "fcpMs": 928,
+        "readyMs": null,
+        "transferBytes": 20496477,
+        "domNodes": 911,
+        "longTasks": 2,
+        "taskMs": 2785,
+        "scriptMs": 356.5,
+        "layoutMs": 135
+      },
+      "clicks": [
+        {
+          "label": "confirm opens receipt",
+          "handlerMs": 0.9,
+          "commitMs": 0.9,
+          "frameMs": 35.5
+        }
+      ],
+      "evals": {
+        "add items and pick on-site": [
+          "true"
+        ],
+        "stamp visible after open": [
+          "\"1\""
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T20:24:16.930Z"
+}

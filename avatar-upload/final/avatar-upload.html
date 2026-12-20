@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avatar upload, pure CSS and JS</title>
+  <link rel="stylesheet" href="avatar-upload.css">
+  <script src="avatar-upload.js" defer></script>
+</head>
+<body class="av-demo">
+  <!-- icon sprite: camera and upload from @hugeicons/core-free-icons 4.4.0 -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none">
+      <path d="M12.6974 3.5H11.303C10.5884 3.5 10.2311 3.5 9.91067 3.612C9.71499 3.68039 9.53113 3.77879 9.36568 3.90367C9.09474 4.10816 8.89655 4.40544 8.50018 5L8.50017 5.00001C8.29717 5.30453 7.99794 5.75337 7.87867 5.87871C7.58314 6.18927 7.19563 6.39666 6.77329 6.47029C6.60284 6.5 6.41985 6.5 6.05387 6.5C5.07379 6.5 4.58376 6.5 4.18307 6.61342C3.18074 6.89702 2.5 7.8 2.5 8.85V16.5C2.5 17.6046 3.39543 18.5 4.5 18.5H19.5C20.6046 18.5 21.5 17.6046 21.5 16.5V9.5C21.5 8.39543 20.6046 7.5 19.5 7.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
+      <path d="M16.0002 13C16.0002 15.2091 14.2093 17 12.0002 17C9.79104 17 8.00018 15.2091 8.00018 13C8.00018 10.7909 9.79104 9 12.0002 9C14.2093 9 16.0002 10.7909 16.0002 13Z" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
+      <path d="M19.1252 9.5H19.0002M19.2502 9.5C19.2502 9.63807 19.1383 9.75 19.0002 9.75C18.8621 9.75 18.7502 9.63807 18.7502 9.5C18.7502 9.36193 18.8621 9.25 19.0002 9.25C19.1383 9.25 19.2502 9.36193 19.2502 9.5Z" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none">
+      <path d="M5.25 21H18.75C18.9822 21 19.0983 21 19.196 20.9904C20.1456 20.8968 20.8968 20.1456 20.9904 19.196C21 19.0983 21 18.9822 21 18.75C21 18.5178 21 18.4017 20.9904 18.304C20.8968 17.3544 20.1456 16.6032 19.196 16.5096" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
+      <path d="M16.5 7.49996C16.5 7.49996 13.1858 3.00001 12 3C10.8141 2.99999 7.5 7.5 7.5 7.5M12 4V15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    </symbol>
+  </svg>
+
+  <h1>Avatar upload</h1>
+  <p class="av-lede">Pure CSS for the motion and the states, a small script for the upload timer, the photo element and the auto loop.</p>
+
+  <div class="av-grid">
+    <figure>
+      <figcaption>Interactive: upload, drop a file on the photo, pick an avatar, or remove</figcaption>
+      <section class="av" data-avatar-upload data-mode="interactive" data-status="done" aria-label="Profile photo upload">
+        <div class="av-card">
+          <p class="av-title">Profile photo</p>
+          <p class="av-hint">PNG or JPG, up to 5 MB. Drop a file on the photo.</p>
+
+          <div class="av-row">
+            <div class="av-photo-wrap">
+              <button type="button" class="av-photo-btn" data-photo aria-label="Change profile photo">
+                <span class="av-initials" aria-hidden="true">NL</span>
+                <span class="av-overlay" aria-hidden="true"><svg class="av-icon" viewBox="0 0 24 24"><use href="#i-camera"/></svg></span>
+                <span class="av-hair" aria-hidden="true"></span>
+              </button>
+              <svg class="av-ring-svg" viewBox="0 0 84 84" aria-hidden="true">
+                <circle class="av-track" cx="42" cy="42" r="40.25" stroke-width="2.5"/>
+              </svg>
+              <span class="av-badge" aria-hidden="true">
+                <svg class="av-check" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>
+              </span>
+            </div>
+
+            <div class="av-text">
+              <p class="av-name">Nora Lindgren</p>
+              <div class="av-lines">
+                <p class="av-line" data-line="empty">No photo yet</p>
+                <p class="av-line" data-line="uploading">Uploading <span class="av-pct"><span data-pct>100</span>%</span></p>
+                <p class="av-line" data-line="done">Photo saved</p>
+              </div>
+              <div class="av-actions">
+                <button type="button" class="av-btn av-btn-dark" data-upload><svg class="av-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"/></svg>Upload photo</button>
+                <button type="button" class="av-btn av-btn-plain" data-remove>Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="av-foot">
+            <p>Or pick an avatar</p>
+            <div class="av-avatars">
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/05.png" aria-label="Use avatar 1"><img src="/avatars/05.png" alt="">1</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/08.png" aria-label="Use avatar 2"><img src="/avatars/08.png" alt="">2</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/02.png" aria-label="Use avatar 3"><img src="/avatars/02.png" alt="">3</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/16.png" aria-label="Use avatar 4"><img src="/avatars/16.png" alt="">4</button>
+            </div>
+          </div>
+
+          <input type="file" class="av-file" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true" data-file>
+        </div>
+        <p class="av-live" aria-live="polite" data-live></p>
+      </section>
+    </figure>
+
+    <figure>
+      <figcaption>Auto loop: the same card, no interaction</figcaption>
+      <section class="av" data-avatar-upload data-mode="auto" data-status="done" inert aria-label="Profile photo upload, looping example">
+        <div class="av-card">
+          <p class="av-title">Profile photo</p>
+          <p class="av-hint">PNG or JPG, up to 5 MB. Drop a file on the photo.</p>
+
+          <div class="av-row">
+            <div class="av-photo-wrap">
+              <button type="button" class="av-photo-btn" data-photo aria-label="Change profile photo" tabindex="-1">
+                <span class="av-initials" aria-hidden="true">NL</span>
+                <span class="av-overlay" aria-hidden="true"><svg class="av-icon" viewBox="0 0 24 24"><use href="#i-camera"/></svg></span>
+                <span class="av-hair" aria-hidden="true"></span>
+              </button>
+              <svg class="av-ring-svg" viewBox="0 0 84 84" aria-hidden="true">
+                <circle class="av-track" cx="42" cy="42" r="40.25" stroke-width="2.5"/>
+              </svg>
+              <span class="av-badge" aria-hidden="true">
+                <svg class="av-check" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>
+              </span>
+            </div>
+
+            <div class="av-text">
+              <p class="av-name">Nora Lindgren</p>
+              <div class="av-lines">
+                <p class="av-line" data-line="empty">No photo yet</p>
+                <p class="av-line" data-line="uploading">Uploading <span class="av-pct"><span data-pct>100</span>%</span></p>
+                <p class="av-line" data-line="done">Photo saved</p>
+              </div>
+              <div class="av-actions">
+                <button type="button" class="av-btn av-btn-dark" data-upload tabindex="-1"><svg class="av-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"/></svg>Upload photo</button>
+                <button type="button" class="av-btn av-btn-plain" data-remove tabindex="-1">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="av-foot">
+            <p>Or pick an avatar</p>
+            <div class="av-avatars">
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/05.png" aria-label="Use avatar 1" tabindex="-1"><img src="/avatars/05.png" alt="">1</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/08.png" aria-label="Use avatar 2" tabindex="-1"><img src="/avatars/08.png" alt="">2</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/02.png" aria-label="Use avatar 3" tabindex="-1"><img src="/avatars/02.png" alt="">3</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/16.png" aria-label="Use avatar 4" tabindex="-1"><img src="/avatars/16.png" alt="">4</button>
+            </div>
+          </div>
+
+          <input type="file" class="av-file" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true" data-file>
+        </div>
+      </section>
+    </figure>
+  </div>
+</body>
+</html>

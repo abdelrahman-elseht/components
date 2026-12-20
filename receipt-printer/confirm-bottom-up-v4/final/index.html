@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600&display=swap" rel="stylesheet">
+<title>Northside Coffee – Profile</title>
+<style>
+
+  /* Light press for everything tappable that has no press of its own. It sits first in the sheet, so any component
+     with its own transition or press (the tactile buttons, the choices, the FAQ) overrides it. Transform only. */
+  :where(button:not(:disabled, .see-more, .cart-act, .cart-seg), a[href]:not(.footer-action), [role="button"], .offer, .photo-card, .flip-face) {
+    transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  :where(button:not(:disabled, .see-more, .cart-act, .cart-seg), a[href]:not(.footer-action), [role="button"], .offer, .photo-card, .flip-face):active {
+    transform: scale(0.98);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(button:not(:disabled, .see-more, .cart-act, .cart-seg), a[href]:not(.footer-action), [role="button"], .offer, .photo-card, .flip-face):active { transform: none; }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; padding: 0; }
+  html, body { background: #cbbda0; font-synthesis: none; }
+  body { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; }
+  img { display: block; max-width: none; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+  /* 390px-wide mobile canvas, laid out at the Figma coordinates */
+  .screen {
+    position: relative;
+    width: 390px;
+    height: calc(3151px + var(--footer-h, 460px) + var(--faq-shift, 0px));   /* the footer starts at 3151px and moves down with the FAQ; the canvas grows to its measured height so it is not clipped */
+    flex: 0 0 auto;
+    overflow: hidden;
+    overflow: clip;   /* clip, not a scroll box: the scroll-linked About highlight reads the page's own scroll */
+    background: var(--secondary);
+    color: var(--primary);
+    font-family: 'Open Sans', sans-serif;
+    font-size: var(--fs-body);
+  }
+
+  .abs { position: absolute; }
+</style>
+<link rel="preload" href="assets/fonts/open-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="img/5448a7edb2133759.avif 430w, img/7136705313fdfb95.avif 860w, img/201b7ce613827e5b.avif 1280w" imagesizes="(max-width: 500px) 100vw, 390px">
+<link rel="stylesheet" href="app.css">
+
+
+</head>
+<body>
+<div id="preloader">
+    <p>
+        <span class="pl-col pl-letter" style="--i:0"><span class="pl-lift"><span class="pl-rows"><i></i><i>w</i><i></i></span></span></span>
+        <span class="pl-col pl-letter" style="--i:1"><span class="pl-lift"><span class="pl-rows"><i></i><i>e</i><i></i></span></span></span>
+        <span class="pl-col pl-hundreds" style="--i:2"><span class="pl-lift"><span class="pl-rows"><i>0</i><i>1</i><i>l</i><i></i></span></span></span>
+        <span class="pl-col pl-tens" style="--i:3"><span class="pl-lift"><span class="pl-rows"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>c</i><i></i></span></span></span>
+        <span class="pl-col pl-ones" style="--i:4"><span class="pl-lift"><span class="pl-rows"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>o</i><i></i></span></span></span>
+        <span class="pl-col pl-letter" style="--i:5"><span class="pl-lift"><span class="pl-rows"><i></i><i>m</i><i></i></span></span></span>
+        <span class="pl-col pl-letter" style="--i:6"><span class="pl-lift"><span class="pl-rows"><i></i><i>e</i><i></i></span></span></span>
+    </p>
+    <span class="pl-rule"></span>
+    <span class="pl-shade pl-up" aria-hidden="true"></span>
+    <span class="pl-shade pl-down" aria-hidden="true"></span>
+    <span class="pl-shade pl-left" aria-hidden="true"></span>
+    <span class="pl-shade pl-right" aria-hidden="true"></span>
+</div>
+
+<!-- The footer, written once. Every page with a [data-footer] slot gets a copy of it. -->
+<!-- The gradient for the footer wordmark, written once (every footer copy points at it). -->
+<svg width="0" height="0" focusable="false" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="fwr-fade" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#f8f4ec" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#f8f4ec" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+</svg>
+<template id="footer-tpl">
+  <footer class="footer">
+    <div class="footer-top" data-reveal>
+      <ul class="footer-actions" aria-label="Profile">
+        <li><a href="#" class="footer-action"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share profile</a></li>
+        <li><a href="#" class="footer-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Save contact</a></li>
+        <li><a href="#" class="footer-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Get directions</a></li>
+      </ul>
+      <ul aria-label="Social links" class="footer-socials">
+        <li><a href="#" aria-label="Instagram" class="footer-social"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a></li>
+        <li><a href="#" aria-label="Facebook" class="footer-social"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a></li>
+        <li><a href="#" aria-label="X" class="footer-social"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg></a></li>
+      </ul>
+    </div>
+    <p aria-hidden="true" class="footer-word" data-reveal>
+      <svg viewBox="0 0 1000 152" focusable="false">
+        <text transform="translate(0 150) scale(1 1.26)" textLength="1000" lengthAdjust="spacing">NORTHSIDE</text>
+      </svg>
+    </p>
+    <div class="footer-bottom" data-reveal>
+      <div class="footer-meta">
+        <p class="footer-notice">© 2026</p>
+        <p class="footer-powered">Powered by <img src="assets/nextap-logo.svg" alt="NexTap" width="104" height="11" loading="lazy" decoding="async"></p>
+      </div>
+    </div>
+  </footer>
+</template>
+<!-- The brand bar, written once. Every page with a [data-brandbar] slot gets a copy of it. -->
+<template id="brandbar-tpl">
+  <header class="brandbar">
+    <p class="brand-name">Northside Coffee</p>
+  </header>
+</template>
+<div class="app">
+<div class="stage">
+<div class="page" id="page-home">
+<main class="screen" aria-label="Northside Coffee profile">
+
+  <!-- Brand bar -->
+  <header class="abs" style="left:0; top:0; width:390px; height:66px; background:var(--primary);">
+    <p class="abs os-sb body-lg" style="left:20px; top:20.5px; width:350px; height:25px; color:var(--white); text-align:left; white-space:nowrap;">Northside Coffee</p>
+  </header>
+
+  <!-- Hero: cover photo, logo, name, location, hours, rating -->
+  <div class="abs" style="left:0; top:66px; width:390px; height:394px; background:var(--primary);"></div>
+  <picture class="responsive-photo">
+    <source type="image/avif" srcset="img/5448a7edb2133759.avif 430w, img/7136705313fdfb95.avif 860w, img/201b7ce613827e5b.avif 1280w" sizes="(max-width: 500px) 100vw, 390px">
+    <source type="image/webp" srcset="img/d35dba2f1740ab88.webp 430w, img/6ddbff0fa4811904.webp 860w, img/81c8aaffb17190d1.webp 1280w" sizes="(max-width: 500px) 100vw, 390px">
+    <img class="abs" src="img/13af93c2f7debc57.jpg" width="390" height="189" loading="eager" fetchpriority="high" alt="" style="left:0; top:271px; width:390px; height:189px; object-fit:cover;">
+  </picture>
+  <div class="abs" style="left:0; top:271px; width:390px; height:189px; background:rgba(32,7,19,0.48);"></div>
+
+  <img class="abs" src="assets/logo.svg" alt="Northside Coffee logo" style="left:145.5px; top:79px; width:99px; height:99px;" width="99" height="99">
+  <h1 class="abs pop-sb" style="left:16px; top:202px; width:358px; height:90px; font-size:var(--fs-hero); line-height:normal; color:var(--white); text-align:center; font-weight:600;">Northside</h1>
+  <p class="abs pop-sb" style="left:18.79px; top:257px; width:352.63px; height:90px; font-size:var(--fs-hero); line-height:normal; color:var(--white); text-align:center; font-weight:600;">Coffee</p>
+
+  <div class="abs" style="left:113px; top:387px; width:141px; height:19px;">
+    <img class="abs" src="assets/icon-location.svg" alt="" style="left:0; top:3.5px; width:12px; height:12px;" width="12" height="12">
+    <p class="abs os-rg body" style="left:16px; top:0; width:125px; height:19px; color:var(--white); white-space:nowrap;">Queen Street West</p>
+  </div>
+  <div class="abs" style="left:113px; top:410px; width:164px; height:19px;">
+    <img class="abs" src="assets/icon-time.svg" alt="" style="left:0; top:3.5px; width:12px; height:12px;" width="12" height="12">
+    <p class="abs" style="left:16px; top:0; width:148px; height:19px; color:var(--white); white-space:nowrap;"><span class="os-sb body">Open now</span> <span class="os-rg caption">until 5:00 PM</span></p>
+  </div>
+  <div class="abs" style="left:173.5px; top:433px; width:43px; height:19px;">
+    <img class="abs" src="assets/icon-star.svg" alt="" style="left:0; top:3.5px; width:12px; height:12px;" width="12" height="12">
+    <p class="abs os-rg body" style="left:16px; top:0; width:27px; height:19px; color:var(--white); white-space:pre;"> 4.9</p>
+  </div>
+
+  <!-- Add to contacts -->
+  <div class="abs" style="left:0; top:460px; width:390px; height:74px; background:var(--accent); overflow:hidden;">
+    <button class="contacts-btn" type="button" aria-label="Add Northside Coffee to contacts">
+      <svg class="contacts-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <g class="ico-plain"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></g>
+        <g class="ico-done"><circle cx="9" cy="8" r="4"/><path d="M1 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/><path d="M17 12l2.2 2.2L23 10"/></g>
+      </svg>
+      <span>Add to contacts</span>
+    </button>
+  </div>
+
+  <!-- Urgent update -->
+  <section class="abs" aria-label="Today's update" style="left:0; top:534px; width:390px; height:83px; background:var(--secondary);">
+    <!-- Infinite tape: the message once; the script clones it for the endless loop (the copies are hidden from readers) -->
+    <div class="tape">
+      <div class="tape__track">
+        <ul class="tape__group">
+          <li class="tape__item">Fresh pastries are out at 7:30 AM.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick actions -->
+  <section class="abs" style="left:0; top:617px; width:390px; height:71px; background:var(--secondary);">
+    <div class="abs" style="left:16px; top:-23px; width:358px; height:78px;">
+      <!-- Wire these to the business's real phone, WhatsApp and map links -->
+      <a class="qa" href="#call" style="left:0;" aria-label="Call">
+        <img class="qa-icon" src="assets/icon-call.svg" alt="" width="24" height="24">
+        <span class="qa-label">CALL</span>
+      </a>
+      <a class="qa" href="#whatsapp" style="left:72px;" aria-label="WhatsApp">
+        <img class="qa-icon" src="assets/icon-whatsapp.svg" alt="" width="24" height="24">
+        <span class="qa-label">WHATSAPP</span>
+      </a>
+      <a class="qa" href="#directions" style="left:144px;" aria-label="Directions">
+        <span class="abs" style="left:22px; top:7.5px; width:24px; height:24px; overflow:hidden;">
+          <span class="abs" style="left:4px; top:2px; width:16px; height:20px;">
+            <img class="abs" src="assets/icon-directions.svg" alt="" style="left:-1px; top:-1px; width:18px; height:22px;" width="18" height="22">
+          </span>
+        </span>
+        <span class="qa-label">DIRECTIONS</span>
+      </a>
+      <a class="qa" href="#reviews" style="left:216px;" aria-label="Reviews">
+        <img class="qa-icon" src="assets/icon-google.svg" alt="" width="24" height="24">
+        <span class="qa-label">REVIEWS</span>
+      </a>
+      <!-- Wi-Fi: opens the Wi-Fi window (form, then the QR code and the network details) -->
+      <a class="qa" id="wifi-qa" href="#wifi" data-md-trigger aria-controls="wifi-sheet" aria-haspopup="dialog" aria-label="Wi-Fi" style="left:288px;">
+        <img class="qa-icon" src="assets/icon-wifi.svg" alt="" width="24" height="24">
+        <span class="qa-label">WI-FI</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="band" style="top:688px; height:302px; background:var(--secondary);">
+    <h2 class="h2 pop-sb">Services</h2>
+    <div class="photo-dots services-dots" id="services-dots" aria-hidden="true"></div>
+    <div class="carousel" id="services" style="height:226px;" aria-label="Services">
+      <div class="flip">
+        <label class="flip-hit"><input class="flip-toggle" type="checkbox" aria-label="Show details: Thoughtful brews"></label>
+        <a class="flip-cta" href="#" data-book="Thoughtful brews, from 60.00 EGP" target="_blank" rel="noopener" style="--i:5"><span>Book now</span></a>
+        <div class="flip-card">
+          <div class="flip-face flip-front">
+            <picture class="responsive-photo">
+              <source type="image/avif" srcset="img/71e4c6761401cce0.avif 395w, img/da2e3fa4cc26af39.avif 790w, img/696aeaafe92e7f5f.avif 1185w" sizes="(max-width: 500px) 82.8205vw, 323px">
+              <source type="image/webp" srcset="img/88ef1a63f65128fd.webp 395w, img/6c1c29d8a8cb3247.webp 790w, img/216f3f57f14e2043.webp 1185w" sizes="(max-width: 500px) 82.8205vw, 323px">
+              <img class="flip-img" src="img/13f391c9058b3010.jpg" width="323" height="226" loading="lazy" decoding="async" alt="">
+            </picture>
+            <div class="tint"></div>
+            <div class="flip-ptxt">
+              <p class="os-sb body-lg">Thoughtful brews</p>
+              <p class="os-rg caption">Espresso, batch brew and rotating single origins.</p>
+            </div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="flip-head"><p class="os-sb body-lg flip-item" style="--i:0">Thoughtful brews</p><p class="flip-price flip-item" style="--i:4">From 60.00 <span class="cur">EGP</span></p></div>
+            <ul class="flip-list">
+              <li class="flip-item" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Espresso and batch brew</li>
+              <li class="flip-item" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Rotating single origins</li>
+              <li class="flip-item" style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Brewed to order</li>
+            </ul>
+            
+          </div>
+        </div>
+      </div>
+      <div class="flip">
+        <label class="flip-hit"><input class="flip-toggle" type="checkbox" aria-label="Show details: Bring the bar"></label>
+        <a class="flip-cta" href="#" data-book="Bring the bar, from 2500.00 EGP" target="_blank" rel="noopener" style="--i:5"><span>Book now</span></a>
+        <div class="flip-card">
+          <div class="flip-face flip-front">
+            <picture class="responsive-photo">
+              <source type="image/avif" srcset="img/1beb6fa69d1f8f37.avif 357w, img/9ea3f8be377546e8.avif 713w, img/bc9eb7ddc12b183e.avif 1069w" sizes="(max-width: 500px) 82.8205vw, 323px">
+              <source type="image/webp" srcset="img/d30d245cb9be46ab.webp 357w, img/a29371393e582134.webp 713w, img/f619c4f4af47e6f7.webp 1069w" sizes="(max-width: 500px) 82.8205vw, 323px">
+              <img class="flip-img" src="img/983b2dc7a7e3100d.jpg" width="323" height="226" loading="lazy" decoding="async" alt="">
+            </picture>
+            <div class="tint"></div>
+            <div class="flip-ptxt">
+              <p class="os-sb body-lg">Bring the bar</p>
+              <p class="os-rg caption">Coffee and pastry service for your next gathering.</p>
+            </div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="flip-head"><p class="os-sb body-lg flip-item" style="--i:0">Bring the bar</p><p class="flip-price flip-item" style="--i:4">From 2500.00 <span class="cur">EGP</span></p></div>
+            <ul class="flip-list">
+              <li class="flip-item" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Barista and espresso bar</li>
+              <li class="flip-item" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Pastries from our bakery</li>
+              <li class="flip-item" style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Set up for up to 50 guests</li>
+            </ul>
+            
+          </div>
+        </div>
+      </div>
+      <div class="flip">
+        <label class="flip-hit"><input class="flip-toggle" type="checkbox" aria-label="Show details: Make it a moment"></label>
+        <a class="flip-cta" href="#" data-book="Make it a moment, from 1200.00 EGP" target="_blank" rel="noopener" style="--i:5"><span>Book now</span></a>
+        <div class="flip-card">
+          <div class="flip-face flip-front">
+            <picture class="responsive-photo">
+              <source type="image/avif" srcset="img/23194a5a30146b48.avif 357w, img/56c79d0d801272de.avif 713w, img/975e8a838691f17e.avif 1069w" sizes="(max-width: 500px) 82.8205vw, 323px">
+              <source type="image/webp" srcset="img/f4d36affa55fddaa.webp 357w, img/a2577d76f65d04ae.webp 713w, img/d99d39c6f8f0b42a.webp 1069w" sizes="(max-width: 500px) 82.8205vw, 323px">
+              <img class="flip-img" src="img/71c62ae79b09851f.jpg" width="323" height="226" loading="lazy" decoding="async" alt="">
+            </picture>
+            <div class="tint"></div>
+            <div class="flip-ptxt">
+              <p class="os-sb body-lg">Make it a moment</p>
+              <p class="os-rg caption">Book our sunny back room for a small event.</p>
+            </div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="flip-head"><p class="os-sb body-lg flip-item" style="--i:0">Make it a moment</p><p class="flip-price flip-item" style="--i:4">From 1200.00 <span class="cur">EGP</span></p></div>
+            <ul class="flip-list">
+              <li class="flip-item" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Seats up to 20 guests</li>
+              <li class="flip-item" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Coffee and pastry package</li>
+              <li class="flip-item" style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Booked in advance</li>
+            </ul>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Offers: the same offers as the catalog, in the place of Top picks -->
+  <section class="band" style="top:990px; height:325px; background:var(--secondary);">
+    <h2 class="h2 pop-sb" style="color:var(--primary);">Top picks</h2>
+    <div class="carousel scroll-row" id="home-offers" style="width:358px; height:226px;"></div>
+    <div class="photo-dots home-dots" id="home-offers-dots" aria-hidden="true"></div>
+  </section>
+
+  <!-- Reviews -->
+  <section class="band" style="top:1315px; height:252px; padding-bottom:24px; background:var(--primary);">
+    <h2 class="h2 pop-md" style="color:var(--white);">Reviews</h2>
+    <div class="carousel" style="height:168px; gap:10px;" aria-label="Reviews">
+      <article class="review" style="background:var(--white); color:var(--primary);">
+        <p class="ti-sb" style="color:var(--announcement);">★★★★★</p>
+        <p class="os-sb body">“The best flat white on the west side. And the cardamom bun is dangerous.”</p>
+        <p class="os-rg smalltxt">MAYA R.</p>
+        <p class="os-rg caption">Regular since 2022</p>
+      </article>
+      <article class="review" style="background:var(--accent); color:var(--primary);">
+        <p class="ti-sb" style="color:var(--announcement);">★★★★★</p>
+        <p class="os-sb body">“A lovely place to start the day. The team remembers your order.”</p>
+        <p class="os-rg smalltxt">JAMES T.</p>
+        <p class="os-rg caption">Neighbourhood regular</p>
+      </article>
+      <article class="review" style="background:var(--announcement); color:var(--white); gap:9px;">
+        <p class="ti-sb">★★★★★</p>
+        <p class="os-sb body">“Warm, calm, and always a very good cup.”</p>
+        <p class="os-rg smalltxt">LENA K.</p>
+        <p class="os-rg caption">Visited last week</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- About -->
+  <!-- The text fills in as you scroll (scroll-linked highlight, see .about-hl) -->
+  <section class="band" style="top:1567px; height:264px; background:var(--secondary); color:var(--primary); overflow:visible;">
+    <h2 class="h2 pop-sb">About Northside</h2>
+    <p class="about-hl"><span>Northside is a neighbourhood cafe and bakery on Queen Street West.<br><br>We serve coffee from local roasters and bake pastries in-house.</span></p>
+  </section>
+
+  <!-- Gallery -->
+  <section class="band" style="top:1831px; height:216px; padding-bottom:24px; background:var(--accent);">
+    <h2 class="h2 pop-sb" style="color:var(--primary);">Gallery</h2>
+    <div class="carousel" style="height:132px;" aria-label="Gallery">
+      <div class="gallery-card">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/7ecb5d6d77f70b67.avif 254w, img/732a762e64a0e770.avif 508w, img/79cfe9de1702d3ef.avif 761w" sizes="(max-width: 500px) 58.9744vw, 230px">
+          <source type="image/webp" srcset="img/aa20f6688f650032.webp 254w, img/537cf0205d8d5af8.webp 508w, img/b5e44b9c10f06ae1.webp 761w" sizes="(max-width: 500px) 58.9744vw, 230px">
+          <img src="img/c532288f8ada3cdc.jpg" width="230" height="132" loading="lazy" decoding="async" alt="The Bar">
+        </picture>
+      </div>
+      <div class="gallery-card">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/7ecb5d6d77f70b67.avif 254w, img/732a762e64a0e770.avif 508w, img/79cfe9de1702d3ef.avif 761w" sizes="(max-width: 500px) 58.9744vw, 230px">
+          <source type="image/webp" srcset="img/aa20f6688f650032.webp 254w, img/537cf0205d8d5af8.webp 508w, img/b5e44b9c10f06ae1.webp 761w" sizes="(max-width: 500px) 58.9744vw, 230px">
+          <img src="img/c532288f8ada3cdc.jpg" width="230" height="132" loading="lazy" decoding="async" alt="The Bar">
+        </picture>
+      </div>
+      <div class="gallery-card">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/7ecb5d6d77f70b67.avif 254w, img/732a762e64a0e770.avif 508w, img/79cfe9de1702d3ef.avif 761w" sizes="(max-width: 500px) 58.9744vw, 230px">
+          <source type="image/webp" srcset="img/aa20f6688f650032.webp 254w, img/537cf0205d8d5af8.webp 508w, img/b5e44b9c10f06ae1.webp 761w" sizes="(max-width: 500px) 58.9744vw, 230px">
+          <img src="img/c532288f8ada3cdc.jpg" width="230" height="132" loading="lazy" decoding="async" alt="The Bar">
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social links -->
+  <section class="band" style="top:2047px; height:142px; padding-bottom:24px; background:var(--primary);">
+    <h2 class="h2 pop-sb" style="color:var(--white);">Social links</h2>
+    <div style="display:flex; gap:8px; width:358px; height:58px;">
+      <a class="social" href="#instagram" aria-label="Instagram: @northside">
+        <span class="s-label">INSTAGRAM</span>
+        <span class="s-handle">@northside</span>
+        <img class="s-icon" src="assets/icon-instagram.svg" alt="" width="16" height="16" loading="lazy" decoding="async">
+      </a>
+      <a class="social" href="#tiktok" aria-label="TikTok: @northsidecoffee">
+        <span class="s-label">TIKTOK</span>
+        <span class="s-handle">@northsidecoffee</span>
+        <img class="s-icon" src="assets/icon-tiktok.svg" alt="" width="16" height="16" loading="lazy" decoding="async">
+      </a>
+      <a class="social" href="#facebook" aria-label="Facebook: Northside Coffee">
+        <span class="s-label">FACEBOOK</span>
+        <span class="s-handle">Northside Coffee</span>
+        <img class="s-icon" src="assets/icon-facebook.svg" alt="" width="16" height="16" loading="lazy" decoding="async">
+      </a>
+    </div>
+  </section>
+
+  <!-- Opening hours -->
+  <section class="band" style="top:2189px; height:213px; background:var(--secondary); color:var(--primary);">
+    <p class="os-rg smalltxt nowrap">Open until 5:00 PM</p>
+    <h2 class="h2 pop-sb">Opening hours</h2>
+    <div class="hours-row os-sb"><span class="day">MON — FRI</span><span class="time">7:00 AM — 6:00 PM</span></div>
+    <div class="hours-row os-sb"><span class="day">SATURDAY</span><span class="time">8:00 AM — 5:00 PM</span></div>
+    <div class="hours-row os-sb"><span class="day">SUNDAY</span><span class="time">8:00 AM — 4:00 PM</span></div>
+  </section>
+
+  <!-- Locations -->
+  <section class="band" style="top:2402px; height:302px; background:var(--secondary);">
+    <h2 class="h2 pop-sb" style="color:var(--primary);">Locations</h2>
+    <div class="carousel" style="height:226px;" aria-label="Locations">
+      <article class="photo-card" style="width:323px; height:226px;">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/71e4c6761401cce0.avif 395w, img/da2e3fa4cc26af39.avif 790w, img/696aeaafe92e7f5f.avif 1185w" sizes="(max-width: 500px) 82.8205vw, 323px">
+          <source type="image/webp" srcset="img/88ef1a63f65128fd.webp 395w, img/6c1c29d8a8cb3247.webp 790w, img/216f3f57f14e2043.webp 1185w" sizes="(max-width: 500px) 82.8205vw, 323px">
+          <img class="photo" src="img/13f391c9058b3010.jpg" width="323" height="226" loading="lazy" decoding="async" alt="">
+        </picture>
+        <div class="tint"></div>
+        <div class="ptxt" style="left:12px; top:171px;">
+          <p class="os-sb body-lg">Queen Street West</p>
+          <p class="os-rg caption">1148 Queen St W</p>
+        </div>
+      </article>
+      <article class="photo-card" style="width:323px; height:226px;">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/1beb6fa69d1f8f37.avif 357w, img/9ea3f8be377546e8.avif 713w, img/bc9eb7ddc12b183e.avif 1069w" sizes="(max-width: 500px) 82.8205vw, 323px">
+          <source type="image/webp" srcset="img/d30d245cb9be46ab.webp 357w, img/a29371393e582134.webp 713w, img/f619c4f4af47e6f7.webp 1069w" sizes="(max-width: 500px) 82.8205vw, 323px">
+          <img class="photo" src="img/983b2dc7a7e3100d.jpg" width="323" height="226" loading="lazy" decoding="async" alt="">
+        </picture>
+        <div class="tint"></div>
+        <div class="ptxt" style="left:12px; top:171px;">
+          <p class="os-sb body-lg">Kensington Market</p>
+          <p class="os-rg caption">31 Baldwin Street</p>
+        </div>
+      </article>
+      <article class="photo-card" style="width:323px; height:226px;">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/23194a5a30146b48.avif 357w, img/56c79d0d801272de.avif 713w, img/975e8a838691f17e.avif 1069w" sizes="(max-width: 500px) 82.8205vw, 323px">
+          <source type="image/webp" srcset="img/f4d36affa55fddaa.webp 357w, img/a2577d76f65d04ae.webp 713w, img/d99d39c6f8f0b42a.webp 1069w" sizes="(max-width: 500px) 82.8205vw, 323px">
+          <img class="photo" src="img/71c62ae79b09851f.jpg" width="323" height="226" loading="lazy" decoding="async" alt="">
+        </picture>
+        <div class="tint"></div>
+        <div class="ptxt" style="left:12px; top:171px;">
+          <p class="os-sb body-lg">The Junction</p>
+          <p class="os-rg caption">2705 Dundas St W</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- FAQs -->
+  <section class="band" id="faq-band" style="top:2704px; height:288px; background:var(--secondary); color:var(--primary);">
+    <h2 class="h2 pop-sb">FAQs</h2>
+    <div class="faq" id="faq">
+      <div class="faq-item">
+        <button class="faq-q" type="button" id="faq-q1" aria-expanded="false" aria-controls="faq-a1">Do you have plant-based milk?</button>
+        <div class="faq-track"><div class="faq-clip"><div class="faq-row">
+          <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1">Yes. Oat and almond milk are always available.</div>
+          <span class="faq-avatar" aria-hidden="true"></span>
+        </div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" id="faq-q2" aria-expanded="false" aria-controls="faq-a2">Can I book a table?</button>
+        <div class="faq-track"><div class="faq-clip"><div class="faq-row">
+          <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2">Walk-ins are welcome. Call us for groups of six or more.</div>
+          <span class="faq-avatar" aria-hidden="true"></span>
+        </div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" id="faq-q3" aria-expanded="false" aria-controls="faq-a3">Are dogs welcome?</button>
+        <div class="faq-track"><div class="faq-clip"><div class="faq-row">
+          <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3">Friendly dogs are welcome on the patio.</div>
+          <span class="faq-avatar" aria-hidden="true"></span>
+        </div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" id="faq-q4" aria-expanded="false" aria-controls="faq-a4">Are you open on Sundays?</button>
+        <div class="faq-track"><div class="faq-clip"><div class="faq-row">
+          <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4">Yes. Sundays from 8:00 AM to 4:00 PM.</div>
+          <span class="faq-avatar" aria-hidden="true"></span>
+        </div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" id="faq-q5" aria-expanded="false" aria-controls="faq-a5">How can I pay?</button>
+        <div class="faq-track"><div class="faq-clip"><div class="faq-row">
+          <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5">We accept InstaPay and Vodafone Cash.</div>
+          <span class="faq-avatar" aria-hidden="true"></span>
+        </div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Payment options -->
+  <section class="band" id="payment-band" style="top:3036px; height:115px; background:var(--primary);">
+    <h2 class="h2 pop-sb" style="color:var(--white);">Payment options</h2>
+    <div style="display:flex; gap:8px; width:358px; height:39px;">
+      <div class="pay">
+        <img src="assets/icon-instapay.svg" alt="" width="24" height="24" loading="lazy" decoding="async">
+        <span>InstaPay</span>
+      </div>
+      <button class="pay" type="button" data-md-trigger aria-controls="vf-sheet" aria-haspopup="dialog">
+        <img src="assets/icon-vodafone.svg" alt="" width="24" height="24" loading="lazy" decoding="async">
+        <span>Vodafone Cash</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <div class="abs footer-host" id="footer-host" style="left:0; top:3151px; width:390px;" data-footer></div>
+
+</main>
+</div>
+
+<div class="page" id="page-catalog">
+<main class="cat-screen" aria-label="Northside Coffee catalog">
+
+  <div class="brandbar-slot" data-brandbar></div>
+
+  <section class="hero">
+    <h1 class="hero-title">Find your next favorite.</h1>
+
+    <div class="search">
+      <label class="search-field">
+        <img src="assets/icon-search.svg" alt="" width="24" height="24" loading="lazy" decoding="async">
+        <input id="search" type="search" placeholder="Search coffee, pastries, and more" aria-label="Search">
+      </label>
+      <button class="filter-btn" type="button" aria-label="Filters">
+        <img src="assets/icon-filter.svg" alt="" width="24" height="24" loading="lazy" decoding="async">
+      </button>
+    </div>
+
+    <div class="offers-section">
+      <div class="offers-head">
+        <h2>Offers worth a pause</h2>
+        <span class="offers-count" id="offers-count"></span>
+      </div>
+      <div class="scroll-row offers" id="offers"></div>
+      <div class="photo-dots offers-dots" id="offers-dots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="categories">
+    <h2 class="section-title">Browse categories</h2>
+    <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+  </section>
+
+  <div class="sections-wrap" id="sections-wrap">
+    <div id="sections">
+      <div class="empty" id="empty" hidden><p></p></div>
+    </div>
+  </div>
+
+  <div class="footer-slot" data-footer></div>
+
+</main>
+</div>
+
+<!-- Item window: opens when a product card is tapped -->
+<dialog class="md-dialog sheet-dialog" id="item-sheet" aria-labelledby="sheet-name">
+  <div class="md-overlay"></div>
+  <div class="md-surface sheet" data-part="surface">
+    <button class="sheet-close" id="sheet-close" type="button" aria-label="Close" data-md-close>
+      <img src="assets/icon-close.svg" alt="" width="16" height="16" loading="lazy" decoding="async">
+    </button>
+
+    <div class="sheet-photos">
+      <div class="photo-track" id="photo-track" data-part="image"></div>
+      <div class="photo-dots" id="photo-dots"></div>
+    </div>
+
+    <div class="sheet-info">
+      <div class="sheet-head">
+        <p class="sheet-name" id="sheet-name" data-part="title"></p>
+        <p class="sheet-price" id="sheet-price"></p>
+      </div>
+      <p class="sheet-desc" id="sheet-desc"></p>
+    </div>
+
+    <div class="sheet-details" id="sheet-details"></div>
+    <div class="option-groups" id="option-groups"></div>
+
+    <div class="price-row">
+      <div class="stepper">
+        <button class="step-btn" id="qty-minus" type="button" aria-label="Decrease quantity">
+          <img src="assets/icon-minus.svg" alt="" width="16" height="16" loading="lazy" decoding="async">
+        </button>
+        <flow-number class="qty" id="qty" value="1" aria-live="polite"></flow-number>
+        <button class="step-btn" id="qty-plus" type="button" aria-label="Increase quantity">
+          <img src="assets/icon-add.svg" alt="" width="16" height="16" loading="lazy" decoding="async">
+        </button>
+      </div>
+      <span class="sheet-total-value"><s class="sheet-total-was" id="sheet-total-was" hidden></s><flow-number id="sheet-total" value="0" aria-live="polite"></flow-number> <span class="cur">EGP</span></span>
+    </div>
+
+    <button class="add-cart" id="add-cart" type="button">Add to cart</button>
+  </div>
+</dialog>
+
+<!-- Vodafone Cash window: opens from the Vodafone Cash option. The full code is always shown; the actions wait for an amount -->
+<dialog class="md-dialog is-center" id="vf-sheet" aria-labelledby="vf-title">
+  <div class="md-overlay"></div>
+  <div class="md-surface pay-sheet" data-part="surface">
+    <button class="sheet-close" type="button" aria-label="Close" data-md-close>
+      <img src="assets/icon-close.svg" alt="" width="16" height="16" loading="lazy" decoding="async">
+    </button>
+
+    <div class="pay-head">
+      <img src="assets/icon-vodafone.svg" alt="" width="32" height="32" loading="lazy" decoding="async">
+      <p class="pay-title" id="vf-title">Vodafone Cash</p>
+    </div>
+    <p class="pay-desc">Enter the amount in EGP, then check the number before you send.</p>
+
+    <label class="pay-field">
+      <span class="group-label">Amount (EGP)</span>
+      <input class="pay-input" id="vf-amount" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0">
+    </label>
+
+    <div class="pay-field">
+      <span class="group-label">Full code</span>
+      <p class="pay-code is-empty" id="vf-code" aria-live="polite"></p>
+    </div>
+
+    <button class="pay-btn primary" id="vf-dial" type="button" disabled>Open dialer</button>
+    <button class="pay-btn" id="vf-copy" type="button" disabled>Copy full code</button>
+
+    <p class="pay-note">NexTap never asks for a PIN or OTP and does not confirm payments.</p>
+  </div>
+</dialog>
+
+<!-- Wi-Fi window: the form asks for the details the business chooses; Get Wi-Fi flips the window to the QR code and the network details -->
+<dialog class="md-dialog is-center" id="wifi-sheet" aria-labelledby="wifi-title">
+  <div class="md-overlay"></div>
+  <div class="md-surface wifi-sheet" data-part="surface">
+    <button class="sheet-close" type="button" aria-label="Close" data-md-close>
+      <img src="assets/icon-close.svg" alt="" width="16" height="16" loading="lazy" decoding="async">
+    </button>
+    <div class="wifi-card">
+      <div class="wifi-face wifi-front">
+        <form class="wifi-form" id="wifi-form" novalidate>
+          <p class="pay-title" id="wifi-title">Wi-Fi access</p>
+          <p class="pay-desc">Fill in your details to get the Wi-Fi.</p>
+          <div class="wifi-fields" id="wifi-fields"></div>
+          <button class="pay-btn primary" id="wifi-get" type="submit" disabled>Get Wi-Fi</button>
+        </form>
+      </div>
+      <div class="wifi-face wifi-back">
+        <p class="pay-title">Connect to Wi-Fi</p>
+        <p class="pay-desc">Scan the code, or copy the details below.</p>
+        <div class="wifi-qr" id="wifi-qr" role="img" aria-label="Wi-Fi QR code"></div>
+        <div class="wifi-row">
+          <div><span class="group-label">Network name</span><p class="wifi-value" id="wifi-ssid"></p></div>
+          <button class="wifi-copy" id="wifi-copy-name" type="button">Copy name</button>
+        </div>
+        <div class="wifi-row">
+          <div><span class="group-label">Password</span><p class="wifi-value" id="wifi-pass"></p></div>
+          <button class="wifi-copy" id="wifi-copy-pass" type="button">Copy password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Cart: three screens (on-site, delivery, pickup) built from one template in the script at the end -->
+<div class="page" id="page-cart">
+<main class="cat-screen cart-page" aria-label="Cart">
+  <div class="brandbar-slot" data-brandbar></div>
+
+  <section class="cart-screen">
+    <div class="cart-block">
+      <h2 class="cart-heading">Review your items</h2>
+      <div class="cart-items" id="cart-items"></div>
+    </div>
+    <section class="cart-card cart-part" id="cart-receive" aria-label="How to receive your order"></section>
+    <div class="cart-slot" id="cart-details"></div>
+    <section class="cart-card cart-part" id="cart-note" aria-label="Special instructions"></section>
+    <section class="cart-card cart-part cart-summary" id="cart-summary" aria-label="Order summary"></section>
+  </section>
+
+  <div class="footer-slot" data-footer></div>
+</main>
+</div>
+</div>
+
+
+<!-- Bottom navigation: Home / Catalog / Cart -->
+<nav class="tabbar" aria-label="Main">
+  <svg class="tabbar-bar" viewBox="0 0 430 70" preserveAspectRatio="none" aria-hidden="true">
+    <path id="tabbar-shape" fill="var(--primary)" d="M22 0H13.6667C43.6667 0 33.6667 44 71.6667 44C109.667 44 99.6667 0 129.667 0H408C420 0 430 10 430 22V70H0V22C0 10 10 0 22 0Z"></path>
+  </svg>
+  <img class="tab-bubble" src="assets/nav-tab-home.svg" alt="" data-index="0" width="143" height="100">
+  <img class="tab-bubble" src="assets/nav-tab-catalog.svg" alt="" data-index="1" width="143" height="100">
+  <img class="tab-bubble" src="assets/nav-tab-cart.svg" alt="" data-index="2" width="143" height="100">
+  <span class="cart-badge" id="cart-badge" aria-hidden="true" hidden><flow-number value="0"></flow-number></span>
+  <button class="tab" type="button" data-index="0" aria-label="Home" aria-current="page" style="left:0;">
+    <img class="tab-icon" src="assets/nav-icon-home.svg" alt="" width="24" height="24">
+  </button>
+  <button class="tab" type="button" data-index="1" aria-label="Catalog" style="left:130px;">
+    <img class="tab-icon" src="assets/nav-icon-catalog.svg" alt="" width="24" height="24">
+  </button>
+  <button class="tab" type="button" data-index="2" aria-label="Cart" style="left:260px;">
+    <img class="tab-icon" src="assets/nav-icon-cart.svg" alt="" width="24" height="24">
+  </button>
+</nav>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Cart table entry and receipt markup are generated by app.js. -->
+<script src="app.js" defer></script>
+</body>
+</html>

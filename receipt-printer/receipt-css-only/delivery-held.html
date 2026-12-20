@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order receipt: delivery (redirect cancelled)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@500;600&display=swap">
+<link rel="stylesheet" href="receipt.css">
+<script src="receipt.js" defer></script>
+</head>
+<body class="cf-held">
+<span id="closed" class="cf-anchor"></span>
+<p class="cf-page">Cart</p>
+
+<div class="cf-overlay" role="dialog" aria-modal="true" aria-label="Order receipt">
+  <a class="cf-scrim" href="#closed" aria-label="Close receipt"></a>
+  <div class="cf-window">
+    <article class="cf-paper">
+      <header>
+        <p class="cf-merchant">Northside Coffee</p>
+        <p class="cf-meta">Queen Street West, Cairo</p>
+        <p class="cf-meta">7 Dec 2026, 4:00 pm · #NS-12345</p>
+      </header>
+      <hr class="cf-rule">
+      <div class="cf-items">
+        <div class="cf-item"><div><p class="cf-name">Flat white</p><p class="cf-sub">2 × 85.00 EGP</p></div><p class="cf-amt">170.00 EGP</p></div>
+        <div class="cf-item"><div><p class="cf-name">Butter croissant</p><p class="cf-sub">1 × 60.00 EGP</p></div><p class="cf-amt">60.00 EGP</p></div>
+      </div>
+      <hr class="cf-rule">
+      <dl class="cf-sums">
+        <div><dt>Subtotal</dt><dd>230.00 EGP</dd></div>
+        <div><dt>Taxes (14%)</dt><dd>1.14 EGP</dd></div>
+        <div><dt>Delivery fees</dt><dd>1.14 EGP</dd></div>
+      </dl>
+      <hr class="cf-rule">
+      <div class="cf-stamp-row"><span class="cf-stamp">Pending</span></div>
+      <div class="cf-total"><span>Total</span><strong>232.28 EGP</strong></div>
+      <hr class="cf-rule">
+      <dl class="cf-sums">
+        <div><dt>Order type</dt><dd>Delivery</dd></div>
+        <div><dt>Details</dt><dd>12 main st, cairo, Apt 12</dd></div>
+      </dl>
+      <section class="cf-steps">
+        <p class="cf-steps-title">What happens next</p>
+        <ol>
+          <li>You are taken to WhatsApp with your order ready.</li>
+          <li>Press Send in the chat.</li>
+          <li>The shop confirms the order in the chat.</li>
+        </ol>
+        <p class="cf-hint">Automatic redirect cancelled. Press Open WhatsApp when you are ready.</p>
+      </section>
+      <p class="cf-thanks">Thank you, your order is pending until the shop confirms it.</p>
+    </article>
+    <div class="cf-slot" aria-hidden="true"></div>
+  </div>
+  <div class="cf-actions"><a class="cf-done" href="https://wa.me/201004060919?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%A3%D9%83%D8%AF%20%D8%B7%D9%84%D8%A8%D9%8A%20%D9%85%D9%86%20Northside%20Coffee.%0A%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D8%B7%D9%84%D8%A8%3A%20%23NS-12345%0A%D9%86%D9%88%D8%B9%20%D8%A7%D9%84%D8%B7%D9%84%D8%A8%3A%20Delivery%0A%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%3A%2012%20main%20st%2C%20cairo%2C%20Apt%2012%0A%0A%D8%A7%D9%84%D8%A3%D8%B5%D9%86%D8%A7%D9%81%3A%0A-%20Flat%20white%20%C3%97%202%20%3D%20170.00%20EGP%0A-%20Butter%20croissant%20%C3%97%201%20%3D%2060.00%20EGP%0A%0A%D8%A7%D9%84%D8%A5%D8%AC%D9%85%D8%A7%D9%84%D9%8A%3A%20232.28%20EGP%0A%0A%D8%A7%D9%84%D8%AE%D8%B7%D9%88%D8%A7%D8%AA%3A%0A1)%20%D8%A7%D8%A8%D8%B9%D8%AA%20%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D9%84%D8%A9%20%D8%AF%D9%8A%20%D9%83%D9%85%D8%A7%20%D9%87%D9%8A.%0A2)%20%D8%A7%D8%B3%D8%AA%D9%86%D9%89%20%D8%AA%D8%A3%D9%83%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B7%D9%84%D8%A8%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D8%AD%D9%84%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B4%D8%A7%D8%AA.">Open WhatsApp</a></div>
+</div>
+
+<div class="cf-closedbar"><a href="#">Show receipt</a></div>
+</body>
+</html>

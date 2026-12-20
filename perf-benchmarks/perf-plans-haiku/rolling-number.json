@@ -1,0 +1,19 @@
+{
+  "serveRoot": "F:/projects/Components/rolling-number",
+  "runs": 5,
+  "warmupRuns": 1,
+  "compression": "gzip",
+  "viewport": { "width": 412, "height": 860 },
+  "pages": [ { "name": "rolling-number", "path": "rolling-number.html" } ],
+  "cpuRates": [1, 4],
+  "networks": ["none", "fast3g", "slow3g"],
+  "motion": ["normal"],
+  "cache": ["cold"],
+  "ready": { "selector": "#counter" },
+  "steps": [
+    { "type": "wait", "ms": 300 },
+    { "type": "click", "selector": "#shuffle", "label": "shuffle" },
+    { "type": "wait", "ms": 800 },
+    { "type": "eval", "label": "counter value after shuffle", "expression": "document.getElementById('counter').getAttribute('value')" }
+  ]
+}

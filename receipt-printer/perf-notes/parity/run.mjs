@@ -1,0 +1,70 @@
+// Coordinates inventory coverage, deterministic parity, behaviour replay, perf sampling, and report output.
+// Page-specific scenarios are data in test-points.json; browser work is forbidden without --confirmed.
+import { createServer } from 'node:http';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { createRequire } from 'node:module';
+import { gzipSync, brotliCompressSync } from 'node:zlib';
+import { measurePerf } from './perf.mjs';
+import { runBehaviour } from './behaviour.mjs';
+
+const root=resolve(process.cwd()), out=resolve(root,'perf-notes/parity');
+const paths={ground:'/confirm-bottom-up/index.html',candidate:'/confirm-bottom-up-v4/final/index.html'};
+const require=createRequire('F:/projects/NextapCloudflareRebuild/package.json');
+const args=process.argv.slice(2), has=x=>args.includes(x), value=(x,d)=>has(x)?args[args.indexOf(x)+1]:d;
+const data=JSON.parse(await readFile(resolve(out,'test-points.json'),'utf8'));
+const inventory=await readFile(resolve(root,'perf-notes/PAGE_INVENTORY.md'),'utf8');
+const animationDoc=await readFile(resolve(root,'confirm-bottom-up-v4/final/README.md'),'utf8');
+const required=[...new Set([...inventory.matchAll(/^\| (P\d{3}) \|/gm)].map(x=>x[1]).concat([...animationDoc.matchAll(/^\| (A\d{2}) \|/gm)].map(x=>x[1])))].sort();
+const points=[...data.groups,...data.animations.map(a=>({...a,screen:'home',checks:['animation state','bounding boxes'],steps:[a.trigger],samples:a.samples}))];
+const covered=new Set(points.flatMap(p=>p.covers||[])),missing=required.filter(x=>!covered.has(x));
+const viewports=[{key:'360x780',width:360,height:780},{key:'390x844',width:390,height:844},{key:'430x932',width:430,height:932}];
+const modes=value('--mode','parity,behaviour,perf').split(','), only=value('--only','').split(',').filter(Boolean);
+const accepts=(s,key)=>only.every(x=>{if(x.includes('=')){const [k,v]=x.split('=',2);return String(s[k]??'')===v}return x===key||x===s.point});
+const scenarios=[];
+for(const mode of modes){
+  if(mode==='parity')for(const p of points)for(const v of viewports)for(const motion of ['normal','reduce']){const s={mode,point:p.id,screen:p.screen,viewport:v.key,motion};if(accepts(s,`${mode}:${p.id}`))scenarios.push(s)}
+  if(mode==='behaviour')for(const point of ['tabs','carousel-drags','add-from-card-and-item-window','quantity-and-delete','order-segments','vodafone-cash','wifi-qr','faq-and-options','receipt-delivery','receipt-pickup','receipt-onsite-table-12']){const s={mode,point,screen:'flows'};if(accepts(s,`${mode}:${point}`))scenarios.push(s)}
+  if(mode==='perf')for(const screen of ['ground-truth','candidate'])for(const cpu of [4,6])for(const network of ['fast3g','slow3g']){const s={mode,point:'page-and-interactions',screen,cpu,network};if(accepts(s,`${mode}:${s.point}`))scenarios.push(s)}
+}
+const runs=Number(value('--runs','3')),warmupRuns=1;
+const estSeconds=scenarios.reduce((sum,s)=>sum+(s.mode==='perf'?(runs+warmupRuns)*70: s.mode==='parity'?3:18),0);
+if(has('--dry-run')){
+  console.log(`Scenarios: ${scenarios.length}; estimate: ${Math.ceil(estSeconds/60)} minutes; no browser started.`);
+  for(const s of scenarios)console.log(`${s.mode} | ${s.point} | ${s.screen}${s.viewport?` | ${s.viewport} | ${s.motion}`:''}${s.cpu?` | CPU ${s.cpu}x | ${s.network}`:''}`);
+  console.log('Coverage | covered/total | missing');
+  for(const prefix of ['P','A']){const ids=required.filter(x=>x.startsWith(prefix)),miss=ids.filter(x=>missing.includes(x));console.log(`${prefix} | ${ids.length-miss.length}/${ids.length} | ${miss.join(',')||'none'}`)}
+  if(missing.length){console.error(`Uncovered inventory IDs: ${missing.join(', ')}`);process.exit(1)}
+  process.exit(0)
+}
+if(!has('--confirmed')){console.error('Real runs require --confirmed.');process.exit(2)}
+
+const {chromium}=require('playwright'),sharp=require('sharp');
+await mkdir(resolve(out,'artifacts'),{recursive:true});
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.avif':'image/avif','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
+const server=createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,'http://local').pathname).slice(1),file=resolve(root,pathname);if(!file.startsWith(root+sep)&&file!==root)throw Error('path escape');const raw=await readFile(file),accept=req.headers['accept-encoding']||'';let body=raw,encoding='';if(/br/.test(accept)){body=brotliCompressSync(raw);encoding='br'}else if(/gzip/.test(accept)){body=gzipSync(raw);encoding='gzip'}const headers={'content-type':mime[extname(file)]||'application/octet-stream','content-length':body.length,'cache-control':'no-store'};if(encoding)headers['content-encoding']=encoding;res.writeHead(200,headers);res.end(body)}catch{res.writeHead(404,{'content-type':'text/plain; charset=utf-8'});res.end('Not found')}});
+await new Promise(ok=>server.listen(4173,'127.0.0.1',ok));
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const report={generatedAt:new Date().toISOString(),inventoryCoverage:{required,covered:required.filter(x=>covered.has(x)),missing},points:points.length,scenarios:[],notCovered:['Physical-device haptic output; navigator.vibrate calls are stubbed and recorded.']};
+const pageErrors={ground:[],candidate:[]};
+const url=side=>`http://127.0.0.1:4173${paths[side]}`;
+const contextFor=(viewport=viewports[1],motion='normal')=>browser.newContext({viewport:{width:viewport.width||390,height:viewport.height||844},reducedMotion:motion==='reduce'?'reduce':'no-preference'});
+async function pageFor(ctx,target,side){const p=await ctx.newPage();p.__errors=[];const add=e=>{pageErrors[side].push(e);p.__errors.push(e)};p.on('console',m=>{if(m.type()==='error')add(m.text())});p.on('pageerror',e=>add(e.message));p.on('requestfailed',r=>add(`request failed ${r.url()}: ${r.failure()?.errorText}`));p.on('response',r=>{if(r.status()===404)add(`404 ${r.url()}`)});await p.addInitScript(()=>{window.__vibrations=[];try{Object.defineProperty(navigator,'vibrate',{configurable:true,value:v=>{window.__vibrations.push(v);return true}})}catch{}});return p}
+async function state(page,selector){return page.evaluate(sel=>{const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'};const els=[...document.querySelectorAll(sel)].filter(vis);const leaves=els.flatMap(e=>[...e.querySelectorAll('*')].some(vis)?[]:[e]);return {text:leaves.map(e=>(e.innerText||e.textContent||'').trim()).filter(Boolean).join(' ').replace(/\s+/g,' '),count:els.length,boxes:els.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}}),animations:els.map(e=>{const s=getComputedStyle(e);return{name:s.animationName,duration:s.animationDuration,easing:s.animationTimingFunction,delay:s.animationDelay}}),animationCount:document.getAnimations().length}},selector||'body')}
+async function screenshot(page,point,label,base){const loc=page.locator(point.selector||'body').first();if(!await loc.count())return null;try{const rule=data.expectedDifferenceRules.find(r=>r.name===point.expectedDifference);const mask=rule?rule.selector.split(',').map(s=>page.locator(s.trim())):[];const path=resolve(out,`artifacts/${base}-${label}.png`);await loc.screenshot({path,timeout:5000,mask,maskColor:'#ff00ff'});return path}catch{return null}}
+async function pixelDiff(first,second,label){if(!first||!second)return{status:'unavailable'};const A=await sharp(first).ensureAlpha().raw().toBuffer({resolveWithObject:true}),B=await sharp(second).ensureAlpha().raw().toBuffer({resolveWithObject:true});if(A.info.width!==B.info.width||A.info.height!==B.info.height)return{status:'FAIL',reason:'dimension mismatch',ground:[A.info.width,A.info.height],candidate:[B.info.width,B.info.height]};const result=Buffer.alloc(A.data.length);let changed=0;for(let i=0;i<A.data.length;i+=4){const d=Math.max(Math.abs(A.data[i]-B.data[i]),Math.abs(A.data[i+1]-B.data[i+1]),Math.abs(A.data[i+2]-B.data[i+2]));if(d>12){changed++;result[i]=255;result[i+1]=40;result[i+2]=0;result[i+3]=255}else{result[i]=A.data[i];result[i+1]=A.data[i+1];result[i+2]=A.data[i+2];result[i+3]=70}}const path=resolve(out,`artifacts/${label}-diff.png`);await sharp(result,{raw:A.info}).png().toFile(path);const pct=changed/(A.info.width*A.info.height)*100;return{status:pct>.5?'FAIL':'PASS',differentPixels:changed,differingPercent:+pct.toFixed(4),channelThreshold:12,diff:path}}
+async function ready(page){await page.evaluate(async()=>{if(document.fonts?.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1000))]);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})}
+async function seek(page,fraction){await page.evaluate(f=>{for(const a of document.getAnimations()){try{a.pause();const duration=a.effect?.getTiming().duration;a.currentTime=Number.isFinite(duration)?duration*f:18950*f}catch{}}},fraction);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))}
+async function parity(s){const point=points.find(p=>p.id===s.point),vp=viewports.find(v=>v.key===s.viewport),base=`${s.point}-${s.viewport}-${s.motion}`;const contexts=await Promise.all(['ground','candidate'].map(()=>contextFor(vp,s.motion)));const pages=await Promise.all(contexts.map((ctx,i)=>pageFor(ctx,url(i?'candidate':'ground'),i?'candidate':'ground')));for(let i=0;i<2;i++){await pages[i].clock.install({time:new Date('2025-01-01T12:00:00Z')});await pages[i].goto(url(i?'candidate':'ground'),{waitUntil:'domcontentloaded',timeout:180000});await ready(pages[i])}
+  const [a,b]=pages,ga=await state(a,point.selector),cb=await state(b,point.selector),geom=ga.boxes.length===cb.boxes.length?ga.boxes.reduce((n,x,i)=>n+(['x','y','width','height'].some(k=>Math.abs(x[k]-cb.boxes[i][k])>1)?1:0),0):1,anim=JSON.stringify(ga.animations)!==JSON.stringify(cb.animations)||ga.animationCount!==cb.animationCount;const frames=[];
+  for(const [i,t] of (point.samples?.length?point.samples:[1]).entries()){await seek(a,t);await seek(b,t);const x=await screenshot(a,point,`ground-${i}`,base),y=await screenshot(b,point,`candidate-${i}`,base),diff=await pixelDiff(x,y,`${base}-${i}`);frames.push({sample:t,ground:x,candidate:y,diff})}
+  for(const c of contexts)await c.close();const failure=ga.text!==cb.text||ga.count!==cb.count||geom>0||anim||frames.some(f=>f.diff.status==='FAIL');return{...s,status:failure?'FAIL':'PASS',dom:{ground:ga,candidate:cb,geometryMismatches:geom,animationMismatch:anim},frames}}
+async function execute(s){if(s.mode==='parity')return parity(s);if(s.mode==='behaviour'){const [flow]=await runBehaviour({browser,urls:{ground:url('ground'),candidate:url('candidate')},flowKey:s.point,contextFor:()=>contextFor(),pageFor});const failed=flow.comparisons.some(x=>!x.equal)||Boolean(flow['ground-truth'].error||flow.candidate.error);return{...s,status:failed?'FAIL':'PASS',results:flow}}const pagePath=paths[s.screen],metrics=await measurePerf({browser,baseUrl:'http://127.0.0.1:4173',pagePath,cpu:s.cpu,network:s.network,motion:'normal',runs,warmupRuns,viewport:{width:390,height:844}});return{...s,status:metrics.load?.timedOut?'FAIL':'PASS',metrics}}
+try{
+  for(const s of scenarios){try{report.scenarios.push(await execute(s))}catch(e){report.scenarios.push({...s,status:'FAIL',reason:e.message})}}
+  report.consoleErrors=pageErrors;report.summary={pass:report.scenarios.filter(x=>x.status==='PASS').length,fail:report.scenarios.filter(x=>x.status==='FAIL').length,scenarios:report.scenarios.length};
+  const diffValues=(a,b)=>{if(typeof a==='number'&&typeof b==='number')return +(b-a).toFixed(4);if(a&&b&&typeof a==='object'&&typeof b==='object')return Object.fromEntries(Object.keys(a).filter(k=>k in b).map(k=>[k,diffValues(a[k],b[k])]));return null};
+  const perf=report.scenarios.filter(x=>x.mode==='perf'),comparison=[];for(const original of perf.filter(x=>x.screen==='ground-truth')){const candidate=perf.find(x=>x.screen==='candidate'&&x.cpu===original.cpu&&x.network===original.network);for(const key of ['load','interactions','scroll','idle','hidden'])comparison.push({cpu:original.cpu,network:original.network,measure:key,original:original.metrics?.[key],candidate:candidate?.metrics?.[key],delta:diffValues(original.metrics?.[key],candidate?.metrics?.[key])})}report.performanceComparison=comparison;
+  await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2));const perfTable=['| CPU | Network | Measure | Original | Candidate | Delta (candidate − original) |','|---:|---|---|---|---|---|',...comparison.map(x=>`| ${x.cpu}x | ${x.network} | ${x.measure} | ${JSON.stringify(x.original??'—')} | ${JSON.stringify(x.candidate??'—')} | ${JSON.stringify(x.delta??'—')} |`)];
+  const lines=['# Browser parity report','',`Generated: ${report.generatedAt}`,'',`Scenarios ${report.summary.scenarios}: ${report.summary.pass} PASS, ${report.summary.fail} FAIL.`,'',`Coverage: P ${required.filter(x=>x.startsWith('P')&&!missing.includes(x)).length}/${required.filter(x=>x.startsWith('P')).length}; A ${required.filter(x=>x.startsWith('A')&&!missing.includes(x)).length}/${required.filter(x=>x.startsWith('A')).length}.`,'','| Mode | Point | Viewport | Motion | Status |','|---|---|---|---|---|',...report.scenarios.map(x=>`| ${x.mode} | ${x.point} | ${x.viewport||'—'} | ${x.motion||'—'} | ${x.status} |`),'','## Performance: original vs candidate','',...perfTable,'','## Failures',...report.scenarios.filter(x=>x.status==='FAIL').map(x=>`- ${x.mode} ${x.point}: ${x.reason||'comparison mismatch; inspect report.json and diff images'}`),'','## Not covered','- Physical-device haptic output; browser calls are captured through a stub.'];await writeFile(resolve(out,'report.md'),lines.join('\n'));
+}finally{await browser.close();await new Promise(ok=>server.close(ok))}

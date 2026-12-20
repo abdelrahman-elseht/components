@@ -1,0 +1,24 @@
+{
+  "serveRoot": ".",
+  "runs": 5,
+  "warmupRuns": 1,
+  "compression": "gzip",
+  "pages": [
+    { "name": "original", "path": "marquee-original.html" },
+    { "name": "optimised", "path": "final/marquee.html" }
+  ],
+  "cpuRates": [1, 4, 6],
+  "networks": ["none", "slow3g"],
+  "motion": ["normal"],
+  "cache": ["cold"],
+  "ready": { "selector": ".marquee__track" },
+  "domScope": ".marquee",
+  "steps": [
+    { "type": "wait", "ms": 1500 },
+    { "type": "eval", "label": "running animations", "expression": "document.getAnimations().length" },
+    { "type": "eval", "label": "track children", "expression": "document.querySelector('.marquee__track').children.length" },
+    { "type": "eval", "label": "ended loop check", "expression": "Math.round(document.querySelector('.marquee__track').getBoundingClientRect().width) >= 2 * document.querySelector('.marquee').clientWidth" , "expect": true },
+    { "type": "wait", "ms": 500 }
+  ],
+  "screenshot": false
+}

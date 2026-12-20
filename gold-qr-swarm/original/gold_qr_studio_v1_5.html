@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#11120f" />
+<title>Gold QR Studio</title>
+<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.9.2/lib/qr-code-styling.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+:root{--ink:#171813;--panel:#20211b;--panel2:#282920;--gold:#c9a34e;--gold2:#f0d58d;--muted:#a9a99d;--line:#3b3b31;--white:#f6f3e9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#3a301b 0%,transparent 34%),var(--ink);color:var(--white);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.shell{max-width:1180px;margin:0 auto;padding:34px 24px 44px}.topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:38px}.brand{display:flex;align-items:center;gap:13px}.brandmark{height:42px;width:54px;display:flex;align-items:center;justify-content:center;background:#f6f3e9;border-radius:12px;padding:5px}.brandmark img{width:100%;height:100%;object-fit:contain}.brandtext{font-size:12px;letter-spacing:.22em;color:var(--gold2);text-transform:uppercase;font-weight:750}.version{border:1px solid #5c4c2b;color:#e5cc8a;border-radius:99px;padding:7px 12px;font-size:12px;letter-spacing:.08em}
+.hero{max-width:760px;margin-bottom:30px}.eyebrow{display:flex;align-items:center;gap:10px;color:var(--gold2);font-size:11px;letter-spacing:.22em;font-weight:800;text-transform:uppercase}.eyebrow:before{content:"";height:1px;width:26px;background:var(--gold)}h1{font-size:clamp(34px,5vw,58px);line-height:1.02;letter-spacing:-.045em;margin:15px 0 15px;font-weight:750}.gold{color:var(--gold2)}.hero p{color:#c1c0b3;max-width:650px;font-size:16px;margin:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:20px;align-items:start}.panel{background:linear-gradient(145deg,#22231d,#1b1c17);border:1px solid var(--line);border-radius:22px;overflow:hidden}.panelhead{padding:23px 24px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;align-items:center}.panelhead h2{font-size:16px;margin:0;font-weight:700}.step{font-size:11px;color:var(--gold2);letter-spacing:.12em}.formbody{padding:22px 24px 25px}.field{margin-bottom:20px}.fieldtop{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}.field label,.label{font-weight:650;font-size:13px}.hint{color:var(--muted);font-size:12px}.input,select{width:100%;background:#141510;border:1px solid #47473b;border-radius:11px;color:#f6f3e9;padding:13px 14px;font:inherit;outline:none}.input:focus,select:focus{border-color:var(--gold)}textarea.input{resize:vertical;min-height:82px;line-height:1.45}.controlgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.colorrow{display:flex;align-items:center;gap:9px;background:#141510;border:1px solid #47473b;border-radius:11px;padding:7px 10px}.colorrow input[type=color]{width:35px;height:32px;border:0;padding:0;background:transparent;cursor:pointer}.colorrow span{font:12px ui-monospace,SFMono-Regular,monospace;color:#d1d0c5}.switchline{display:flex;justify-content:space-between;align-items:center;border:1px solid #414136;background:#191a15;border-radius:12px;padding:12px 14px;margin-top:2px}.switchlabel{font-size:13px;font-weight:650}.switchdesc{font-size:11px;color:var(--muted);margin-top:2px}.switch{appearance:none;width:42px;height:24px;border-radius:99px;background:#55564a;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}.switch:before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:white;transition:.2s}.switch:checked{background:#b58c37}.switch:checked:before{left:21px}.range{appearance:none;width:100%;height:6px;border-radius:99px;background:linear-gradient(90deg,#9e792f,#f0d58d);outline:none;cursor:pointer;margin:8px 0}.range::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;background:#f6e2a7;border:3px solid #9a7428;box-shadow:0 0 0 3px #c9a34e25}.range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#f6e2a7;border:3px solid #9a7428;box-shadow:0 0 0 3px #c9a34e25}.rangeends{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px}.upload{display:block;width:100%;font-size:12px;color:var(--muted);margin-top:10px}.upload::file-selector-button{background:#37372d;color:var(--white);border:0;border-radius:8px;padding:8px 10px;margin-right:10px;cursor:pointer}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:23px}.btn{border:0;border-radius:12px;padding:13px 15px;font:inherit;font-weight:750;cursor:pointer;transition:transform .12s,filter .12s}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:active{transform:translateY(0)}.primary{color:#211a0b;background:linear-gradient(135deg,#f0d58d,#b88a32)}.secondary{background:#303128;color:#f2efdf;border:1px solid #48483a}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}.footnote{font-size:11px;color:#929286;margin:15px 0 0;line-height:1.55}
+.previewbody{padding:24px;display:flex;flex-direction:column;align-items:center}.previewtop{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.live{display:flex;align-items:center;gap:7px;font-size:11px;color:#c9c9bb}.dotlive{height:7px;width:7px;border-radius:50%;background:#a5bd70;box-shadow:0 0 0 4px #a5bd701b}.canvaswrap{background:#fff;border-radius:17px;padding:22px;width:min(100%,380px);aspect-ratio:1;display:grid;place-items:center;box-shadow:0 15px 45px #0005}.canvaswrap.transparent-preview{background-color:#f7f7f7;background-image:linear-gradient(45deg,#d8d8d8 25%,transparent 25%),linear-gradient(-45deg,#d8d8d8 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d8d8d8 75%),linear-gradient(-45deg,transparent 75%,#d8d8d8 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}.qr-holder{width:100%;height:100%;display:flex;align-items:center;justify-content:center}.qr-holder canvas,.qr-holder svg{max-width:100%;max-height:100%;width:100%!important;height:100%!important;object-fit:contain}.empty{color:#555;font-size:13px;text-align:center}.qrlabel{margin:19px 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#d9c385;font-weight:750}.destination{font-size:13px;color:#bfbfb3;text-align:center;max-width:100%;overflow-wrap:anywhere;min-height:20px}.previewdetails{width:100%;border-top:1px solid var(--line);margin-top:23px;padding-top:17px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.metric{background:#191a15;border:1px solid #333429;border-radius:11px;padding:11px}.metric small{display:block;font-size:10px;color:#9d9d91;letter-spacing:.1em;text-transform:uppercase}.metric strong{display:block;font-size:13px;margin-top:4px;color:#e8d29a}.status{width:100%;min-height:20px;text-align:center;font-size:12px;color:#d6bd7b;margin-top:12px}.bottom{display:flex;justify-content:space-between;gap:20px;color:#77786d;font-size:11px;margin-top:22px;padding:0 4px}.bottom span:last-child{text-align:right}
+.batch-panel{margin-top:20px}.batch-body{padding:22px 24px 24px}.batch-intro{margin:0 0 18px;color:#c1c0b3;max-width:850px}.batch-intro strong{color:var(--gold2)}.batch-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.8fr);gap:18px;align-items:center}.batch-side{background:#191a15;border:1px solid #38382e;border-radius:13px;padding:15px}.batch-count{font-size:16px;font-weight:750;color:var(--gold2);margin-bottom:5px}.batch-actions{max-width:520px}.batch-status{text-align:left}.batch-actions .btn{width:100%}
+@media(max-width:800px){.batch-grid{grid-template-columns:1fr}.batch-body{padding:20px}.shell{padding:22px 14px 30px}.topline{margin-bottom:28px}.layout{grid-template-columns:1fr}.hero{margin-bottom:24px}.panelhead{padding:19px 20px 15px}.formbody{padding:20px}.previewbody{padding:20px}.canvaswrap{width:min(100%,340px)}.bottom{flex-direction:column;gap:5px}.bottom span:last-child{text-align:left}}
+@media(max-width:400px){.controlgrid{grid-template-columns:1fr}.canvaswrap{padding:14px}.previewdetails{grid-template-columns:1fr 1fr 1fr}.metric{padding:9px 7px}.metric strong{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="topline"><div class="brand"><div class="brandmark"><img id="miniLogo" alt="Brand logo" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDEzIiBoZWlnaHQ9IjMyMiIgdmlld0JveD0iMCAwIDQxMyAzMjIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0zMTIuOTU3IDMuNTUzMTJDMzE2LjI0OSAyLjgzMzc0IDMyMC4wOTYgMi4wNjI5OCAzMjEuNTA3IDEuODQ4ODhDMzIyLjkxOCAxLjYzNDc4IDMyOC40OTMgMS42MDkwOSAzMzMuOTA2IDEuNzg4OTNDMzQwLjAzNyAxLjk4NTkgMzQ2LjMxMyAyLjc3Mzc5IDM1MC41OCAzLjg2OTk5QzM1NC4zNDIgNC44Mzc3MiAzNjAuNjk1IDcuMjAxMzkgMzY0LjY4OCA5LjEyODI5QzM2OC42ODIgMTEuMDQ2NiAzNzMuNjkyIDEzLjgxMjggMzc1LjgwNCAxNS4yNjg3QzM3Ny45MTYgMTYuNzE2IDM4Mi4xMDYgMjAuMDU2IDM4NS4xMDggMjIuNjc2NkMzODguMSAyNS4yOTcxIDM5Mi44OCAzMC41Mjk3IDM5NS43MSAzNC4yOTc5QzM5OC41NDkgMzguMDY2MSA0MDIuNTQzIDQ0LjYxNzUgNDA0LjU4NiA0OC44NTY3QzQwNi42MyA1My4wOTU5IDQwOS4zNTcgNjAuNDE4MSA0MTMgNzMuNjkyNFYyNDQuOTczTDQxMC42NCAyNTMuNTM3QzQwOS4zNCAyNTguMjQ3IDQwNy4xIDI2NC42MDEgNDA1LjY1NSAyNjcuNjY3QzQwNC4yMTggMjcwLjczMyA0MDEuNzQ3IDI3NS4zNTggNDAwLjE3NCAyNzcuOTQ0QzM5OC41OTIgMjgwLjUzIDM5NS4wNjEgMjg1LjI0OSAzOTIuMzI0IDI4OC40MDlDMzg5LjU4OCAyOTEuNTc4IDM4NC40MTUgMjk2LjU4OCAzODAuODI0IDI5OS41NDJDMzc3LjI0MSAzMDIuNTA2IDM3MS40NjkgMzA2LjU1NiAzNjcuOTk4IDMwOC41NkMzNjQuNTM1IDMxMC41NTYgMzU3LjQ2MyAzMTMuNjk5IDM1Mi4yOSAzMTUuNTQ5QzM0Ni41MDEgMzE3LjYxMiAzMzkuMTA1IDMxOS40NjIgMzMzLjA1MSAzMjAuMzdDMzI1Ljc1NyAzMjEuNDU4IDMyMC4zNDQgMzIxLjcxNSAzMTIuMTAxIDMyMS4zNTVDMzA1Ljk4OCAzMjEuMDgxIDI5Ny45MDcgMzIwLjIyNSAyOTQuMTQ1IDMxOS40MzdDMjkwLjM4MyAzMTguNjU3IDI4NC4wMjkgMzE2Ljg2NyAyODAuMDM2IDMxNS40NjNDMjc2LjA0MyAzMTQuMDU4IDI2OS44NzggMzExLjM2OSAyNjYuMzU1IDMwOS40NzdDMjYyLjgyNCAzMDcuNTkzIDI1Ny4yNDkgMzA0LjA5IDI1My45NTcgMzAxLjY5MkMyNTAuNTQ1IDI5OS4yMTcgMjIxLjMyNyAyNzAuNzY3IDE4Ni4wOTggMjM1LjYxMkMxMzcuOTE1IDE4Ny41NTEgMTIzLjg0IDE3My4wMzUgMTIyLjUwNiAxNzAuMDM3QzEyMS4yNTggMTY3LjIxMSAxMjAuOTQxIDE2NS4yMTYgMTIxLjMyNiAxNjIuNTQ0QzEyMS42MDggMTYwLjU0IDEyMi43NDYgMTU3Ljg0MiAxMjMuODQgMTU2LjU0OUMxMjQuOTQzIDE1NS4yNTYgMTI3LjQ0IDE1My41MTggMTI5LjM5OCAxNTIuNjk1QzEzMS44MTggMTUxLjY3NiAxMzMuOTk4IDE1MS4zNjggMTM2LjE3IDE1MS43MzZDMTM3LjkzMiAxNTIuMDM2IDE0MC4yMzIgMTUyLjcxMiAxNDEuMjc1IDE1My4yMzVDMTQyLjMxOCAxNTMuNzY2IDE3MC45ODkgMTgxLjc2MiAyMDQuOTc4IDIxNS40NDRDMjQ2LjY5NyAyNTYuNzk5IDI2OC41ODcgMjc3Ljg4NCAyNzIuMzQxIDI4MC4zNUMyNzUuNDAyIDI4Mi4zNjMgMjgwLjM5NSAyODUuMjA2IDI4My40NTcgMjg2LjY2MkMyODYuNTE4IDI4OC4xMjcgMjkyLjQ3OCAyOTAuMTkxIDI5Ni43MSAyOTEuMjUyQzMwMC45NDMgMjkyLjMxNCAzMDcuMjg3IDI5My40NDUgMzEwLjgxOSAyOTMuNzYyQzMxNC4zNDIgMjk0LjA4NyAzMjAuNTA3IDI5My45MzMgMzI0LjUgMjkzLjQyOEMzMjguNDkzIDI5Mi45MjIgMzM0LjA3NyAyOTEuOTM4IDMzNi44OTkgMjkxLjIyN0MzMzkuNzIgMjkwLjUyNSAzNDYuMDQ4IDI4Ny45MjEgMzUwLjk1NiAyODUuNDQ2QzM1Ny4zMjYgMjgyLjIyNiAzNjEuNTc2IDI3OS4zNDkgMzY1LjgxNyAyNzUuMzc1QzM2OS4wODQgMjcyLjMwOSAzNzMuNjQxIDI2Ni45MTQgMzc1Ljk0MSAyNjMuMzg1QzM3OC4yNSAyNTkuODQ4IDM4MS4xODMgMjUzLjg3OSAzODQuNzgzIDI0My4yNkwzODQuNzc0IDE1OS4zMzJDMzg0Ljc2NiA3Ny40MjYzIDM4NC43MjMgNzUuMjY4MSAzODMuMDM4IDY5LjgzODZDMzgyLjA4MSA2Ni43NzI2IDM3OS44MTUgNjEuNTc0MyAzNzcuOTkzIDU4LjI3NzFDMzc1Ljg0NyA1NC4zODA1IDM3Mi4xMTkgNDkuNzMwMyAzNjcuMzM5IDQ0Ljk5NDRDMzYyLjE5MiAzOS44ODE2IDM1OC4zMTggMzYuODg0MiAzNTQuNDI4IDM0Ljk5MTZDMzUxLjM2NiAzMy41MSAzNDYuNTYxIDMxLjY4NTkgMzQzLjczOSAzMC45NThDMzQwLjkxNyAzMC4yMjE0IDMzNS4yNCAyOS42MTM0IDMzMS4xMjcgMjkuNjA0OEMzMjcuMDE0IDI5LjU5NjMgMzIxLjYyNyAzMC4wMDczIDMxOS4xNTYgMzAuNTIxMkMzMTYuNjg1IDMxLjAzNSAzMTEuMzkyIDMzLjAzMDQgMzA3LjM5OSAzNC45NDg4QzMwMS43MjEgMzcuNjgwNyAyOTguNTQgMzkuOTkzIDI5Mi44NjIgNDUuNTA4MkMyODguODY5IDQ5LjM5NjMgMjg0LjUzNCA1Mi45ODQ2IDI4My4yNDMgNTMuNDk4NEMyODEuOTUyIDU0LjAwMzcgMjc5LjU0IDU0LjQyMzMgMjc3Ljg5OSA1NC40MjMzQzI3Ni4yNTcgNTQuNDIzMyAyNzMuODQ2IDUzLjkwMDkgMjcyLjU1NCA1My4yNTAxQzI3MS4yNjMgNTIuNjA3OCAyNjkuMTQzIDUwLjg3NzggMjY3Ljg1MSA0OS4zOTYzQzI2Ni41NiA0Ny45MjMzIDI2NS4yNzggNDUuNDY1NCAyNjUuMDA0IDQzLjkzMjRDMjY0LjcyMiA0Mi4zOTk1IDI2NC45NjEgMzkuNDE5MiAyNjUuNTI2IDM3LjI5NTNDMjY2LjMyMSAzNC4yOTc5IDI2OC4wOTEgMzEuODU3MiAyNzMuNTA0IDI2LjI5OTFDMjc3LjMzNCAyMi4zNjgyIDI4My41NDIgMTcuMTAxNCAyODcuMzA0IDE0LjU4MzZDMjkxLjA2NyAxMi4wNzQzIDI5Ny4wMjcgOC44NTQyNCAzMDAuNTU4IDcuNDQxMThDMzA0LjA4MSA2LjAyODEyIDMwOS42NjUgNC4yODEwNiAzMTIuOTU3IDMuNTUzMTJaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfOTZfNTIxKSIvPgo8cGF0aCBkPSJNNzIuMjg3OCAxLjkxNjk3Qzc2LjMwNjcgMS4yMTQ3MiA4MS4zMDg4IDAuNDUyNTIyIDgzLjQwMzggMC4yMTI3M0M4NS40OTg3IC0wLjAxODQ5ODMgOTEuMjYxOSAtMC4wNjk4ODIzIDk2LjE5NTcgMC4xMDEzOThDMTAxLjEzOCAwLjI3MjY3OCAxMDguMjUyIDEuMDAwNjIgMTEyLjAxNCAxLjcxMTQzQzExNS43NzcgMi40MjIyNCAxMjEuMzUyIDMuODI2NzQgMTI0LjQxMyA0LjgyMDE3QzEyNy40NzQgNS44MTM1OSAxMzIuODYxIDcuOTYzMTYgMTM2LjM4NCA5LjU5ODg5QzEzOS45MTYgMTEuMjI2IDE0Ni4wNzIgMTQuNzIwMiAxNTAuMDY1IDE3LjM0OTNDMTU2LjA1MSAyMS4yOTczIDE2Ny44NDIgMzIuNjI3NSAyMTcuMDY5IDgxLjc0MjFDMjU3Ljk2NyAxMjIuNTU4IDI3Ny4zMDkgMTQyLjQyNyAyNzguNDAzIDE0NC43NzNDMjc5LjI4NCAxNDYuNjU3IDI4MC4wMTEgMTQ5LjQ0OSAyODAuMDE5IDE1MC45ODJDMjgwLjAyOCAxNTIuNTE1IDI3OS40NjMgMTU1LjExOSAyNzguNzU0IDE1Ni43NjNDMjc4LjA0NCAxNTguNDE2IDI3Ni4wMjYgMTYwLjcyOCAyNzQuMjY0IDE2MS45MDFDMjcxLjk2NCAxNjMuNDQzIDI2OS45MTIgMTY0LjA1MSAyNjYuOTk2IDE2NC4wNDJDMjY0Ljc2NSAxNjQuMDQyIDI2MS42ODYgMTYzLjQwOSAyNjAuMTU2IDE2Mi42MzhDMjU4LjYyNSAxNjEuODY3IDIzMC44MjcgMTM0Ljc1MyAxOTguMzc3IDEwMi4zOUMxNTkuMjc0IDYzLjM4OTQgMTM3LjUwNCA0Mi4yOTYzIDEzMy44MTkgMzkuODI5OEMxMzAuNzU4IDM3Ljc5MTYgMTI2LjI0MyAzNS4yMzEgMTIzLjc3MiAzNC4xNDMzQzEyMS4zMDEgMzMuMDQ3MSAxMTYuMjk4IDMxLjMwMDEgMTEyLjY1NiAzMC4yNDY3QzEwNy4wODkgMjguNjQ1MiAxMDMuOTA4IDI4LjM0NTUgOTIuNzc1NCAyOC4zMzY5QzgyLjY2ODQgMjguMzI4NCA3OC4xOTY0IDI4LjY4ODEgNzMuOTYzOCAyOS44NjEzQzcwLjkwMjYgMzAuNzAwNiA2NC45NDI4IDMzLjA4MTQgNjAuNzEwMSAzNS4xNDUzQzU1LjU3OTcgMzcuNjQ2IDUxLjAxOTMgNDAuNzIwNSA0Ny4wMjkgNDQuMzY4OEM0My43MzcgNDcuMzc0NyAzOS4zNTA0IDUyLjUwNDYgMzcuMjcyNiA1NS43Njc1QzM1LjIwMzMgNTkuMDMwNCAzMi44NTE5IDYzLjI0MzggMzIuMDQ4MSA2NS4xMjc5QzMxLjI1MjkgNjcuMDEyIDI5Ljk2MTcgNzEuMzQ1NCAyOS4xOTIyIDc0Ljc2MjRDMjcuOTQzOCA4MC4yNjkxIDI3Ljc4OTkgODkuOTAzNiAyNy43ODEzIDE2MC40MDNDMjcuNzcyOCAyMzcuODEzIDI3LjgxNTUgMjQwLjAwNSAyOS41MzQyIDI0Ni42ODVDMzAuNTAwNCAyNTAuNDUzIDMyLjYxMjUgMjU2LjAzNyAzNC4yMzcxIDI1OS4xMDNDMzUuODUzMiAyNjIuMTY5IDM4LjYyMzYgMjY2LjQzNCA0MC4zOTM2IDI2OC42QzQyLjE2MzYgMjcwLjc1OCA0NS43MjkzIDI3NC4zNDcgNDguMzExNiAyNzYuNTgyQzUwLjkwMjUgMjc4LjgwOSA1NS43MDggMjgxLjk0MyA1OSAyODMuNTUzQzYyLjI5MiAyODUuMTU0IDY3Ljg3NTcgMjg3LjA5IDcxLjM5ODYgMjg3Ljg2MUM3NS43NjggMjg4LjgwMyA3OS45OTIgMjg5LjEwMyA4NC42NTIyIDI4OC43OTRDODguODkzMyAyODguNTEyIDkzLjkyOTcgMjg3LjQ1OCA5Ny45MDU4IDI4Ni4wMzdDMTAxLjQzNyAyODQuNzc4IDEwNi45ODcgMjgxLjk1MiAxMTAuMjQ0IDI3OS43NjhDMTEzLjUxMSAyNzcuNTkyIDExNy43NDMgMjczLjk5NiAxMTkuNjUgMjcxLjc3N0MxMjEuNTY2IDI2OS41NjggMTI0LjU3NiAyNjcuMTYxIDEyNi4zMzcgMjY2LjQyNUMxMjguMDk4IDI2NS42OTcgMTMwLjc5MiAyNjUuMDk4IDEzMi4zMjIgMjY1LjA5OEMxMzMuODUzIDI2NS4wOTggMTM2LjQ0NCAyNjUuNzc0IDEzOC4wNzcgMjY2LjU5NkMxMzkuNzEgMjY3LjQxOCAxNDEuOTMzIDI2OS40NDggMTQzLjAxOSAyNzEuMDkyQzE0NC4zODggMjczLjE4MiAxNDQuOTc4IDI3NS4zMjMgMTQ0Ljk2IDI3OC4xNThDMTQ0Ljk0MyAyODAuMzkzIDE0NC40MDUgMjgzLjI4OCAxNDMuNzU1IDI4NC41ODFDMTQzLjEwNSAyODUuODc0IDEzOC45NjYgMjkwLjQxMyAxMzQuNTYzIDI5NC42NjFDMTMwLjE1MSAyOTguOTE3IDEyMy44NTcgMzA0LjAwNCAxMjAuNTY1IDMwNS45NzRDMTE3LjI3MyAzMDcuOTQzIDExMi4wODMgMzEwLjUwNCAxMDkuMDIyIDMxMS42NTJDMTA1Ljk2MSAzMTIuODA4IDEwMC40OCAzMTQuMzU4IDk2LjgzNyAzMTUuMTExQzkzLjE5NDQgMzE1Ljg2NSA4Ni4yNjgzIDMxNi40NzMgODEuNDQ1NyAzMTYuNDczQzc2LjI4OTYgMzE2LjQ2NSA2OS41MTc0IDMxNS44MDUgNjQuOTg1NSAzMTQuODcyQzYwLjc1MjkgMzEzLjk5OCA1NC40MDgzIDMxMi4wOCA1MC44NzY4IDMxMC42MTVDNDcuMzUzOSAzMDkuMTUxIDQxLjU4MjIgMzA2LjA1OSAzOC4wNTA3IDMwMy43NTVDMzQuNTI3OCAzMDEuNDQzIDI4LjkzNTcgMjk2LjkwNCAyNS42MjY1IDI5My42NzZDMjIuMzE3NCAyOTAuNDM4IDE3LjgyODMgMjg1LjI5MiAxNS42MzkzIDI4Mi4yMjZDMTMuNDUwMyAyNzkuMTYgOS45NDQ0OSAyNzMuMDAyIDcuODMyNDYgMjY4LjUyM0M1LjcyODk5IDI2NC4wNDQgMy4xMDM5MSAyNTYuOTE5IDAgMjQ0Ljk3MlY3NC41NDgzTDEuOTgzNzcgNjcuMjY4OUMzLjA3ODI2IDYzLjI2MSA1LjEwNDc4IDU3LjI5MTkgNi40OTg1NSA1My45OTQ3QzcuODkyMzIgNTAuNjk3NiAxMC44MzM4IDQ1LjExMzggMTMuMDM5OSA0MS41NzY5QzE1LjI0NTkgMzguMDQ4NSAyMC4wMDAxIDMyLjA3MDkgMjMuNTkxNCAyOC4zMDI3QzI3LjE5MTMgMjQuNTM0NSAzMi45NzE2IDE5LjQ4MTggMzYuNDQzMiAxNy4wNjY3QzM5LjkxNDggMTQuNjUxNyA0NS4wNjIzIDExLjUxNzIgNDcuODg0MSAxMC4xMDQyQzUwLjcwNTggOC42OTExIDU1LjcwOCA2LjU1ODY2IDU5IDUuMzY4MjZDNjIuMjkyIDQuMTc3ODcgNjguMjY5IDIuNjI3NzggNzIuMjg3OCAxLjkxNjk3WiIgZmlsbD0idXJsKCNwYWludDFfbGluZWFyXzk2XzUyMSkiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl85Nl81MjEiIHgxPSIxMTMuOTIyIiB5MT0iMzEuOTEzOCIgeDI9IjgwMy4zOTciIHkyPSIzMjMuOTY0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM3NjU1MUQiLz4KPHN0b3Agb2Zmc2V0PSIwLjE3IiBzdG9wLWNvbG9yPSIjQjg4QTMyIi8+CjxzdG9wIG9mZnNldD0iMC4zNCIgc3RvcC1jb2xvcj0iI0Y2REVBMCIvPgo8c3RvcCBvZmZzZXQ9IjAuNDkiIHN0b3AtY29sb3I9IiNDOUEzNEUiLz4KPHN0b3Agb2Zmc2V0PSIwLjY1IiBzdG9wLWNvbG9yPSIjRkJFOEIyIi8+CjxzdG9wIG9mZnNldD0iMC44MiIgc3RvcC1jb2xvcj0iI0E3N0EyOCIvPgo8c3RvcCBvZmZzZXQ9IjAuOTciIHN0b3AtY29sb3I9IiNEOEI0NUYiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyXzk2XzUyMSIgeDE9Ii02Ljk1NyIgeTE9IjI5LjkyNjIiIHgyPSI2NjAuNjczIiB5Mj0iMzA0LjE2NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjNzY1NTFEIi8+CjxzdG9wIG9mZnNldD0iMC4xNyIgc3RvcC1jb2xvcj0iI0I4OEEzMiIvPgo8c3RvcCBvZmZzZXQ9IjAuMzQiIHN0b3AtY29sb3I9IiNGNkRFQTAiLz4KPHN0b3Agb2Zmc2V0PSIwLjQ5IiBzdG9wLWNvbG9yPSIjQzlBMzRFIi8+CjxzdG9wIG9mZnNldD0iMC42NSIgc3RvcC1jb2xvcj0iI0ZCRThCMiIvPgo8c3RvcCBvZmZzZXQ9IjAuODIiIHN0b3AtY29sb3I9IiNBNzdBMjgiLz4KPHN0b3Agb2Zmc2V0PSIwLjk3IiBzdG9wLWNvbG9yPSIjRDhCNDVGIi8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPC9zdmc+Cg==" /></div><div class="brandtext">Gold QR Studio</div></div><div class="version">BRANDED QR · V1.5</div></header>
+  <section class="hero"><div class="eyebrow">Your brand, one scan away</div><h1>Make every scan<br/><span class="gold">feel premium.</span></h1><p>Create elegant gold QR codes with your logo at the center. Add one link or import an HTML register to generate a batch of matching, share-ready QR SVGs.</p></section>
+  <div class="layout">
+    <section class="panel"><div class="panelhead"><h2>Build your QR code</h2><span class="step">01 / CONFIGURE</span></div><div class="formbody">
+      <div class="field"><div class="fieldtop"><label for="payload">Destination or text</label><span class="hint">URL, email, contact, plain text…</span></div><textarea class="input" id="payload" placeholder="https://yourwebsite.com">https://example.com</textarea></div>
+      <div class="controlgrid"><div class="field"><div class="fieldtop"><label for="pattern">Pattern style</label></div><select id="pattern"><option value="rounded">Soft rounded</option><option value="dots">Fine dots</option><option value="square">Classic square</option><option value="classy">Classic elegant</option><option value="classy-rounded">Elegant rounded</option><option value="extra-rounded">Extra rounded</option></select></div><div class="field"><div class="fieldtop"><label for="size">Export resolution</label></div><select id="size"><option value="512">512 × 512 px</option><option value="1024" selected>1024 × 1024 px</option><option value="1600">1600 × 1600 px</option><option value="2048">2048 × 2048 px</option></select></div></div>
+      <div class="controlgrid"><div class="field"><div class="fieldtop"><label for="cornerFrame">Corner frame</label></div><select id="cornerFrame"><option value="extra-rounded">Rounded frame</option><option value="square">Square frame</option><option value="dot">Circular frame</option></select></div><div class="field"><div class="fieldtop"><label for="cornerDot">Corner center</label></div><select id="cornerDot"><option value="dot">Round center</option><option value="square">Square center</option></select></div></div>
+      <div class="field"><div class="fieldtop"><label>Signature gold gradient</label><span class="hint">Top left ↘ bottom right</span></div><div aria-label="Gold gradient preview" style="height:42px;border-radius:11px;border:1px solid #6a5730;background:linear-gradient(135deg,#B88A32 0%,#F6DEA0 50%,#C9A34E 100%);box-shadow:inset 0 1px 0 #ffffff24"></div><div class="switchline" style="margin-top:10px"><div><div class="switchlabel">Use diagonal gold gradient</div><div class="switchdesc">B88A32 → F6DEA0 → C9A34E</div></div><input class="switch" id="useGradient" type="checkbox" checked aria-label="Use diagonal gold gradient"/></div></div>
+      <div class="controlgrid"><div class="field"><div class="fieldtop"><label for="gold">Solid color</label><span class="hint">When gradient is off</span></div><div class="colorrow"><input type="color" id="gold" value="#b88a32" aria-label="Solid QR code color" disabled/><span id="goldHex">#B88A32</span></div></div><div class="field"><div class="fieldtop"><label for="background">Background</label></div><div class="colorrow"><input type="color" id="background" value="#ffffff" aria-label="QR code background color"/><span id="bgHex">#FFFFFF</span></div></div></div>
+      <div class="switchline" style="margin-top:-4px;margin-bottom:18px"><div><div class="switchlabel">Transparent background</div><div class="switchdesc">Export with transparency in PNG and SVG</div></div><input class="switch" id="transparentBackground" type="checkbox" aria-label="Use transparent background"/></div>
+      <div class="switchline"><div><div class="switchlabel">Center logo</div><div class="switchdesc">Use the supplied N logo in the middle</div></div><input class="switch" id="showLogo" type="checkbox" checked aria-label="Show center logo"/></div>
+      <div class="field" id="logoSizeField" style="margin-top:18px;margin-bottom:15px"><div class="fieldtop"><label for="logoSize">Logo size</label><strong id="logoSizeValue" class="hint" style="color:var(--gold2)">22%</strong></div><input id="logoSize" class="range" type="range" min="10" max="60" step="1" value="22" aria-label="Center logo size"/><div class="rangeends"><span>Smaller · more QR pattern</span><span>Max 60%</span></div><div class="hint" style="margin-top:7px">No extra gap around the logo. QR modules beneath the logo are hidden; very large sizes can reduce scan reliability, so test before printing.</div></div>
+      <input class="upload" type="file" id="logoUpload" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="Upload a different logo"/><div class="hint" style="margin-top:7px">Tip: SVG logos export as editable vector paths for Figma. PNG/JPG/WebP logos remain raster images.</div>
+      <div class="actions"><button class="btn primary" id="generate">Generate QR code ↗</button><button class="btn secondary" id="reset">Reset design</button></div>
+      <p class="footnote">For reliable scanning, keep strong contrast and test the exported QR with multiple phones before printing. Very long text creates a denser code.</p>
+    </div></section>
+    <section class="panel"><div class="panelhead"><h2>Your branded QR</h2><span class="step">02 / PREVIEW</span></div><div class="previewbody"><div class="previewtop"><span class="live"><i class="dotlive"></i> Live preview</span><span class="hint" id="scanHint">High error correction</span></div><div class="canvaswrap"><div id="qr" class="qr-holder"><div class="empty">Your QR code will appear here.</div></div></div><div class="qrlabel">Scan. Connect. Discover.</div><div class="destination" id="destination">https://example.com</div><div class="previewdetails"><div class="metric"><small>Color</small><strong>Signature Gold</strong></div><div class="metric"><small>Centerpiece</small><strong id="logoMetric">Logo on</strong></div><div class="metric"><small>Format</small><strong>PNG / SVG</strong></div></div><div class="status" id="status" role="status" aria-live="polite">Ready to generate your QR code.</div><div class="actions" style="width:100%;max-width:380px"><button class="btn primary" id="downloadPng">Download PNG ↓</button><button class="btn secondary" id="downloadSvg">Download Figma-ready SVG ↓</button></div></div></section>
+  </div>
+  <section class="panel batch-panel" aria-labelledby="batchTitle">
+    <div class="panelhead"><h2 id="batchTitle">Batch QR export</h2><span class="step">03 / MULTIPLE LINKS</span></div>
+    <div class="batch-body">
+      <p class="batch-intro">Import an HTML register page like your NexTap QR register. Gold QR Studio will find the URLs next to <strong>QR</strong> labels, then create one matching Figma-ready SVG for each unique QR URL.</p>
+      <div class="batch-grid">
+        <div class="field" style="margin-bottom:0"><div class="fieldtop"><label for="htmlImport">Import HTML register</label><span class="hint">.html or .htm</span></div><input class="upload" type="file" id="htmlImport" accept=".html,.htm,text/html" aria-label="Import HTML register file"/><div id="batchFileName" class="hint" style="margin-top:7px">No HTML file selected.</div></div>
+        <div class="batch-side"><div id="batchCount" class="batch-count">0 QR URLs found</div><div id="batchDetails" class="hint">Your current gold gradient, logo, background and pattern settings will be used for every export.</div></div>
+      </div>
+      <div class="actions batch-actions"><button class="btn primary" id="exportBatch" disabled>Export SVG folder (.zip) ↓</button><button class="btn secondary" id="clearBatch">Clear import</button></div>
+      <div id="batchStatus" class="status batch-status" role="status" aria-live="polite">Choose an HTML register to extract its QR URLs.</div>
+      <p class="footnote">The browser cannot save directly to a new folder on every device, so the export is a ZIP containing a folder of individual SVG files. The imported HTML is read locally; its scripts are not executed.</p>
+    </div>
+  </section>
+  <footer class="bottom"><span>Designed for premium brand touchpoints.</span><span>QR content is processed in your browser by the QR library; no form is submitted to a server.</span></footer>
+</main>
+<script>
+(() => {
+const originalLogo = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDEzIiBoZWlnaHQ9IjMyMiIgdmlld0JveD0iMCAwIDQxMyAzMjIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0zMTIuOTU3IDMuNTUzMTJDMzE2LjI0OSAyLjgzMzc0IDMyMC4wOTYgMi4wNjI5OCAzMjEuNTA3IDEuODQ4ODhDMzIyLjkxOCAxLjYzNDc4IDMyOC40OTMgMS42MDkwOSAzMzMuOTA2IDEuNzg4OTNDMzQwLjAzNyAxLjk4NTkgMzQ2LjMxMyAyLjc3Mzc5IDM1MC41OCAzLjg2OTk5QzM1NC4zNDIgNC44Mzc3MiAzNjAuNjk1IDcuMjAxMzkgMzY0LjY4OCA5LjEyODI5QzM2OC42ODIgMTEuMDQ2NiAzNzMuNjkyIDEzLjgxMjggMzc1LjgwNCAxNS4yNjg3QzM3Ny45MTYgMTYuNzE2IDM4Mi4xMDYgMjAuMDU2IDM4NS4xMDggMjIuNjc2NkMzODguMSAyNS4yOTcxIDM5Mi44OCAzMC41Mjk3IDM5NS43MSAzNC4yOTc5QzM5OC41NDkgMzguMDY2MSA0MDIuNTQzIDQ0LjYxNzUgNDA0LjU4NiA0OC44NTY3QzQwNi42MyA1My4wOTU5IDQwOS4zNTcgNjAuNDE4MSA0MTMgNzMuNjkyNFYyNDQuOTczTDQxMC42NCAyNTMuNTM3QzQwOS4zNCAyNTguMjQ3IDQwNy4xIDI2NC42MDEgNDA1LjY1NSAyNjcuNjY3QzQwNC4yMTggMjcwLjczMyA0MDEuNzQ3IDI3NS4zNTggNDAwLjE3NCAyNzcuOTQ0QzM5OC41OTIgMjgwLjUzIDM5NS4wNjEgMjg1LjI0OSAzOTIuMzI0IDI4OC40MDlDMzg5LjU4OCAyOTEuNTc4IDM4NC40MTUgMjk2LjU4OCAzODAuODI0IDI5OS41NDJDMzc3LjI0MSAzMDIuNTA2IDM3MS40NjkgMzA2LjU1NiAzNjcuOTk4IDMwOC41NkMzNjQuNTM1IDMxMC41NTYgMzU3LjQ2MyAzMTMuNjk5IDM1Mi4yOSAzMTUuNTQ5QzM0Ni41MDEgMzE3LjYxMiAzMzkuMTA1IDMxOS40NjIgMzMzLjA1MSAzMjAuMzdDMzI1Ljc1NyAzMjEuNDU4IDMyMC4zNDQgMzIxLjcxNSAzMTIuMTAxIDMyMS4zNTVDMzA1Ljk4OCAzMjEuMDgxIDI5Ny45MDcgMzIwLjIyNSAyOTQuMTQ1IDMxOS40MzdDMjkwLjM4MyAzMTguNjU3IDI4NC4wMjkgMzE2Ljg2NyAyODAuMDM2IDMxNS40NjNDMjc2LjA0MyAzMTQuMDU4IDI2OS44NzggMzExLjM2OSAyNjYuMzU1IDMwOS40NzdDMjYyLjgyNCAzMDcuNTkzIDI1Ny4yNDkgMzA0LjA5IDI1My45NTcgMzAxLjY5MkMyNTAuNTQ1IDI5OS4yMTcgMjIxLjMyNyAyNzAuNzY3IDE4Ni4wOTggMjM1LjYxMkMxMzcuOTE1IDE4Ny41NTEgMTIzLjg0IDE3My4wMzUgMTIyLjUwNiAxNzAuMDM3QzEyMS4yNTggMTY3LjIxMSAxMjAuOTQxIDE2NS4yMTYgMTIxLjMyNiAxNjIuNTQ0QzEyMS42MDggMTYwLjU0IDEyMi43NDYgMTU3Ljg0MiAxMjMuODQgMTU2LjU0OUMxMjQuOTQzIDE1NS4yNTYgMTI3LjQ0IDE1My41MTggMTI5LjM5OCAxNTIuNjk1QzEzMS44MTggMTUxLjY3NiAxMzMuOTk4IDE1MS4zNjggMTM2LjE3IDE1MS43MzZDMTM3LjkzMiAxNTIuMDM2IDE0MC4yMzIgMTUyLjcxMiAxNDEuMjc1IDE1My4yMzVDMTQyLjMxOCAxNTMuNzY2IDE3MC45ODkgMTgxLjc2MiAyMDQuOTc4IDIxNS40NDRDMjQ2LjY5NyAyNTYuNzk5IDI2OC41ODcgMjc3Ljg4NCAyNzIuMzQxIDI4MC4zNUMyNzUuNDAyIDI4Mi4zNjMgMjgwLjM5NSAyODUuMjA2IDI4My40NTcgMjg2LjY2MkMyODYuNTE4IDI4OC4xMjcgMjkyLjQ3OCAyOTAuMTkxIDI5Ni43MSAyOTEuMjUyQzMwMC45NDMgMjkyLjMxNCAzMDcuMjg3IDI5My40NDUgMzEwLjgxOSAyOTMuNzYyQzMxNC4zNDIgMjk0LjA4NyAzMjAuNTA3IDI5My45MzMgMzI0LjUgMjkzLjQyOEMzMjguNDkzIDI5Mi45MjIgMzM0LjA3NyAyOTEuOTM4IDMzNi44OTkgMjkxLjIyN0MzMzkuNzIgMjkwLjUyNSAzNDYuMDQ4IDI4Ny45MjEgMzUwLjk1NiAyODUuNDQ2QzM1Ny4zMjYgMjgyLjIyNiAzNjEuNTc2IDI3OS4zNDkgMzY1LjgxNyAyNzUuMzc1QzM2OS4wODQgMjcyLjMwOSAzNzMuNjQxIDI2Ni45MTQgMzc1Ljk0MSAyNjMuMzg1QzM3OC4yNSAyNTkuODQ4IDM4MS4xODMgMjUzLjg3OSAzODQuNzgzIDI0My4yNkwzODQuNzc0IDE1OS4zMzJDMzg0Ljc2NiA3Ny40MjYzIDM4NC43MjMgNzUuMjY4MSAzODMuMDM4IDY5LjgzODZDMzgyLjA4MSA2Ni43NzI2IDM3OS44MTUgNjEuNTc0MyAzNzcuOTkzIDU4LjI3NzFDMzc1Ljg0NyA1NC4zODA1IDM3Mi4xMTkgNDkuNzMwMyAzNjcuMzM5IDQ0Ljk5NDRDMzYyLjE5MiAzOS44ODE2IDM1OC4zMTggMzYuODg0MiAzNTQuNDI4IDM0Ljk5MTZDMzUxLjM2NiAzMy41MSAzNDYuNTYxIDMxLjY4NTkgMzQzLjczOSAzMC45NThDMzQwLjkxNyAzMC4yMjE0IDMzNS4yNCAyOS42MTM0IDMzMS4xMjcgMjkuNjA0OEMzMjcuMDE0IDI5LjU5NjMgMzIxLjYyNyAzMC4wMDczIDMxOS4xNTYgMzAuNTIxMkMzMTYuNjg1IDMxLjAzNSAzMTEuMzkyIDMzLjAzMDQgMzA3LjM5OSAzNC45NDg4QzMwMS43MjEgMzcuNjgwNyAyOTguNTQgMzkuOTkzIDI5Mi44NjIgNDUuNTA4MkMyODguODY5IDQ5LjM5NjMgMjg0LjUzNCA1Mi45ODQ2IDI4My4yNDMgNTMuNDk4NEMyODEuOTUyIDU0LjAwMzcgMjc5LjU0IDU0LjQyMzMgMjc3Ljg5OSA1NC40MjMzQzI3Ni4yNTcgNTQuNDIzMyAyNzMuODQ2IDUzLjkwMDkgMjcyLjU1NCA1My4yNTAxQzI3MS4yNjMgNTIuNjA3OCAyNjkuMTQzIDUwLjg3NzggMjY3Ljg1MSA0OS4zOTYzQzI2Ni41NiA0Ny45MjMzIDI2NS4yNzggNDUuNDY1NCAyNjUuMDA0IDQzLjkzMjRDMjY0LjcyMiA0Mi4zOTk1IDI2NC45NjEgMzkuNDE5MiAyNjUuNTI2IDM3LjI5NTNDMjY2LjMyMSAzNC4yOTc5IDI2OC4wOTEgMzEuODU3MiAyNzMuNTA0IDI2LjI5OTFDMjc3LjMzNCAyMi4zNjgyIDI4My41NDIgMTcuMTAxNCAyODcuMzA0IDE0LjU4MzZDMjkxLjA2NyAxMi4wNzQzIDI5Ny4wMjcgOC44NTQyNCAzMDAuNTU4IDcuNDQxMThDMzA0LjA4MSA2LjAyODEyIDMwOS42NjUgNC4yODEwNiAzMTIuOTU3IDMuNTUzMTJaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfOTZfNTIxKSIvPgo8cGF0aCBkPSJNNzIuMjg3OCAxLjkxNjk3Qzc2LjMwNjcgMS4yMTQ3MiA4MS4zMDg4IDAuNDUyNTIyIDgzLjQwMzggMC4yMTI3M0M4NS40OTg3IC0wLjAxODQ5ODMgOTEuMjYxOSAtMC4wNjk4ODIzIDk2LjE5NTcgMC4xMDEzOThDMTAxLjEzOCAwLjI3MjY3OCAxMDguMjUyIDEuMDAwNjIgMTEyLjAxNCAxLjcxMTQzQzExNS43NzcgMi40MjIyNCAxMjEuMzUyIDMuODI2NzQgMTI0LjQxMyA0LjgyMDE3QzEyNy40NzQgNS44MTM1OSAxMzIuODYxIDcuOTYzMTYgMTM2LjM4NCA5LjU5ODg5QzEzOS45MTYgMTEuMjI2IDE0Ni4wNzIgMTQuNzIwMiAxNTAuMDY1IDE3LjM0OTNDMTU2LjA1MSAyMS4yOTczIDE2Ny44NDIgMzIuNjI3NSAyMTcuMDY5IDgxLjc0MjFDMjU3Ljk2NyAxMjIuNTU4IDI3Ny4zMDkgMTQyLjQyNyAyNzguNDAzIDE0NC43NzNDMjc5LjI4NCAxNDYuNjU3IDI4MC4wMTEgMTQ5LjQ0OSAyODAuMDE5IDE1MC45ODJDMjgwLjAyOCAxNTIuNTE1IDI3OS40NjMgMTU1LjExOSAyNzguNzU0IDE1Ni43NjNDMjc4LjA0NCAxNTguNDE2IDI3Ni4wMjYgMTYwLjcyOCAyNzQuMjY0IDE2MS45MDFDMjcxLjk2NCAxNjMuNDQzIDI2OS45MTIgMTY0LjA1MSAyNjYuOTk2IDE2NC4wNDJDMjY0Ljc2NSAxNjQuMDQyIDI2MS42ODYgMTYzLjQwOSAyNjAuMTU2IDE2Mi42MzhDMjU4LjYyNSAxNjEuODY3IDIzMC44MjcgMTM0Ljc1MyAxOTguMzc3IDEwMi4zOUMxNTkuMjc0IDYzLjM4OTQgMTM3LjUwNCA0Mi4yOTYzIDEzMy44MTkgMzkuODI5OEMxMzAuNzU4IDM3Ljc5MTYgMTI2LjI0MyAzNS4yMzEgMTIzLjc3MiAzNC4xNDMzQzEyMS4zMDEgMzMuMDQ3MSAxMTYuMjk4IDMxLjMwMDEgMTEyLjY1NiAzMC4yNDY3QzEwNy4wODkgMjguNjQ1MiAxMDMuOTA4IDI4LjM0NTUgOTIuNzc1NCAyOC4zMzY5QzgyLjY2ODQgMjguMzI4NCA3OC4xOTY0IDI4LjY4ODEgNzMuOTYzOCAyOS44NjEzQzcwLjkwMjYgMzAuNzAwNiA2NC45NDI4IDMzLjA4MTQgNjAuNzEwMSAzNS4xNDUzQzU1LjU3OTcgMzcuNjQ2IDUxLjAxOTMgNDAuNzIwNSA0Ny4wMjkgNDQuMzY4OEM0My43MzcgNDcuMzc0NyAzOS4zNTA0IDUyLjUwNDYgMzcuMjcyNiA1NS43Njc1QzM1LjIwMzMgNTkuMDMwNCAzMi44NTE5IDYzLjI0MzggMzIuMDQ4MSA2NS4xMjc5QzMxLjI1MjkgNjcuMDEyIDI5Ljk2MTcgNzEuMzQ1NCAyOS4xOTIyIDc0Ljc2MjRDMjcuOTQzOCA4MC4yNjkxIDI3Ljc4OTkgODkuOTAzNiAyNy43ODEzIDE2MC40MDNDMjcuNzcyOCAyMzcuODEzIDI3LjgxNTUgMjQwLjAwNSAyOS41MzQyIDI0Ni42ODVDMzAuNTAwNCAyNTAuNDUzIDMyLjYxMjUgMjU2LjAzNyAzNC4yMzcxIDI1OS4xMDNDMzUuODUzMiAyNjIuMTY5IDM4LjYyMzYgMjY2LjQzNCA0MC4zOTM2IDI2OC42QzQyLjE2MzYgMjcwLjc1OCA0NS43MjkzIDI3NC4zNDcgNDguMzExNiAyNzYuNTgyQzUwLjkwMjUgMjc4LjgwOSA1NS43MDggMjgxLjk0MyA1OSAyODMuNTUzQzYyLjI5MiAyODUuMTU0IDY3Ljg3NTcgMjg3LjA5IDcxLjM5ODYgMjg3Ljg2MUM3NS43NjggMjg4LjgwMyA3OS45OTIgMjg5LjEwMyA4NC42NTIyIDI4OC43OTRDODguODkzMyAyODguNTEyIDkzLjkyOTcgMjg3LjQ1OCA5Ny45MDU4IDI4Ni4wMzdDMTAxLjQzNyAyODQuNzc4IDEwNi45ODcgMjgxLjk1MiAxMTAuMjQ0IDI3OS43NjhDMTEzLjUxMSAyNzcuNTkyIDExNy43NDMgMjczLjk5NiAxMTkuNjUgMjcxLjc3N0MxMjEuNTY2IDI2OS41NjggMTI0LjU3NiAyNjcuMTYxIDEyNi4zMzcgMjY2LjQyNUMxMjguMDk4IDI2NS42OTcgMTMwLjc5MiAyNjUuMDk4IDEzMi4zMjIgMjY1LjA5OEMxMzMuODUzIDI2NS4wOTggMTM2LjQ0NCAyNjUuNzc0IDEzOC4wNzcgMjY2LjU5NkMxMzkuNzEgMjY3LjQxOCAxNDEuOTMzIDI2OS40NDggMTQzLjAxOSAyNzEuMDkyQzE0NC4zODggMjczLjE4MiAxNDQuOTc4IDI3NS4zMjMgMTQ0Ljk2IDI3OC4xNThDMTQ0Ljk0MyAyODAuMzkzIDE0NC40MDUgMjgzLjI4OCAxNDMuNzU1IDI4NC41ODFDMTQzLjEwNSAyODUuODc0IDEzOC45NjYgMjkwLjQxMyAxMzQuNTYzIDI5NC42NjFDMTMwLjE1MSAyOTguOTE3IDEyMy44NTcgMzA0LjAwNCAxMjAuNTY1IDMwNS45NzRDMTE3LjI3MyAzMDcuOTQzIDExMi4wODMgMzEwLjUwNCAxMDkuMDIyIDMxMS42NTJDMTA1Ljk2MSAzMTIuODA4IDEwMC40OCAzMTQuMzU4IDk2LjgzNyAzMTUuMTExQzkzLjE5NDQgMzE1Ljg2NSA4Ni4yNjgzIDMxNi40NzMgODEuNDQ1NyAzMTYuNDczQzc2LjI4OTYgMzE2LjQ2NSA2OS41MTc0IDMxNS44MDUgNjQuOTg1NSAzMTQuODcyQzYwLjc1MjkgMzEzLjk5OCA1NC40MDgzIDMxMi4wOCA1MC44NzY4IDMxMC42MTVDNDcuMzUzOSAzMDkuMTUxIDQxLjU4MjIgMzA2LjA1OSAzOC4wNTA3IDMwMy43NTVDMzQuNTI3OCAzMDEuNDQzIDI4LjkzNTcgMjk2LjkwNCAyNS42MjY1IDI5My42NzZDMjIuMzE3NCAyOTAuNDM4IDE3LjgyODMgMjg1LjI5MiAxNS42MzkzIDI4Mi4yMjZDMTMuNDUwMyAyNzkuMTYgOS45NDQ0OSAyNzMuMDAyIDcuODMyNDYgMjY4LjUyM0M1LjcyODk5IDI2NC4wNDQgMy4xMDM5MSAyNTYuOTE5IDAgMjQ0Ljk3MlY3NC41NDgzTDEuOTgzNzcgNjcuMjY4OUMzLjA3ODI2IDYzLjI2MSA1LjEwNDc4IDU3LjI5MTkgNi40OTg1NSA1My45OTQ3QzcuODkyMzIgNTAuNjk3NiAxMC44MzM4IDQ1LjExMzggMTMuMDM5OSA0MS41NzY5QzE1LjI0NTkgMzguMDQ4NSAyMC4wMDAxIDMyLjA3MDkgMjMuNTkxNCAyOC4zMDI3QzI3LjE5MTMgMjQuNTM0NSAzMi45NzE2IDE5LjQ4MTggMzYuNDQzMiAxNy4wNjY3QzM5LjkxNDggMTQuNjUxNyA0NS4wNjIzIDExLjUxNzIgNDcuODg0MSAxMC4xMDQyQzUwLjcwNTggOC42OTExIDU1LjcwOCA2LjU1ODY2IDU5IDUuMzY4MjZDNjIuMjkyIDQuMTc3ODcgNjguMjY5IDIuNjI3NzggNzIuMjg3OCAxLjkxNjk3WiIgZmlsbD0idXJsKCNwYWludDFfbGluZWFyXzk2XzUyMSkiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl85Nl81MjEiIHgxPSIxMTMuOTIyIiB5MT0iMzEuOTEzOCIgeDI9IjgwMy4zOTciIHkyPSIzMjMuOTY0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiM3NjU1MUQiLz4KPHN0b3Agb2Zmc2V0PSIwLjE3IiBzdG9wLWNvbG9yPSIjQjg4QTMyIi8+CjxzdG9wIG9mZnNldD0iMC4zNCIgc3RvcC1jb2xvcj0iI0Y2REVBMCIvPgo8c3RvcCBvZmZzZXQ9IjAuNDkiIHN0b3AtY29sb3I9IiNDOUEzNEUiLz4KPHN0b3Agb2Zmc2V0PSIwLjY1IiBzdG9wLWNvbG9yPSIjRkJFOEIyIi8+CjxzdG9wIG9mZnNldD0iMC44MiIgc3RvcC1jb2xvcj0iI0E3N0EyOCIvPgo8c3RvcCBvZmZzZXQ9IjAuOTciIHN0b3AtY29sb3I9IiNEOEI0NUYiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyXzk2XzUyMSIgeDE9Ii02Ljk1NyIgeTE9IjI5LjkyNjIiIHgyPSI2NjAuNjczIiB5Mj0iMzA0LjE2NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjNzY1NTFEIi8+CjxzdG9wIG9mZnNldD0iMC4xNyIgc3RvcC1jb2xvcj0iI0I4OEEzMiIvPgo8c3RvcCBvZmZzZXQ9IjAuMzQiIHN0b3AtY29sb3I9IiNGNkRFQTAiLz4KPHN0b3Agb2Zmc2V0PSIwLjQ5IiBzdG9wLWNvbG9yPSIjQzlBMzRFIi8+CjxzdG9wIG9mZnNldD0iMC42NSIgc3RvcC1jb2xvcj0iI0ZCRThCMiIvPgo8c3RvcCBvZmZzZXQ9IjAuODIiIHN0b3AtY29sb3I9IiNBNzdBMjgiLz4KPHN0b3Agb2Zmc2V0PSIwLjk3IiBzdG9wLWNvbG9yPSIjRDhCNDVGIi8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPC9zdmc+Cg==';
+let activeLogo = originalLogo;
+let qrCode = null;
+const $ = id => document.getElementById(id);
+const options = (payloadOverride = null) => {
+  const resolution = Number($('size').value) || 1024;
+  const useLogo = $('showLogo').checked;
+  return {
+    width: resolution, height: resolution, type: 'svg',
+    data: payloadOverride !== null ? String(payloadOverride) : ($('payload').value.trim() || ' '),
+    image: useLogo ? activeLogo : undefined,
+    qrOptions: { errorCorrectionLevel: 'H' },
+    // One shared diagonal gradient is applied to QR modules and both corner elements.
+    // Rotation is in radians; PI/4 runs from the upper-left toward the lower-right.
+    ...(() => {
+      const goldGradient = {
+        type: 'linear',
+        rotation: Math.PI / 4,
+        colorStops: [
+          { offset: 0, color: '#B88A32' },
+          { offset: 0.5, color: '#F6DEA0' },
+          { offset: 1, color: '#C9A34E' }
+        ]
+      };
+      const gradientEnabled = $('useGradient').checked;
+      const goldStyle = gradientEnabled ? { gradient: goldGradient } : { color: $('gold').value };
+      return {
+        dotsOptions: { ...goldStyle, type: $('pattern').value },
+        cornersSquareOptions: { ...goldStyle, type: $('cornerFrame').value },
+        cornersDotOptions: { ...goldStyle, type: $('cornerDot').value }
+      };
+    })(),
+    backgroundOptions: { color: $('transparentBackground').checked ? 'transparent' : $('background').value },
+    // Tight logo fit: hide modules only beneath the logo image itself, with no extra outer margin.
+    // This removes the oversized empty halo around large logos while retaining hidden QR dots directly under the logo.
+    imageOptions: { hideBackgroundDots: true, imageSize: Number($('logoSize').value) / 100, margin: 0, crossOrigin: 'anonymous' },
+    margin: 18
+  };
+};
+let importedBatchEntries = [];
+let importedBatchName = '';
+function cleanFilePart(value) {
+  return String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90) || 'qr';
+}
+function nodeComesBefore(a, b) {
+  return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+}
+function extractBatchEntries(htmlText, sourceName) {
+  const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+  const anchorList = Array.from(doc.querySelectorAll('a[href]')).filter(a => {
+    try { const u = new URL(a.getAttribute('href'), 'https://local.invalid/'); return ['http:', 'https:'].includes(u.protocol) && u.hostname !== 'local.invalid'; }
+    catch (_) { return false; }
+  });
+  const walker = doc.createTreeWalker(doc.body || doc, NodeFilter.SHOW_TEXT);
+  const labelNodes = [];
+  let tn;
+  while ((tn = walker.nextNode())) {
+    const label = (tn.nodeValue || '').trim().replace(/:$/, '').toLowerCase();
+    if (['qr', 'nfc', 'unassigned'].includes(label)) labelNodes.push({ node: tn, label });
+  }
+  const qrEntries = [];
+  for (const item of labelNodes.filter(x => x.label === 'qr')) {
+    const nextAnchor = anchorList.find(a => nodeComesBefore(item.node, a));
+    if (!nextAnchor) continue;
+    const nextBoundary = labelNodes.find(x => x.node !== item.node && nodeComesBefore(item.node, x.node));
+    if (nextBoundary && !nodeComesBefore(nextAnchor, nextBoundary.node)) continue;
+    const rawHref = nextAnchor.getAttribute('href');
+    let url;
+    try { url = new URL(rawHref, doc.baseURI).href; } catch (_) { continue; }
+    if (!/^https?:/i.test(url)) continue;
+    const card = nextAnchor.closest('article,li,.card,[class*="card"],[class*="item"]');
+    const context = card ? card.textContent : (nextAnchor.parentElement?.parentElement?.textContent || nextAnchor.textContent);
+    const serial = (context.match(/\b[A-Z]{1,8}-\d{6,}-\d{3,}\b/i) || [])[0];
+    let hostname = 'qr'; try { hostname = new URL(url).hostname.replace(/^www\./,''); } catch (_) {}
+    qrEntries.push({ url, label: serial || hostname, source: 'QR label' });
+  }
+  // Prefer only URLs explicitly associated with a QR label so NFC links are not exported as QR codes too.
+  let candidates = qrEntries;
+  if (!candidates.length) {
+    candidates = anchorList.map((a, i) => {
+      const url = new URL(a.getAttribute('href'), doc.baseURI).href;
+      let hostname = 'qr'; try { hostname = new URL(url).hostname.replace(/^www\./,''); } catch (_) {}
+      const card = a.closest('article,li,.card,[class*="card"],[class*="item"]');
+      const context = card ? card.textContent : (a.parentElement?.parentElement?.textContent || a.textContent);
+      const serial = (context.match(/\b[A-Z]{1,8}-\d{6,}-\d{3,}\b/i) || [])[0];
+      return { url, label: serial || hostname, source: 'web link', order: i };
+    });
+  }
+  const seen = new Set();
+  const out = [];
+  for (const item of candidates) {
+    const normalized = item.url.trim();
+    if (!normalized || seen.has(normalized)) continue;
+    seen.add(normalized);
+    let base = cleanFilePart(item.label);
+    if (out.some(x => x.filename.toLowerCase() === (base + '.svg').toLowerCase())) base += `-${out.length + 1}`;
+    out.push({ ...item, filename: base + '.svg' });
+  }
+  return { entries: out, usedQrLabels: qrEntries.length > 0, title: cleanFilePart(sourceName.replace(/\.(html?|HTML?)$/,'')) };
+}
+$('htmlImport').addEventListener('change', async event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  $('batchFileName').textContent = file.name;
+  $('batchStatus').style.color = '#d6bd7b';
+  $('batchStatus').textContent = 'Reading HTML register…';
+  try {
+    const text = await file.text();
+    const result = extractBatchEntries(text, file.name);
+    importedBatchEntries = result.entries;
+    importedBatchName = result.title || 'gold-qr-batch';
+    $('batchCount').textContent = `${importedBatchEntries.length} unique QR URL${importedBatchEntries.length === 1 ? '' : 's'} found`;
+    $('exportBatch').disabled = importedBatchEntries.length === 0;
+    $('batchDetails').textContent = result.usedQrLabels
+      ? 'Imported links immediately following QR labels. NFC links are excluded. Your current design settings will apply to every SVG.'
+      : 'No explicit QR labels were detected, so unique HTTP/HTTPS links were collected as a fallback. Check the count before exporting.';
+    $('batchStatus').textContent = importedBatchEntries.length
+      ? `Ready to export ${importedBatchEntries.length} individual SVG file${importedBatchEntries.length === 1 ? '' : 's'}.`
+      : 'No QR URLs found. Check that the HTML contains links and try again.';
+    if (!importedBatchEntries.length) $('batchStatus').style.color = '#ffad9e';
+  } catch (err) {
+    console.error(err);
+    importedBatchEntries = [];
+    $('batchCount').textContent = '0 QR URLs found';
+    $('exportBatch').disabled = true;
+    $('batchStatus').textContent = 'Could not read this HTML file. Please try another .html or .htm file.';
+    $('batchStatus').style.color = '#ffad9e';
+  }
+});
+$('clearBatch').addEventListener('click', () => {
+  importedBatchEntries = []; importedBatchName = '';
+  $('htmlImport').value = ''; $('batchFileName').textContent = 'No HTML file selected.';
+  $('batchCount').textContent = '0 QR URLs found';
+  $('batchDetails').textContent = 'Your current gold gradient, logo, background and pattern settings will be used for every export.';
+  $('batchStatus').textContent = 'Choose an HTML register to extract its QR URLs.'; $('batchStatus').style.color = '#d6bd7b';
+  $('exportBatch').disabled = true;
+});
+async function exportBatchSvgZip() {
+  if (!importedBatchEntries.length) return;
+  if (typeof QRCodeStyling === 'undefined' || typeof JSZip === 'undefined') {
+    $('batchStatus').textContent = 'A required library did not load. Check your internet connection and refresh this page.';
+    $('batchStatus').style.color = '#ffad9e'; return;
+  }
+  const button = $('exportBatch'); const oldText = button.textContent;
+  button.disabled = true; button.textContent = 'Building SVGs…';
+  $('batchStatus').style.color = '#d6bd7b';
+  const zip = new JSZip();
+  const folder = zip.folder(importedBatchName || 'gold-qr-batch');
+  try {
+    for (let i = 0; i < importedBatchEntries.length; i++) {
+      const entry = importedBatchEntries[i];
+      $('batchStatus').textContent = `Creating SVG ${i + 1} of ${importedBatchEntries.length}: ${entry.filename}`;
+      const batchQr = new QRCodeStyling(options(entry.url));
+      const blob = await batchQr.getRawData('svg');
+      const rawSvg = await blob.text();
+      const figmaSvg = inlineSvgLogoForFigma(rawSvg);
+      folder.file(entry.filename, figmaSvg);
+    }
+    $('batchStatus').textContent = 'Packaging SVG folder…';
+    const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement('a'); a.href = url; a.download = `${importedBatchName || 'gold-qr-batch'}-svgs.zip`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    $('batchStatus').textContent = `Export complete: ${importedBatchEntries.length} Figma-ready SVG files in one ZIP folder.`;
+    $('batchStatus').style.color = '#c7d89a';
+  } catch (err) {
+    console.error(err);
+    $('batchStatus').textContent = 'Batch export failed. Try fewer URLs or check the HTML/QR library and retry.';
+    $('batchStatus').style.color = '#ffad9e';
+  } finally { button.disabled = importedBatchEntries.length === 0; button.textContent = oldText; }
+}
+$('exportBatch').addEventListener('click', exportBatchSvgZip);
+
+function render() {
+  if (typeof QRCodeStyling === 'undefined') {
+    $('status').textContent = 'QR library did not load. Check your internet connection and refresh this page.';
+    $('status').style.color = '#ffad9e';
+    $('generate').disabled = true; $('downloadPng').disabled = true; $('downloadSvg').disabled = true;
+    return;
+  }
+  const data = $('payload').value.trim();
+  if (!data) { $('status').textContent = 'Enter a URL or text to generate a QR code.'; $('status').style.color = '#ffad9e'; return; }
+  $('status').style.color = '#d6bd7b';
+  $('status').textContent = 'Updating preview…';
+  $('qr').innerHTML = '';
+  try {
+    qrCode = new QRCodeStyling(options());
+    qrCode.append($('qr'));
+    $('destination').textContent = data.length > 95 ? data.slice(0, 92) + '…' : data;
+    $('logoMetric').textContent = $('showLogo').checked ? 'Logo on' : 'Logo off';
+    $('goldHex').textContent = $('gold').value.toUpperCase();
+    $('gold').disabled = $('useGradient').checked;
+    $('background').disabled = $('transparentBackground').checked;
+    $('bgHex').textContent = $('transparentBackground').checked ? 'TRANSPARENT' : $('background').value.toUpperCase();
+    $('qr').closest('.canvaswrap').classList.toggle('transparent-preview', $('transparentBackground').checked);
+    $('status').textContent = 'QR code generated. Scan it before sharing or printing.';
+  } catch (err) {
+    $('status').textContent = 'Could not generate this QR code. Shorten the text and try again.';
+    $('status').style.color = '#ffad9e';
+  }
+}
+function safeName() {
+  let host = 'branded-qr';
+  try { const u = new URL($('payload').value.trim()); host = u.hostname.replace(/^www\./,'') || host; } catch(e) {}
+  return host.toLowerCase().replace(/[^a-z0-9._-]/g,'-').slice(0,55) || 'branded-qr';
+}
+$('generate').addEventListener('click', render);
+['pattern','cornerFrame','cornerDot','size','gold','background','showLogo','useGradient','transparentBackground'].forEach(id => $(id).addEventListener('change', render));
+$('useGradient').addEventListener('change', () => { $('gold').disabled = $('useGradient').checked; });
+$('logoSize').addEventListener('input', () => { $('logoSizeValue').textContent = $('logoSize').value + '%'; render(); });
+$('gold').addEventListener('input', () => $('goldHex').textContent = $('gold').value.toUpperCase());
+$('background').addEventListener('input', () => { if (!$('transparentBackground').checked) $('bgHex').textContent = $('background').value.toUpperCase(); });
+$('showLogo').addEventListener('change', () => $('logoMetric').textContent = $('showLogo').checked ? 'Logo on' : 'Logo off');
+$('payload').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) render(); });
+$('logoUpload').addEventListener('change', e => {
+ const file = e.target.files && e.target.files[0]; if (!file) return;
+ if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) { $('status').textContent='Please choose a PNG, JPG, WebP, or SVG image.'; return; }
+ const reader = new FileReader();
+ reader.onload = () => { activeLogo = String(reader.result); $('miniLogo').src = activeLogo; $('showLogo').checked = true; render(); };
+ reader.onerror = () => { $('status').textContent='Could not read that logo file.'; };
+ reader.readAsDataURL(file);
+});
+$('reset').addEventListener('click', () => {
+ $('payload').value = 'https://example.com'; $('useGradient').checked = true; $('transparentBackground').checked = false; $('background').disabled = false; $('gold').disabled = true; $('pattern').value='rounded'; $('cornerFrame').value='extra-rounded'; $('cornerDot').value='dot'; $('size').value='1024'; $('gold').value='#b88a32'; $('background').value='#ffffff'; $('showLogo').checked=true; $('logoSize').value='22'; $('logoSizeValue').textContent='22%'; $('logoUpload').value=''; activeLogo=originalLogo; $('miniLogo').src=originalLogo; render();
+});
+function dataUrlToText(dataUrl) {
+ const comma = dataUrl.indexOf(',');
+ if (comma < 0) throw new Error('Invalid embedded logo data.');
+ const metadata = dataUrl.slice(0, comma);
+ const payload = dataUrl.slice(comma + 1);
+ if (/;base64/i.test(metadata)) {
+   const binary = atob(payload);
+   const bytes = new Uint8Array(binary.length);
+   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+   return new TextDecoder().decode(bytes);
+ }
+ return decodeURIComponent(payload);
+}
+function inlineSvgLogoForFigma(svgText) {
+ const parser = new DOMParser();
+ const doc = parser.parseFromString(svgText, 'image/svg+xml');
+ if (doc.querySelector('parsererror')) throw new Error('Could not parse generated SVG.');
+ const root = doc.documentElement;
+ const images = Array.from(root.querySelectorAll('image'));
+ for (const image of images) {
+   const href = image.getAttribute('href') || image.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || image.getAttribute('xlink:href');
+   if (!href || !/^data:image\/svg\+xml/i.test(href)) continue;
+   const logoDoc = parser.parseFromString(dataUrlToText(href), 'image/svg+xml');
+   if (logoDoc.querySelector('parsererror')) continue;
+   const logoRoot = logoDoc.documentElement;
+   const viewBox = (logoRoot.getAttribute('viewBox') || '').trim().split(/[ ,]+/).map(Number);
+   const vb = viewBox.length === 4 && viewBox.every(Number.isFinite)
+     ? viewBox
+     : [0, 0, parseFloat(logoRoot.getAttribute('width')) || 100, parseFloat(logoRoot.getAttribute('height')) || 100];
+   const vbX = vb[0], vbY = vb[1], vbW = vb[2], vbH = vb[3];
+   const x = parseFloat(image.getAttribute('x')) || 0;
+   const y = parseFloat(image.getAttribute('y')) || 0;
+   const w = parseFloat(image.getAttribute('width')) || vbW;
+   const h = parseFloat(image.getAttribute('height')) || vbH;
+   // Match SVG's default preserveAspectRatio="xMidYMid meet" while turning the embedded logo into real paths.
+   const scale = Math.min(w / vbW, h / vbH);
+   const dx = x + (w - vbW * scale) / 2;
+   const dy = y + (h - vbH * scale) / 2;
+   let defs = root.querySelector(':scope > defs');
+   if (!defs) { defs = doc.createElementNS('http://www.w3.org/2000/svg', 'defs'); root.insertBefore(defs, root.firstChild); }
+   const logoDefs = logoRoot.querySelector(':scope > defs');
+   if (logoDefs) Array.from(logoDefs.children).forEach(node => defs.appendChild(doc.importNode(node, true)));
+   const group = doc.createElementNS('http://www.w3.org/2000/svg', 'g');
+   group.setAttribute('transform', `translate(${dx} ${dy}) scale(${scale}) translate(${-vbX} ${-vbY})`);
+   Array.from(logoRoot.children).filter(node => node.tagName.toLowerCase() !== 'defs').forEach(node => group.appendChild(doc.importNode(node, true)));
+   image.parentNode.replaceChild(group, image);
+ }
+ return new XMLSerializer().serializeToString(root);
+}
+async function download(extension) {
+ if (!qrCode) render();
+ if (!qrCode) return;
+ const btn = extension === 'png' ? $('downloadPng') : $('downloadSvg');
+ const old = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing…';
+ try {
+   if (extension === 'svg') {
+     // Inline the vector logo as native SVG paths/gradients so Figma can import it reliably.
+     const blob = await qrCode.getRawData('svg');
+     const rawSvg = await blob.text();
+     const figmaSvg = inlineSvgLogoForFigma(rawSvg);
+     const out = new Blob([figmaSvg], { type: 'image/svg+xml;charset=utf-8' });
+     const url = URL.createObjectURL(out);
+     const a = document.createElement('a'); a.href = url; a.download = `${safeName()}.svg`;
+     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+   } else {
+     await qrCode.download({ name: safeName(), extension });
+   }
+   $('status').textContent = (extension === 'svg' ? 'Figma-ready SVG downloaded. The center logo is embedded as vector paths.' : 'Your PNG download is ready.') + ($('transparentBackground').checked ? ' Transparent background preserved.' : '');
+ } catch (err) {
+   console.error(err);
+   $('status').textContent = 'Download failed. Please generate the QR again and retry.';
+ }
+ finally { btn.disabled = false; btn.textContent = old; }
+}
+$('downloadPng').addEventListener('click', () => download('png'));
+$('downloadSvg').addEventListener('click', () => download('svg'));
+render();
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"ee57b853214b412985779460054533ec","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body></html>

@@ -1,0 +1,26 @@
+{
+  "serveRoot": "final",
+  "runs": 5,
+  "warmupRuns": 1,
+  "viewport": { "width": 412, "height": 860 },
+  "compression": "gzip",
+  "pages": [
+    { "name": "rebuild", "path": "index.html" }
+  ],
+  "cpuRates": [1, 4, 6],
+  "networks": ["none", "fast3g", "slow3g"],
+  "motion": ["normal", "reduce"],
+  "cache": ["cold"],
+  "ready": { "selector": ".rcpt__paper" },
+  "domScope": ".rcpt",
+  "screenshot": true,
+  "screenshotDir": "bench-screenshots",
+  "steps": [
+    { "type": "wait", "ms": 2600 },
+    { "type": "eval", "label": "stamp visible after print", "expression": "getComputedStyle(document.querySelector('.rcpt__stamp')).opacity", "expect": "1" },
+    { "type": "screenshot", "label": "printed" },
+    { "type": "click", "selector": "[data-print-again]", "label": "print again" },
+    { "type": "wait", "ms": 2600 },
+    { "type": "eval", "label": "stamp visible after reprint", "expression": "getComputedStyle(document.querySelector('.rcpt__stamp')).opacity", "expect": "1" }
+  ]
+}

@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northside Coffee – Profile</title>
+<link rel="icon" href="data:,">
+<style>
+
+  /* Light press for everything tappable that has no press of its own. It sits first in the sheet, so any component
+     with its own transition or press (the tactile buttons, the choices, the FAQ) overrides it. Transform only. */
+  :where(button:not(:disabled, .see-more, .cart-act, .cart-seg), a[href]:not(.footer-action), [role="button"], .offer, .photo-card, .flip-face) {
+    transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  :where(button:not(:disabled, .see-more, .cart-act, .cart-seg), a[href]:not(.footer-action), [role="button"], .offer, .photo-card, .flip-face):active {
+    transform: scale(0.98);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(button:not(:disabled, .see-more, .cart-act, .cart-seg), a[href]:not(.footer-action), [role="button"], .offer, .photo-card, .flip-face):active { transform: none; }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; padding: 0; }
+  html, body { background: #cbbda0; font-synthesis: none; }
+  body { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; }
+  img { display: block; max-width: none; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+  /* 390px-wide mobile canvas, laid out at the Figma coordinates */
+  .screen {
+    position: relative;
+    width: 390px;
+    height: calc(3151px + var(--footer-h, 460px) + var(--faq-shift, 0px));   /* the footer starts at 3151px and moves down with the FAQ; the canvas grows to its measured height so it is not clipped */
+    flex: 0 0 auto;
+    overflow: hidden;
+    overflow: clip;   /* clip, not a scroll box: the scroll-linked About highlight reads the page's own scroll */
+    background: var(--secondary);
+    color: var(--primary);
+    font-family: 'Open Sans', sans-serif;
+    font-size: var(--fs-body);
+  }
+
+  .abs { position: absolute; }
+
+
+/* the page stays invisible until app.css (which sets --app-css) has applied; zero specificity, so app.css rules win */
+:where(body > :not(#preloader)) { visibility: var(--app-css, hidden); }
+#preloader {
+--font: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
+--fs: min(15vh, 17vw); 
+--cy: calc(50% + var(--fs) * 1.1 + 1px); 
+display: flex;
+align-items: center;
+justify-content: center;
+width: 100vw;
+height: 100vh;
+height: 100dvh;
+position: fixed;
+top: 0;
+left: 0;
+z-index: 1000;   
+animation: pl-hide 0s linear 7.5s forwards;   
+}
+#preloader .pl-shade {
+position: absolute;
+background-color: #490f24;
+animation-duration: 1.3s;
+animation-timing-function: cubic-bezier(.65,.05,0,1);
+animation-delay: 5.6s;
+animation-fill-mode: forwards;
+}
+#preloader .pl-up    { left: 0; top: 0; width: 100%; height: calc(var(--cy) + 1px); animation-name: pl-open-up; }
+#preloader .pl-down  { left: 0; top: var(--cy); width: 100%; bottom: 0; animation-name: pl-open-down; }
+#preloader .pl-left  { left: 0; top: 0; width: calc(50% + 1px); height: 100%; animation-name: pl-open-left; }
+#preloader .pl-right { left: calc(50% - 1px); top: 0; width: calc(50% + 1px); height: 100%; animation-name: pl-open-right; }
+#preloader p {
+position: relative;   
+z-index: 1;
+font-family: var(--font);
+font-weight: 600;
+font-size: var(--fs);
+line-height: 2ch;
+display: flex;
+justify-content: center;
+height: 2ch;
+overflow: clip;
+color: #F7F4EB;
+}
+#preloader .pl-col {
+display: block;
+width: 1ch;
+height: 2ch;
+overflow: hidden;
+}
+#preloader .pl-letter .pl-rows {
+animation-name: pl-roll;
+}
+#preloader .pl-lift {
+display: block;
+animation: pl-lift .8s cubic-bezier(.76,0,.24,1) calc(4.4s + var(--i) * 60ms) forwards;
+}
+#preloader .pl-rows {
+display: block;
+animation-duration: 7.5s;
+animation-fill-mode: forwards;
+animation-timing-function: linear;
+}
+#preloader .pl-rows i {
+display: block;
+font-style: normal;
+height: 2ch;
+line-height: 2ch;
+}
+#preloader .pl-hundreds .pl-rows { animation-name: pl-hundreds; }
+#preloader .pl-tens .pl-rows { animation-name: pl-tens; }
+#preloader .pl-ones .pl-rows { animation-name: pl-ones; }
+#preloader .pl-rule {
+position: absolute;
+left: calc(50% - var(--fs) * 2.1);
+width: calc(var(--fs) * 4.2);
+top: calc(50% + var(--fs) * 1.1);
+height: 2px;
+background: #F7F4EB;
+z-index: 1;
+transform-origin: center;
+transform: scaleX(0.4286);
+animation: pl-rule 7.5s linear forwards;
+}
+@keyframes pl-ones {
+0%      { transform: translateY(0); animation-timing-function: linear; }
+26.67%  { transform: translateY(-200ch); }
+34.67%  { transform: translateY(-200ch); animation-timing-function: cubic-bezier(.65,.05,0,1); }
+42.67%  { transform: translateY(-202ch); }
+100%    { transform: translateY(-202ch); }
+}
+@keyframes pl-tens {
+0%      { transform: translateY(0); animation-timing-function: linear; }
+26.67%  { transform: translateY(-20ch); }
+34.67%  { transform: translateY(-20ch); animation-timing-function: cubic-bezier(.65,.05,0,1); }
+42.67%  { transform: translateY(-22ch); }
+100%    { transform: translateY(-22ch); }
+}
+@keyframes pl-hundreds {
+0%      { transform: translateY(0); animation-timing-function: cubic-bezier(.65,.05,0,1); }
+26.67%  { transform: translateY(-2ch); }
+34.67%  { transform: translateY(-2ch); animation-timing-function: cubic-bezier(.65,.05,0,1); }
+42.67%  { transform: translateY(-4ch); }
+100%    { transform: translateY(-4ch); }
+}
+@keyframes pl-roll {
+0%, 34.67%  { transform: translateY(0); animation-timing-function: cubic-bezier(.65,.05,0,1); }
+42.67%      { transform: translateY(-2ch); }
+100%        { transform: translateY(-2ch); }
+}
+@keyframes pl-lift {
+to { transform: translateY(-2ch); }
+}
+@keyframes pl-rule {
+0%, 34.67%  { transform: scaleX(0.4286); animation-timing-function: cubic-bezier(.65,.05,0,1); }
+42.67%      { transform: scaleX(1); }
+58.67%      { transform: scaleX(1); animation-timing-function: cubic-bezier(.65,.05,0,1); }
+74.13%      { transform: scaleX(0); }
+100%        { transform: scaleX(0); }
+}
+@keyframes pl-open-up    { to { transform: translateY(-102dvh); } }
+@keyframes pl-open-down  { to { transform: translateY(102dvh); } }
+@keyframes pl-open-left  { to { transform: translateX(-51vw); } }
+@keyframes pl-open-right { to { transform: translateX(51vw); } }
+@keyframes pl-hide { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+#preloader { display: none; }
+}
+</style>
+<link rel="preload" href="assets/fonts/open-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/open-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/poppins-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="img/b6b3e86a6719c50b.avif 430w, img/36829eb8d54103ad.avif 860w" imagesizes="(max-width: 500px) 100vw, 390px">
+<link rel="preload" href="app.css" as="style">
+
+
+</head>
+<body>
+<div id="preloader">
+    <p>
+        <span class="pl-col pl-letter" style="--i:0"><span class="pl-lift"><span class="pl-rows"><i></i><i>w</i><i></i></span></span></span>
+        <span class="pl-col pl-letter" style="--i:1"><span class="pl-lift"><span class="pl-rows"><i></i><i>e</i><i></i></span></span></span>
+        <span class="pl-col pl-hundreds" style="--i:2"><span class="pl-lift"><span class="pl-rows"><i>0</i><i>1</i><i>l</i><i></i></span></span></span>
+        <span class="pl-col pl-tens" style="--i:3"><span class="pl-lift"><span class="pl-rows"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>c</i><i></i></span></span></span>
+        <span class="pl-col pl-ones" style="--i:4"><span class="pl-lift"><span class="pl-rows"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i><i>o</i><i></i></span></span></span>
+        <span class="pl-col pl-letter" style="--i:5"><span class="pl-lift"><span class="pl-rows"><i></i><i>m</i><i></i></span></span></span>
+        <span class="pl-col pl-letter" style="--i:6"><span class="pl-lift"><span class="pl-rows"><i></i><i>e</i><i></i></span></span></span>
+    </p>
+    <span class="pl-rule"></span>
+    <span class="pl-shade pl-up" aria-hidden="true"></span>
+    <span class="pl-shade pl-down" aria-hidden="true"></span>
+    <span class="pl-shade pl-left" aria-hidden="true"></span>
+    <span class="pl-shade pl-right" aria-hidden="true"></span>
+</div>
+<!-- The page stylesheet sits after the preloader: the preloader paints at once, while the page below and app.js
+     (a deferred script waits for this sheet) never run or show without it. Do not make it async (checks/lint.mjs). -->
+<link rel="stylesheet" href="app.css">
+<!-- Shared SVG artwork for the page and its dialogs. -->
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<symbol id="sc-radio" viewBox="0 0 100 100"><path pathLength="1" d="M15.8,24.3c2.1-0.4,4.7-3.9,6.5-5.3c1.7-1.3,4.1-3.7,6.2-4.3c-3.9,3.8-6.5,9.5-10.0,13.8c-2.3,2.8-5.3,6.1-6.0,9.8c2.0-0.4,4.4-2.5,6.4-3.4c5.7-2.8,11.3-6.8,16.6-10.4c4.8-3.2,11.1-7.5,13.9-12.9c-0.7,3.0-3.3,6.4-4.9,9.2c-2.7,4.8-6.0,8.4-9.7,12.4c-6.8,7.4-15.1,14.1-20.7,22.6c3.5-0.7,7.1-2.9,10.2-4.6c6.4-3.3,12.2-8.3,17.6-13.1c5.4-4.8,10.8-9.6,15.8-14.9c1.9-2.0,4.1-4.4,5.5-6.8c0.0,1.2-0.6,2.5-1.0,3.6c-1.4,3.7-3.0,7.4-4.7,11.0c-2.7,5.9-6.3,11.3-9.9,16.7c-3.1,4.7-7.0,8.9-10.8,13.2c-2.4,2.7-4.8,5.9-7.6,8.4c9.3-7.5,18.9-14.6,27.9-22.6c4.9-4.4,9.5-9.0,13.5-14.4c1.4-1.9,2.4-4.9,3.7-6.5c-0.4,3.3-2.1,6.8-3.3,10.0c-2.2,6.3-5.3,12.5-8.4,18.4c-3.4,6.7-8.1,12.6-11.9,19.2c-0.7,1.2-1.8,2.4-2.2,3.7c2.3-0.4,4.8-3.1,7.0-4.2c4.1-2.0,7.7-4.9,11.1-8.0c3.1-2.9,5.3-6.7,7.9-10.1c1.4-1.9,3.3-4.0,4.3-6.2c0.0,1.1-0.5,2.3-0.8,3.3c-1.4,4.1-3.3,8.1-5.0,12.2c-1.5,3.5-3.4,7.0-5.2,10.4c-0.9,1.7-2.4,3.5-3.2,5.2c2.4-1.1,5.2-3.9,7.2-5.8c2.0-2.0,5.0-4.7,6.3-7.3c-0.2,1.4-2.0,3.5-3.0,4.8"/></symbol><symbol id="sc-box" viewBox="0 0 100 100"><path pathLength="1" d="M6.9,4.7c15.3,2.2,30.7,1.3,46.1,1.3c9.7,0,19.4,0.0,29.2,0.0c2.1-0.0,4.3-0.6,6.2,1.2c-5.4,1.2-10.8,2.5-16.3,2.5c-9.5-0.0-18.9,2.3-28.5,2.3c-7.4-0.0-14.9-0.4-22.3,1.0c-4.0,0.8-7.2,3.9-10.7,6.8c8.9-0.1,17.9,1.9,26.9,1.9c8.3-0.0,16.5-1.1,24.8-1.8c2.4-0.2,24.2-4.8,24.6,2.2c-14.2,5.3-29.4,0.9-43.8,0.5c-12.1-0.3-24.8,2.7-36.6,6.8c14.9,4.2,30.2,2.0,45.3,2.4c7.8,0.1,15.4,1.9,23.3,1.9c2.6-0.0,6.6-0.9,9,0.4c-2.5,1.7-8.1,0.9-10.8,1.1c-13.3,0.8-26.6,2.3-39.9,3.9c-6.7,0.8-13.4,0.9-20.2,0.9c-1.4-0.0-2.9-0.1-4.1,0.4c5.0,4.6,15.1,2.8,20.7,2.9c11.3,0.1,22.6-0.0,34.0-0.0c9.0,0,20.1-2.4,29.0,0.6c-4.0,4.2-12.3,3.3-17.0,4.2c-11.0,2.1-21.5,5.0-32.7,5.2c-5.5,0.1-11.2,1.0-16.8,2.0c-4.5,0.8-9.4,0.8-13.8,2.3c2.3,3.1,7.3,2.5,10.1,2.6c15.7,0.5,31.4-0.2,47.0-2.1c7.9-0.9,15.0,1.7,22.5,4.8c-12.2,4.9-25.9,4.7-38.5,5.9c-8.4,0.8-16.7,1.0-25.2,0.9c-4.7-0.0-10.2-0.8-14.7,1.5c12.1,4.9,26.2,2.2,38.7,2.1c7.1-0.0,14.3,1.1,21.3,3.0c-2.3,2.9-7.5,3.3-10.3,4.1c-8.2,2.1-16.4,3.6-24.7,5.7c-6.8,1.6-13.6,3.6-20.5,4.7c-1.7,0.2-3.3,0.4-4.9,1.3c2.0,0.7,3.7,0.5,5.9,0.5c9.7,0.1,19.5,0.3,29.3-0.0c15.3-0.5,30.4-4.7,45.7-4.6"/></symbol>
+  <symbol id="asset-logo" preserveAspectRatio="none" overflow="visible" viewBox="0 0 99 99" fill="none"><g clip-path="url(#logo-0)"><path d="M49.5 97.4531C75.9838 97.4531 97.4531 75.9838 97.4531 49.5C97.4531 23.0162 75.9838 1.54688 49.5 1.54688C23.0162 1.54688 1.54688 23.0162 1.54688 49.5C1.54688 75.9838 23.0162 97.4531 49.5 97.4531Z" fill="#490F24" stroke-width="2" stroke="#D7AD58"/><path d="M66.5156 43.3125H71.1562C72.7973 43.3125 74.3711 43.9644 75.5315 45.1248C76.6919 46.2852 77.3438 47.859 77.3438 49.5C77.3438 51.141 76.6919 52.7148 75.5315 53.8752C74.3711 55.0356 72.7973 55.6875 71.1562 55.6875H64.9688M26.2969 75.7969H71.1562M40.2188 34.0312V27.8438M51.0469 34.0312V23.2031M61.875 34.0312V27.8438M27.8438 40.2188H66.5156V52.5938C66.5156 61.875 58.7812 69.6094 47.9531 69.6094C37.125 69.6094 27.8438 61.875 27.8438 52.5938V40.2188Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#D7AD58"/></g><defs><clipPath id="logo-0"><rect width="99" height="99" fill="white"/></clipPath></defs></symbol>
+  <symbol id="asset-icon-location" preserveAspectRatio="none" overflow="visible" viewBox="0 0 12 12" fill="none"><g><path d="M6 6.75C5.62916 6.75 5.26665 6.64003 4.95831 6.43401C4.64996 6.22798 4.40964 5.93514 4.26773 5.59253C4.12581 5.24992 4.08868 4.87292 4.16103 4.50921C4.23337 4.14549 4.41195 3.8114 4.67417 3.54917C4.9364 3.28695 5.27049 3.10837 5.63421 3.03603C5.99792 2.96368 6.37492 3.00081 6.71753 3.14273C7.06014 3.28464 7.35298 3.52496 7.55901 3.83331C7.76503 4.14165 7.875 4.50416 7.875 4.875C7.8744 5.3721 7.67667 5.84867 7.32517 6.20017C6.97367 6.55167 6.4971 6.7494 6 6.75ZM6 3.75C5.7775 3.75 5.55999 3.81598 5.37498 3.9396C5.18998 4.06321 5.04578 4.23891 4.96064 4.44448C4.87549 4.65005 4.85321 4.87625 4.89662 5.09448C4.94002 5.31271 5.04717 5.51316 5.2045 5.6705C5.36184 5.82783 5.56229 5.93498 5.78052 5.97838C5.99875 6.02179 6.22495 5.99951 6.43052 5.91436C6.63609 5.82922 6.81179 5.68502 6.9354 5.50002C7.05902 5.31501 7.125 5.0975 7.125 4.875C7.1247 4.57672 7.00608 4.29075 6.79517 4.07983C6.58425 3.86892 6.29828 3.7503 6 3.75Z" fill="#D7AD58"/><path d="M6 11.25L2.8365 7.51912C2.79254 7.46311 2.74904 7.40673 2.706 7.35C2.16589 6.63802 1.87399 5.76866 1.875 4.875C1.875 3.78098 2.3096 2.73177 3.08318 1.95818C3.85677 1.1846 4.90598 .75 6 .75C7.09402 .75 8.14323 1.1846 8.91682 1.95818C9.6904 2.73177 10.125 3.78098 10.125 4.875C10.1259 5.76823 9.83412 6.63716 9.29437 7.34888L9.294 7.35C9.294 7.35 9.1815 7.49775 9.16462 7.51763L6 11.25ZM3.30487 6.89813C3.30487 6.89813 3.39225 7.01362 3.41212 7.03837L6 10.0905L8.59125 7.03425C8.60775 7.01362 8.6955 6.89738 8.69587 6.897C9.13733 6.31543 9.37589 5.60514 9.375 4.875C9.375 3.97989 9.01942 3.12145 8.38648 2.48851C7.75355 1.85558 6.89511 1.5 6 1.5C5.10489 1.5 4.24645 1.85558 3.61351 2.48851C2.98058 3.12145 2.625 3.97989 2.625 4.875C2.62407 5.60561 2.86292 6.31634 3.30487 6.89813Z" fill="#D7AD58"/></g></symbol>
+  <symbol id="asset-icon-time" preserveAspectRatio="none" overflow="visible" viewBox="0 0 12 12" fill="none"><g clip-path="url(#icon-time-0)"><path d="M6 11.25C4.96165 11.25 3.94661 10.9421 3.08326 10.3652C2.2199 9.78834 1.54699 8.9684 1.14963 8.00909C0.752272 7.04978 .648305 5.99418 .850877 4.97578C1.05345 3.95738 1.55346 3.02192 2.28769 2.28769C3.02192 1.55346 3.95738 1.05345 4.97578 .850877C5.99418 .648305 7.04978 .752272 8.00909 1.14963C8.9684 1.54699 9.78834 2.2199 10.3652 3.08326C10.9421 3.94661 11.25 4.96165 11.25 6C11.25 7.39239 10.6969 8.72774 9.71231 9.71231C8.72774 10.6969 7.39239 11.25 6 11.25ZM6 1.5C5.10998 1.5 4.23996 1.76392 3.49993 2.25839C2.75991 2.75285 2.18314 3.45566 1.84254 4.27793C1.50195 5.10019 1.41283 6.00499 1.58647 6.87791C1.7601 7.75082 2.18868 8.55264 2.81802 9.18198C3.44736 9.81132 4.24918 10.2399 5.12209 10.4135C5.99501 10.5872 6.89981 10.4981 7.72208 10.1575C8.54434 9.81686 9.24715 9.24009 9.74161 8.50007C10.2361 7.76005 10.5 6.89002 10.5 6C10.5 4.80653 10.0259 3.66193 9.18198 2.81802C8.33807 1.97411 7.19347 1.5 6 1.5Z" fill="#D7AD58"/><path d="M7.72125 8.25L5.625 6.15375V2.625H6.375V5.8425L8.25 7.72125L7.72125 8.25Z" fill="#D7AD58"/></g><defs><clipPath id="icon-time-0"><rect width="12" height="12" fill="white"/></clipPath></defs></symbol>
+  <symbol id="asset-icon-star" preserveAspectRatio="none" overflow="visible" viewBox="0 0 12 12" fill="none"><g clip-path="url(#icon-star-0)"><path d="M2.709 11.5822C2.4195 11.7307 2.091 11.4705 2.1495 11.1382L2.772 7.59075L0.12975 5.07375C-.117 4.83825 .01125 4.40775 .342 4.36125L4.0155 3.83925L5.6535 .594C5.80125 .3015 6.201 .3015 6.34875 .594L7.98675 3.83925L11.6602 4.36125C11.991 4.40775 12.1193 4.83825 11.8718 5.07375L9.23025 7.59075L9.85275 11.1382C9.91125 11.4705 9.58275 11.7307 9.29325 11.5822L6 9.89025L2.709 11.5822Z" fill="#D7AD58"/></g><defs><clipPath id="icon-star-0"><rect width="12" height="12" fill="white"/></clipPath></defs></symbol>
+  <symbol id="asset-icon-call" preserveAspectRatio="none" overflow="visible" viewBox="0 0 24 24" fill="none"><g><path d="M6.78857 2.26714L8.21143 1.83857C8.85913 1.64316 9.55581 1.69014 10.1714 1.97074C10.787 2.25133 11.2795 2.74637 11.5569 3.36343L12.4423 5.33314C12.6809 5.86377 12.7473 6.45578 12.6323 7.0261C12.5174 7.59642 12.2267 8.11642 11.8011 8.51314L10.254 9.95571C10.2355 9.9741 10.2199 9.9952 10.2077 10.0183C10.0457 10.3491 10.2917 11.2329 11.0623 12.5683C11.9314 14.0734 12.6026 14.6683 12.9137 14.5766L14.9443 13.9551C15.5004 13.7853 16.0957 13.7938 16.6467 13.9793C17.1978 14.1648 17.677 14.5181 18.0171 14.9897L19.2754 16.7323C19.6705 17.2794 19.8535 17.9514 19.7904 18.6233C19.7273 19.2952 19.4225 19.9213 18.9326 20.3854L17.85 21.4097C17.4735 21.7663 17.0164 22.0265 16.5176 22.1682C16.0188 22.3098 15.4931 22.3287 14.9854 22.2231C11.9709 21.5957 9.27 19.1683 6.85971 14.994C4.44857 10.8171 3.69686 7.26 4.66543 4.33457C4.82756 3.8448 5.1052 3.40126 5.4749 3.04141C5.84459 2.68157 6.29461 2.416 6.78857 2.26714ZM7.16143 3.498C6.86504 3.58727 6.59449 3.74658 6.37264 3.96246C6.1508 4.17833 5.98418 4.44444 5.88686 4.73829C5.052 7.25914 5.72829 10.4614 7.974 14.3511C10.218 18.2383 12.6506 20.424 15.2486 20.964C15.5532 21.0272 15.8686 21.0158 16.1678 20.9307C16.4671 20.8457 16.7413 20.6894 16.9671 20.4754L18.0489 19.452C18.3128 19.2022 18.477 18.865 18.5111 18.5032C18.5451 18.1414 18.4467 17.7795 18.234 17.4849L16.9757 15.7414C16.7926 15.4876 16.5346 15.2973 16.238 15.1974C15.9413 15.0975 15.6208 15.0929 15.3214 15.1843L13.2857 15.8074C12.1594 16.1426 11.1 15.204 9.94971 13.2103C8.97514 11.5234 8.63743 10.3046 9.054 9.45343C9.13514 9.28771 9.24314 9.14171 9.378 9.01543L10.9251 7.57286C11.1544 7.35924 11.311 7.0792 11.3729 6.77205C11.4349 6.4649 11.3991 6.14606 11.2706 5.86029L10.3843 3.89143C10.2349 3.55908 9.96972 3.29246 9.63816 3.14135C9.30661 2.99024 8.93139 2.96498 8.58257 3.07029L7.16143 3.498Z" fill="#490F24"/></g></symbol>
+  <symbol id="asset-icon-whatsapp" preserveAspectRatio="none" overflow="visible" viewBox="0 0 24 24" fill="none"><g><path d="M19.0045 4.90625C17.1339 3.03125 14.6429 2 11.9955 2C6.53125 2 2.08482 6.44643 2.08482 11.9107C2.08482 13.6562 2.54018 15.3616 3.40625 16.8661L2 22L7.25446 20.6205C8.70089 21.4107 10.3304 21.8259 11.9911 21.8259H11.9955C17.4554 21.8259 22 17.3795 22 11.9152C22 9.26786 20.875 6.78125 19.0045 4.90625ZM11.9955 20.1563C10.5134 20.1563 9.0625 19.7589 7.79911 19.0089L7.5 18.8304L4.38393 19.6473L5.21429 16.6071L5.01786 16.2946C4.19196 14.9821 3.75893 13.4688 3.75893 11.9107C3.75893 7.37054 7.45536 3.67411 12 3.67411C14.2009 3.67411 16.2679 4.53125 17.8214 6.08929C19.375 7.64732 20.3304 9.71429 20.3259 11.9152C20.3259 16.4598 16.5357 20.1563 11.9955 20.1563ZM16.5134 13.9866C16.2679 13.8616 15.0491 13.2634 14.8214 13.183C14.5938 13.0982 14.4286 13.058 14.2634 13.308C14.0982 13.558 13.625 14.1116 13.4777 14.2813C13.3348 14.4464 13.1875 14.4688 12.942 14.3438C11.4866 13.6161 10.5312 13.0446 9.57143 11.3973C9.31696 10.9598 9.82589 10.9911 10.2991 10.0446C10.3795 9.87947 10.3393 9.73661 10.2768 9.61161C10.2143 9.48661 9.71875 8.26786 9.51339 7.77232C9.3125 7.29018 9.10714 7.35714 8.95536 7.34821C8.8125 7.33929 8.64732 7.33929 8.48214 7.33929C8.31696 7.33929 8.04911 7.40179 7.82143 7.64732C7.59375 7.89732 6.95536 8.49554 6.95536 9.71429C6.95536 10.933 7.84375 12.1116 7.96429 12.2768C8.08929 12.442 9.70982 14.942 12.1964 16.0179C13.7679 16.6964 14.3839 16.7545 15.1696 16.6384C15.6473 16.567 16.6339 16.0402 16.8393 15.4598C17.0446 14.8795 17.0446 14.3839 16.9821 14.2813C16.9241 14.1696 16.7589 14.1071 16.5134 13.9866Z" fill="#490F24"/></g></symbol>
+  <symbol id="asset-icon-directions" preserveAspectRatio="none" overflow="visible" viewBox="0 0 18 22" fill="none"><g><path d="M12 9C12 10.6569 10.6569 12 9 12C7.34315 12 6 10.6569 6 9C6 7.34315 7.34315 6 9 6C10.6569 6 12 7.34315 12 9Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#490F24"/><path d="M9 1C6.87827 1 4.84344 1.84285 3.34315 3.34315C1.84285 4.84344 1 6.87827 1 9C1 10.892 1.402 12.13 2.5 13.5L9 21L15.5 13.5C16.598 12.13 17 10.892 17 9C17 6.87827 16.1571 4.84344 14.6569 3.34315C13.1566 1.84285 11.1217 1 9 1Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#490F24"/></g></symbol>
+  <symbol id="asset-icon-google" preserveAspectRatio="none" overflow="visible" viewBox="0 0 24 24" fill="none"><g><path d="M20.6484 10.3687H12.1805V13.8492H17.018C16.8094 14.9742 16.1766 15.9258 15.2227 16.5633C14.4164 17.1023 13.3875 17.4211 12.1781 17.4211C9.83672 17.4211 7.85625 15.8391 7.14844 13.7133C6.97031 13.1742 6.86719 12.5977 6.86719 12.0047C6.86719 11.4117 6.97031 10.8352 7.14844 10.2961C7.85859 8.17266 9.83906 6.59063 12.1805 6.59063C13.5 6.59063 14.6836 7.04531 15.6164 7.93594L18.1945 5.35547C16.6359 3.90234 14.6039 3.01172 12.1805 3.01172C8.66719 3.01172 5.62734 5.02734 4.14844 7.96641C3.53906 9.18047 3.19219 10.5539 3.19219 12.007C3.19219 13.4602 3.53906 14.8312 4.14844 16.0453C5.62734 18.9844 8.66719 21 12.1805 21C14.6086 21 16.643 20.1938 18.1289 18.8203C19.8281 17.2547 20.8102 14.9484 20.8102 12.2086C20.8102 11.5711 20.7539 10.9594 20.6484 10.3687Z" fill="#490F24"/></g></symbol>
+  <symbol id="asset-icon-wifi" viewBox="0 0 24 24" fill="none"><path d="M2.5 9.2a13.5 13.5 0 0 1 19 0" stroke="#490F24" stroke-width="1.6" stroke-linecap="round"/><path d="M5.7 12.8a8.6 8.6 0 0 1 12.6 0" stroke="#490F24" stroke-width="1.6" stroke-linecap="round"/><path d="M9 16.3a4 4 0 0 1 6 0" stroke="#490F24" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="19.6" r="1.3" fill="#490F24"/></symbol>
+  <symbol id="asset-icon-instagram" preserveAspectRatio="none" overflow="visible" viewBox="0 0 16 16" fill="none"><g clip-path="url(#icon-instagram-0)"><path d="M4.68672 .0560112C3.83552 .0961445 3.25425 .232011 2.74605 .431611C2.22019 .636611 1.77439 .911611 1.33085 1.35674C0.887388 1.80188 .614188 2.24794 .410721 2.77474C0.213788 3.28394 .0803211 3.86574 .0427211 4.71741C0.00512106 5.56908-.00321227 5.84288 .000987726 8.01541C0.00512106 10.1878 .0147211 10.4601 .0559877 11.3136C0.0966544 12.1646 .231988 12.7457 .431654 13.2541C0.636988 13.78 .911654 14.2256 1.35699 14.6693C1.80225 15.1129 2.24799 15.3855 2.77599 15.5893C3.28479 15.7859 3.86672 15.92 4.71825 15.9573C5.56979 15.9946 5.84385 16.0033 8.01572 15.9991C10.1876 15.9949 10.4611 15.9853 11.3143 15.9448C12.1676 15.9043 12.7456 15.768 13.2541 15.5693C13.7801 15.3635 14.226 15.0893 14.6693 14.6439C15.1127 14.1984 15.3857 13.752 15.589 13.2249C15.7861 12.7161 15.9201 12.1343 15.957 11.2833C15.9943 10.4294 16.0031 10.1568 15.999 7.98468C15.9948 5.81248 15.985 5.54014 15.9445 4.68701C15.9041 3.83388 15.7685 3.25454 15.569 2.74588C15.3634 2.21994 15.089 1.77468 14.6439 1.33068C14.1988 .886678 13.752 .613878 13.2252 .411011C12.716 .214011 12.1345 .0798112 11.2829 .0430112C10.4314 .00621119 10.1573-.00332214 7.98465 .000944527C5.81199 .00507786 5.53999 .0144112 4.68672 .0560112ZM4.78019 14.5181C4.00019 14.4841 3.57665 14.3545 3.29439 14.2461C2.92065 14.1021 2.65439 13.928 2.37312 13.6494C2.09179 13.3709 1.91905 13.1037 1.77312 12.7307C1.66352 12.4485 1.53152 12.0254 1.49505 11.2454C1.45539 10.4024 1.44705 10.1493 1.44239 8.01341C1.43772 5.87761 1.44592 5.62474 1.48285 4.78141C1.51619 4.00208 1.64659 3.57808 1.75485 3.29594C1.89885 2.92174 2.07232 2.65594 2.35152 2.37488C2.63072 2.09374 2.89712 1.92061 3.27039 1.77468C3.55239 1.66461 3.97539 1.53374 4.75505 1.49661C5.59872 1.45661 5.85152 1.44861 7.98705 1.44394C10.1226 1.43928 10.3761 1.44728 11.2201 1.48448C11.9994 1.51834 12.4236 1.64748 12.7054 1.75648C13.0793 1.90048 13.3454 2.07341 13.6265 2.35314C13.9076 2.63274 14.0809 2.89821 14.2268 3.27228C14.337 3.55341 14.4679 3.97628 14.5047 4.75648C14.5449 5.60014 14.554 5.85315 14.5578 7.98848C14.5617 10.1238 14.5541 10.3774 14.5171 11.2205C14.4831 12.0005 14.3538 12.4241 14.2451 12.7067C14.1011 13.0803 13.9276 13.3467 13.6482 13.6277C13.3689 13.9087 13.1028 14.0817 12.7293 14.2277C12.4477 14.3376 12.0242 14.4688 11.2452 14.5059C10.4015 14.5456 10.1487 14.5539 8.01232 14.5586C5.87599 14.5633 5.62385 14.5546 4.78019 14.5181ZM11.302 3.72428C11.3023 3.91416 11.3589 4.09969 11.4647 4.2574C11.5705 4.4151 11.7206 4.53789 11.8962 4.61025C12.0717 4.68261 12.2648 4.70127 12.451 4.66389C12.6372 4.6265 12.8081 4.53475 12.9421 4.40022C13.0761 4.2657 13.1672 4.09446 13.2039 3.90815C13.2406 3.72184 13.2212 3.52883 13.1482 3.35355C13.0752 3.17826 12.9518 3.02856 12.7937 2.92338C12.6356 2.81821 12.4499 2.76228 12.26 2.76268C12.0054 2.76321 11.7615 2.8648 11.5819 3.04513C11.4022 3.22545 11.3016 3.46974 11.302 3.72428ZM3.89232 8.00801C3.89679 10.2768 5.73939 12.1118 8.00766 12.1075C10.2761 12.1032 12.1123 10.2608 12.1081 7.99201C12.1037 5.72321 10.2607 3.88768 7.99205 3.89214C5.72339 3.89661 3.88805 5.73948 3.89232 8.00801ZM5.33332 8.00515C5.33228 7.47773 5.48766 6.96186 5.77981 6.52275C6.07195 6.08364 6.48775 5.74103 6.97462 5.53823C7.46148 5.33543 7.99755 5.28156 8.51503 5.38343C9.03252 5.4853 9.50817 5.73833 9.88185 6.11052C10.2555 6.48272 10.5104 6.95736 10.6144 7.47444C10.7183 7.99151 10.6666 8.52779 10.4657 9.01546C10.2648 9.50313 9.92387 9.92028 9.48593 10.2142C9.04799 10.5081 8.53273 10.6655 8.00532 10.6665C7.65511 10.6673 7.30819 10.599 6.98437 10.4657C6.66055 10.3323 6.36616 10.1365 6.11804 9.88932C5.86991 9.64218 5.6729 9.34858 5.53826 9.02529C5.40362 8.702 5.33398 8.35535 5.33332 8.00515Z" fill="#F8F4EC"/></g><defs><clipPath id="icon-instagram-0"><rect width="16" height="16" fill="white"/></clipPath></defs></symbol>
+  <symbol id="asset-icon-tiktok" preserveAspectRatio="none" overflow="visible" viewBox="0 0 16 16" fill="none"><g clip-path="url(#icon-tiktok-0)"><path d="M8.35 .0133331C9.22333-2.38419e-07 10.09 .00666643 10.9567-2.38419e-07C11.01 1.02 11.3767 2.06 12.1233 2.78C12.87 3.52 13.9233 3.86 14.95 3.97333V6.66C13.99 6.62667 13.0233 6.42667 12.15 6.01333C11.77 5.84 11.4167 5.62 11.07 5.39333C11.0633 7.34 11.0767 9.28667 11.0567 11.2267C11.0033 12.16 10.6967 13.0867 10.1567 13.8533C9.28333 15.1333 7.77 15.9667 6.21667 15.9933C5.26333 16.0467 4.31 15.7867 3.49667 15.3067C2.15 14.5133 1.20333 13.06 1.06333 11.5C1.05 11.1667 1.04333 10.8333 1.05667 10.5067C1.17667 9.24 1.80333 8.02667 2.77667 7.2C3.88333 6.24 5.43 5.78 6.87667 6.05333C6.89 7.04 6.85 8.02667 6.85 9.01333C6.19 8.8 5.41667 8.86 4.83667 9.26C4.41667 9.53333 4.09667 9.95333 3.93 10.4267C3.79 10.7667 3.83 11.14 3.83667 11.5C3.99667 12.5933 5.05 13.5133 6.17 13.4133C6.91667 13.4067 7.63 12.9733 8.01667 12.34C8.14333 12.12 8.28333 11.8933 8.29 11.6333C8.35667 10.44 8.33 9.25333 8.33667 8.06C8.34333 5.37333 8.33 2.69333 8.35 .0133331Z" fill="#F8F4EC"/></g><defs><clipPath id="icon-tiktok-0"><rect width="16" height="16" fill="white"/></clipPath></defs></symbol>
+  <symbol id="asset-icon-facebook" preserveAspectRatio="none" overflow="visible" viewBox="0 0 16 16" fill="none"><g clip-path="url(#icon-facebook-0)"><path d="M6.06733 15.794V10.474H4.418V8.02933H6.06733V6.976C6.06733 4.25267 7.29933 2.99067 9.97267 2.99067C10.24 2.99067 10.6093 3.01867 10.9513 3.05933C11.2075 3.08569 11.4616 3.12912 11.712 3.18933V5.406C11.5672 5.3925 11.422 5.38449 11.2767 5.382C11.1138 5.37777 10.9509 5.37577 10.788 5.376C10.3167 5.376 9.94867 5.44 9.67133 5.582C9.48489 5.67554 9.32816 5.81912 9.21867 5.99667C9.04667 6.27667 8.96933 6.66 8.96933 7.16467V8.02933H11.582L11.3247 9.43133L11.1333 10.474H8.96933V15.9707C12.9307 15.492 16 12.1193 16 8.02933C16 3.61133 12.418 .0293331 8 .0293331C3.582 .0293331-2.38419e-07 3.61133-2.38419e-07 8.02933C-2.38419e-07 11.7813 2.58267 14.9293 6.06733 15.794Z" fill="#F8F4EC"/></g><defs><clipPath id="icon-facebook-0"><rect width="16" height="16" fill="white"/></clipPath></defs></symbol>
+  <symbol id="asset-icon-instapay" preserveAspectRatio="none" overflow="visible" viewBox="0 0 24 24" fill="none"><g><path d="M10.68 7.9345L12.953 11.878L8.314 16.039M7.377 7.934L9.6505 11.878L5.0115 16.039M15.561 8.5825H19.626C21.031 8.5825 21.9605 9.5625 21.709 10.781C21.457 11.999 20.1225 12.9795 18.717 12.9795H13.836L12.888 16.066M4.6915 8.008L4.2235 9.5515M3.726 11.195L2.25 16.066" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#490F24"/></g></symbol>
+  <symbol id="asset-icon-vodafone" preserveAspectRatio="none" overflow="visible" viewBox="0 0 24 24" fill="none"><g clip-path="url(#icon-vodafone-0)"><path d="M12 0C8.8174 0 5.76515 1.26428 3.51472 3.51472C1.26428 5.76515 0 8.8174 0 12C0 15.1826 1.26428 18.2348 3.51472 20.4853C5.76515 22.7357 8.8174 24 12 24C15.1826 24 18.2348 22.7357 20.4853 20.4853C22.7357 18.2348 24 15.1826 24 12C24 8.8174 22.7357 5.76515 20.4853 3.51472C18.2348 1.26428 15.1826 0 12 0ZM16.25 1.12C16.57 1.12 16.9 1.15 17.11 1.22C14.94 1.67 13.21 3.69 13.22 6C13.22 6.05 13.22 6.11 13.23 6.17C16.87 7.06 18.5 9.25 18.5 12.28C18.54 15.31 16.14 18.64 12.09 18.65C8.82 18.66 5.41 15.86 5.39 11.37C5.38 8.4 7 5.54 9.04 3.85C11.04 2.19 13.77 1.13 16.25 1.12Z" fill="#490F24"/></g><defs><clipPath id="icon-vodafone-0"><rect width="24" height="24" fill="white"/></clipPath></defs></symbol>
+  <symbol id="asset-icon-search" preserveAspectRatio="none" overflow="visible" viewBox="0 0 24 24" fill="none"><g><path d="M18 11C18 14.866 14.866 18 11 18C7.13401 18 4 14.866 4 11C4 7.13401 7.13401 4 11 4C14.866 4 18 7.13401 18 11Z" stroke-width="1.35" stroke-linecap="round" stroke="#490F24"/><path d="M20 20L16 16" stroke-width="1.35" stroke-linecap="round" stroke="#490F24"/></g></symbol>
+  <symbol id="asset-icon-filter" preserveAspectRatio="none" overflow="visible" viewBox="0 0 24 24" fill="none"><g><path d="M4 6H20M7 12H17M10 18H14" stroke-width="1.35" stroke-linecap="round" stroke="#490F24"/><path d="M9 7.4C9.7732 7.4 10.4 6.7732 10.4 6C10.4 5.2268 9.7732 4.6 9 4.6C8.2268 4.6 7.6 5.2268 7.6 6C7.6 6.7732 8.2268 7.4 9 7.4Z" fill="#490F24" stroke-width="1.35" stroke-linecap="round" stroke="#490F24"/><path d="M14 13.4C14.7732 13.4 15.4 12.7732 15.4 12C15.4 11.2268 14.7732 10.6 14 10.6C13.2268 10.6 12.6 11.2268 12.6 12C12.6 12.7732 13.2268 13.4 14 13.4Z" fill="#490F24" stroke-width="1.35" stroke-linecap="round" stroke="#490F24"/></g></symbol>
+  <symbol id="asset-icon-close" preserveAspectRatio="none" overflow="visible" viewBox="0 0 16 16" fill="none"><g><path d="M13.5333 1.52C13.8 1.25333 14.2133 1.25333 14.48 1.52C14.7467 1.78667 14.7467 2.2 14.48 2.46667L8.94933 7.99067L14.48 13.52C14.7467 13.7867 14.7467 14.2 14.48 14.4667C14.3467 14.6 14.1733 14.6667 14.0133 14.6667H14C13.9126 14.6677 13.8259 14.6505 13.7455 14.616C13.6651 14.5816 13.5929 14.5307 13.5333 14.4667L8 8.936L2.46667 14.4667C2.33333 14.6 2.16 14.6667 2 14.6667C1.91234 14.6679 1.8254 14.6508 1.74478 14.6163C1.66417 14.5819 1.59168 14.5309 1.532 14.4667C1.26533 14.2 1.26533 13.7867 1.532 13.52L7.05733 7.99333L1.53333 2.46667C1.26667 2.2 1.26667 1.78667 1.53333 1.52C1.8 1.25333 2.21333 1.25333 2.48 1.52L8.00533 7.04667L13.5333 1.52Z" fill="#490F24"/></g></symbol>
+  <symbol id="asset-icon-minus" preserveAspectRatio="none" overflow="visible" viewBox="0 0 16 16" fill="none"><g><path d="M4 8H12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F8F4EC"/></g></symbol>
+  <symbol id="asset-icon-add" preserveAspectRatio="none" overflow="visible" viewBox="0 0 16 16" fill="none"><g><path d="M4 8H8M8 8H12M8 8V12M8 8V4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F8F4EC"/></g></symbol>
+  <symbol id="asset-nav-icon-home" preserveAspectRatio="none" overflow="visible" viewBox="0 0 24 24" fill="none"><g><path d="M3 10.5L12 3L21 10.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F7F4EB"/><path d="M5.5 9.5V21H18.5V9.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F7F4EB"/><path d="M9.5 21V14H14.5V21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F7F4EB"/></g></symbol>
+  <symbol id="asset-nav-icon-catalog" preserveAspectRatio="none" overflow="visible" viewBox="0 0 24 24" fill="none"><g><path d="M5 4H9C9.55228 4 10 4.44772 10 5V9C10 9.55228 9.55228 10 9 10H5C4.44772 10 4 9.55228 4 9V5C4 4.44772 4.44772 4 5 4Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F7F4EB"/><path d="M15 4H19C19.5523 4 20 4.44772 20 5V9C20 9.55228 19.5523 10 19 10H15C14.4477 10 14 9.55228 14 9V5C14 4.44772 14.4477 4 15 4Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F7F4EB"/><path d="M5 14H9C9.55228 14 10 14.4477 10 15V19C10 19.5523 9.55228 20 9 20H5C4.44772 20 4 19.5523 4 19V15C4 14.4477 4.44772 14 5 14Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F7F4EB"/><path d="M15 14H19C19.5523 14 20 14.4477 20 15V19C20 19.5523 19.5523 20 19 20H15C14.4477 20 14 19.5523 14 19V15C14 14.4477 14.4477 14 15 14Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F7F4EB"/></g></symbol>
+  <symbol id="asset-nav-icon-cart" preserveAspectRatio="none" overflow="visible" viewBox="0 0 24 24" fill="none"><g><path d="M3 4H5L7.2 15.2C7.2935 15.6586 7.54485 16.0698 7.91028 16.3621C8.27572 16.6545 8.73211 16.8094 9.2 16.8H17.9C18.3242 16.7983 18.737 16.6618 19.0785 16.4101C19.4201 16.1585 19.6727 15.8047 19.8 15.4L22 8H6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F7F4EB"/><path d="M11 20C11 20.5523 10.5523 21 10 21C9.44772 21 9 20.5523 9 20C9 19.4477 9.44772 19 10 19C10.5523 19 11 19.4477 11 20Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F7F4EB"/><path d="M19 20C19 20.5523 18.5523 21 18 21C17.4477 21 17 20.5523 17 20C17 19.4477 17.4477 19 18 19C18.5523 19 19 19.4477 19 20Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F7F4EB"/></g></symbol>
+  <symbol id="asset-icon-plus" preserveAspectRatio="none" overflow="visible" viewBox="0 0 16 16" fill="none"><g><path d="M8 3.33333V12.6667" stroke-width="1.33333" stroke-linecap="round" stroke="#2D0917"/><path d="M3.33333 8H12.6667" stroke-width="1.33333" stroke-linecap="round" stroke="#2D0917"/></g></symbol>
+</svg>
+
+<!-- The footer, written once. Every page with a [data-footer] slot gets a copy of it. -->
+<!-- The gradient for the footer wordmark, written once (every footer copy points at it). -->
+<svg width="0" height="0" focusable="false" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="fwr-fade" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#f8f4ec" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#f8f4ec" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+</svg>
+<template id="footer-tpl">
+  <footer class="footer">
+    <div class="footer-top" data-reveal>
+      <ul class="footer-actions" aria-label="Profile">
+        <li><a href="#" class="footer-action"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share profile</a></li>
+        <li><a href="#" class="footer-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Save contact</a></li>
+        <li><a href="#" class="footer-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Get directions</a></li>
+      </ul>
+      <ul aria-label="Social links" class="footer-socials">
+        <li><a href="#" aria-label="Instagram" class="footer-social"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a></li>
+        <li><a href="#" aria-label="Facebook" class="footer-social"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a></li>
+        <li><a href="#" aria-label="X" class="footer-social"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg></a></li>
+      </ul>
+    </div>
+    <p aria-hidden="true" class="footer-word" data-reveal>
+      <svg viewBox="0 0 1000 152" focusable="false">
+        <text transform="translate(0 150) scale(1 1.26)" textLength="1000" lengthAdjust="spacing">NORTHSIDE</text>
+      </svg>
+    </p>
+    <div class="footer-bottom" data-reveal>
+      <div class="footer-meta">
+        <p class="footer-notice">© 2026</p>
+        <p class="footer-powered">Powered by <svg width="104" height="11" viewBox="0 0 104 11" preserveAspectRatio="none" data-asset-icon="nextap-logo" role="img" aria-label="NexTap"></svg></p>
+      </div>
+    </div>
+  </footer>
+</template>
+<!-- The brand bar, written once. Every page with a [data-brandbar] slot gets a copy of it. -->
+<template id="brandbar-tpl">
+  <header class="brandbar">
+    <p class="brand-name">Northside Coffee</p>
+  </header>
+</template>
+<div class="app">
+<div class="stage">
+<div class="page" id="page-home">
+<main class="screen" aria-label="Northside Coffee profile">
+
+  <!-- Brand bar -->
+  <header class="abs" style="left:0; top:0; width:390px; height:66px; background:var(--primary);">
+    <p class="abs os-sb body-lg" style="left:20px; top:20.5px; width:350px; height:25px; color:var(--white); text-align:left; white-space:nowrap;">Northside Coffee</p>
+  </header>
+
+  <!-- Hero: cover photo, logo, name, location, hours, rating -->
+  <div class="abs" style="left:0; top:66px; width:390px; height:394px; background:var(--primary);"></div>
+  <picture class="responsive-photo">
+    <source type="image/avif" srcset="img/b6b3e86a6719c50b.avif 430w, img/36829eb8d54103ad.avif 860w" sizes="(max-width: 500px) 100vw, 390px">
+
+    <img class="abs" src="img/36829eb8d54103ad.avif" width="390" height="189" loading="eager" fetchpriority="high" alt="" style="left:0; top:271px; width:390px; height:189px; object-fit:cover;">
+  </picture>
+  <div class="abs" style="left:0; top:271px; width:390px; height:189px; background:rgba(32,7,19,0.48);"></div>
+
+  <svg class="abs" style="left:145.5px; top:79px; width:99px; height:99px;" width="99" height="99" viewBox="0 0 99 99" preserveAspectRatio="none" data-asset-icon="logo" role="img" aria-label="Northside Coffee logo"><use href="#asset-logo"></use></svg>
+  <h1 class="abs pop-sb" style="left:16px; top:202px; width:358px; height:90px; font-size:var(--fs-hero); line-height:normal; color:var(--white); text-align:center; font-weight:600;">Northside</h1>
+  <p class="abs pop-sb" style="left:18.79px; top:257px; width:352.63px; height:90px; font-size:var(--fs-hero); line-height:normal; color:var(--white); text-align:center; font-weight:600;">Coffee</p>
+
+  <div class="abs" style="left:113px; top:387px; width:141px; height:19px;">
+    <svg class="abs" style="left:0; top:3.5px; width:12px; height:12px;" width="12" height="12" viewBox="0 0 12 12" preserveAspectRatio="none" data-asset-icon="icon-location" aria-hidden="true"><use href="#asset-icon-location"></use></svg>
+    <p class="abs os-rg body" style="left:16px; top:0; width:125px; height:19px; color:var(--white); white-space:nowrap;">Queen Street West</p>
+  </div>
+  <div class="abs" style="left:113px; top:410px; width:164px; height:19px;">
+    <svg class="abs" style="left:0; top:3.5px; width:12px; height:12px;" width="12" height="12" viewBox="0 0 12 12" preserveAspectRatio="none" data-asset-icon="icon-time" aria-hidden="true"><use href="#asset-icon-time"></use></svg>
+    <p class="abs" style="left:16px; top:0; width:148px; height:19px; color:var(--white); white-space:nowrap;"><span class="os-sb body">Open now</span> <span class="os-rg caption">until 5:00 PM</span></p>
+  </div>
+  <div class="abs" style="left:173.5px; top:433px; width:43px; height:19px;">
+    <svg class="abs" style="left:0; top:3.5px; width:12px; height:12px;" width="12" height="12" viewBox="0 0 12 12" preserveAspectRatio="none" data-asset-icon="icon-star" aria-hidden="true"><use href="#asset-icon-star"></use></svg>
+    <p class="abs os-rg body" style="left:16px; top:0; width:27px; height:19px; color:var(--white); white-space:pre;"> 4.9</p>
+  </div>
+
+  <!-- Add to contacts -->
+  <div class="abs" style="left:0; top:460px; width:390px; height:74px; background:var(--accent); overflow:hidden;">
+    <button class="contacts-btn" type="button" aria-label="Add Northside Coffee to contacts">
+      <svg class="contacts-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <g class="ico-plain"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></g>
+        <g class="ico-done"><circle cx="9" cy="8" r="4"/><path d="M1 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/><path d="M17 12l2.2 2.2L23 10"/></g>
+      </svg>
+      <span>Add to contacts</span>
+    </button>
+  </div>
+
+  <!-- Urgent update -->
+  <section class="abs" aria-label="Today's update" style="left:0; top:534px; width:390px; height:83px; background:var(--secondary);">
+    <!-- Infinite tape: the message once; the script clones it for the endless loop (the copies are hidden from readers) -->
+    <div class="tape">
+      <div class="tape__track">
+        <ul class="tape__group">
+          <li class="tape__item">Fresh pastries are out at 7:30 AM.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick actions -->
+  <section class="abs" style="left:0; top:617px; width:390px; height:71px; background:var(--secondary);">
+    <div class="abs" style="left:16px; top:-23px; width:358px; height:78px;">
+      <!-- Wire these to the business's real phone, WhatsApp and map links -->
+      <a class="qa" href="#call" style="left:0;" aria-label="Call">
+        <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="none" data-asset-icon="icon-call" aria-hidden="true"><use href="#asset-icon-call"></use></svg>
+        <span class="qa-label">CALL</span>
+      </a>
+      <a class="qa" href="#whatsapp" style="left:72px;" aria-label="WhatsApp">
+        <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="none" data-asset-icon="icon-whatsapp" aria-hidden="true"><use href="#asset-icon-whatsapp"></use></svg>
+        <span class="qa-label">WHATSAPP</span>
+      </a>
+      <a class="qa" href="#directions" style="left:144px;" aria-label="Directions">
+        <span class="abs" style="left:22px; top:7.5px; width:24px; height:24px; overflow:hidden;">
+          <span class="abs" style="left:4px; top:2px; width:16px; height:20px;">
+            <svg class="abs" style="left:-1px; top:-1px; width:18px; height:22px;" width="18" height="22" viewBox="0 0 18 22" preserveAspectRatio="none" data-asset-icon="icon-directions" aria-hidden="true"><use href="#asset-icon-directions"></use></svg>
+          </span>
+        </span>
+        <span class="qa-label">DIRECTIONS</span>
+      </a>
+      <a class="qa" href="#reviews" style="left:216px;" aria-label="Reviews">
+        <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="none" data-asset-icon="icon-google" aria-hidden="true"><use href="#asset-icon-google"></use></svg>
+        <span class="qa-label">REVIEWS</span>
+      </a>
+      <!-- Wi-Fi: opens the Wi-Fi window (form, then the QR code and the network details) -->
+      <a class="qa" id="wifi-qa" href="#wifi" data-md-trigger aria-controls="wifi-sheet" aria-haspopup="dialog" aria-label="Wi-Fi" style="left:288px;">
+        <svg class="qa-icon" width="24" height="24" viewBox="0 0 24 24"  data-asset-icon="icon-wifi" aria-hidden="true"><use href="#asset-icon-wifi"></use></svg>
+        <span class="qa-label">WI-FI</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="band" style="top:688px; height:302px; background:var(--secondary);">
+    <h2 class="h2 pop-sb">Services</h2>
+    <div class="photo-dots services-dots" id="services-dots" aria-hidden="true"></div>
+    <div class="carousel" id="services" style="height:226px;" aria-label="Services">
+      <div class="flip">
+        <label class="flip-hit"><input class="flip-toggle" type="checkbox" aria-label="Show details: Thoughtful brews"></label>
+        <a class="flip-cta" href="#" data-book="Thoughtful brews, from 60.00 EGP" target="_blank" rel="noopener" style="--i:5"><span>Book now</span></a>
+        <div class="flip-card">
+          <div class="flip-face flip-front">
+            <picture class="responsive-photo">
+              <source type="image/avif" srcset="img/eb971432c5d683cc.avif 395w, img/1c88c88679787946.avif 790w" sizes="(max-width: 500px) 82.8205vw, 323px">
+
+              <img class="flip-img" src="img/1c88c88679787946.avif" width="323" height="226" loading="eager" decoding="async" alt="">
+            </picture>
+            <div class="tint"></div>
+            <div class="flip-ptxt">
+              <p class="os-sb body-lg">Thoughtful brews</p>
+              <p class="os-rg caption">Espresso, batch brew and rotating single origins.</p>
+            </div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="flip-head"><p class="os-sb body-lg flip-item" style="--i:0">Thoughtful brews</p><p class="flip-price flip-item" style="--i:4">From 60.00 <span class="cur">EGP</span></p></div>
+            <ul class="flip-list">
+              <li class="flip-item" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Espresso and batch brew</li>
+              <li class="flip-item" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Rotating single origins</li>
+              <li class="flip-item" style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Brewed to order</li>
+            </ul>
+            
+          </div>
+        </div>
+      </div>
+      <div class="flip">
+        <label class="flip-hit"><input class="flip-toggle" type="checkbox" aria-label="Show details: Bring the bar"></label>
+        <a class="flip-cta" href="#" data-book="Bring the bar, from 2500.00 EGP" target="_blank" rel="noopener" style="--i:5"><span>Book now</span></a>
+        <div class="flip-card">
+          <div class="flip-face flip-front">
+            <picture class="responsive-photo">
+              <source type="image/avif" srcset="img/834f24e2a82e17ab.avif 357w, img/03af5ecc6e4bf6aa.avif 713w" sizes="(max-width: 500px) 82.8205vw, 323px">
+
+              <img class="flip-img" src="img/03af5ecc6e4bf6aa.avif" width="323" height="226" loading="eager" decoding="async" alt="">
+            </picture>
+            <div class="tint"></div>
+            <div class="flip-ptxt">
+              <p class="os-sb body-lg">Bring the bar</p>
+              <p class="os-rg caption">Coffee and pastry service for your next gathering.</p>
+            </div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="flip-head"><p class="os-sb body-lg flip-item" style="--i:0">Bring the bar</p><p class="flip-price flip-item" style="--i:4">From 2500.00 <span class="cur">EGP</span></p></div>
+            <ul class="flip-list">
+              <li class="flip-item" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Barista and espresso bar</li>
+              <li class="flip-item" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Pastries from our bakery</li>
+              <li class="flip-item" style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Set up for up to 50 guests</li>
+            </ul>
+            
+          </div>
+        </div>
+      </div>
+      <div class="flip">
+        <label class="flip-hit"><input class="flip-toggle" type="checkbox" aria-label="Show details: Make it a moment"></label>
+        <a class="flip-cta" href="#" data-book="Make it a moment, from 1200.00 EGP" target="_blank" rel="noopener" style="--i:5"><span>Book now</span></a>
+        <div class="flip-card">
+          <div class="flip-face flip-front">
+            <picture class="responsive-photo">
+              <source type="image/avif" srcset="img/076bbfc8c3961fd0.avif 357w, img/1f3323e9919bf254.avif 713w" sizes="(max-width: 500px) 82.8205vw, 323px">
+
+              <img class="flip-img" src="img/1f3323e9919bf254.avif" width="323" height="226" loading="eager" decoding="async" alt="">
+            </picture>
+            <div class="tint"></div>
+            <div class="flip-ptxt">
+              <p class="os-sb body-lg">Make it a moment</p>
+              <p class="os-rg caption">Book our sunny back room for a small event.</p>
+            </div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="flip-head"><p class="os-sb body-lg flip-item" style="--i:0">Make it a moment</p><p class="flip-price flip-item" style="--i:4">From 1200.00 <span class="cur">EGP</span></p></div>
+            <ul class="flip-list">
+              <li class="flip-item" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Seats up to 20 guests</li>
+              <li class="flip-item" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Coffee and pastry package</li>
+              <li class="flip-item" style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Booked in advance</li>
+            </ul>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Offers: the same offers as the catalog, in the place of Top picks -->
+  <section class="band" style="top:990px; height:325px; background:var(--secondary);">
+    <h2 class="h2 pop-sb" style="color:var(--primary);">Top picks</h2>
+    <div class="carousel scroll-row" id="home-offers" style="width:358px; height:226px;"></div>
+    <div class="photo-dots home-dots" id="home-offers-dots" aria-hidden="true"></div>
+  </section>
+
+  <!-- Reviews -->
+  <section class="band" style="top:1315px; height:252px; padding-bottom:24px; background:var(--primary);">
+    <h2 class="h2 pop-md" style="color:var(--white);">Reviews</h2>
+    <div class="carousel" style="height:168px; gap:10px;" aria-label="Reviews">
+      <article class="review" style="background:var(--white); color:var(--primary);">
+        <p class="ti-sb" style="color:var(--announcement);">★★★★★</p>
+        <p class="os-sb body">“The best flat white on the west side. And the cardamom bun is dangerous.”</p>
+        <p class="os-rg smalltxt">MAYA R.</p>
+        <p class="os-rg caption">Regular since 2022</p>
+      </article>
+      <article class="review" style="background:var(--accent); color:var(--primary);">
+        <p class="ti-sb" style="color:var(--announcement);">★★★★★</p>
+        <p class="os-sb body">“A lovely place to start the day. The team remembers your order.”</p>
+        <p class="os-rg smalltxt">JAMES T.</p>
+        <p class="os-rg caption">Neighbourhood regular</p>
+      </article>
+      <article class="review" style="background:var(--announcement); color:var(--white); gap:9px;">
+        <p class="ti-sb">★★★★★</p>
+        <p class="os-sb body">“Warm, calm, and always a very good cup.”</p>
+        <p class="os-rg smalltxt">LENA K.</p>
+        <p class="os-rg caption">Visited last week</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- About -->
+  <!-- The text fills in as you scroll (scroll-linked highlight, see .about-hl) -->
+  <section class="band" style="top:1567px; height:264px; background:var(--secondary); color:var(--primary); overflow:visible;">
+    <h2 class="h2 pop-sb">About Northside</h2>
+    <p class="about-hl"><span>Northside is a neighbourhood cafe and bakery on Queen Street West.<br><br>We serve coffee from local roasters and bake pastries in-house.</span></p>
+  </section>
+
+  <!-- Gallery -->
+  <section class="band" style="top:1831px; height:216px; padding-bottom:24px; background:var(--accent);">
+    <h2 class="h2 pop-sb" style="color:var(--primary);">Gallery</h2>
+    <div class="carousel" style="height:132px;" aria-label="Gallery">
+      <div class="gallery-card">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/a1c18ff860e79348.avif 254w, img/d11085a4b2a8d482.avif 508w" sizes="(max-width: 500px) 58.9744vw, 230px">
+
+          <img src="img/d11085a4b2a8d482.avif" width="230" height="132" loading="lazy" decoding="async" alt="The Bar">
+        </picture>
+      </div>
+      <div class="gallery-card">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/a1c18ff860e79348.avif 254w, img/d11085a4b2a8d482.avif 508w" sizes="(max-width: 500px) 58.9744vw, 230px">
+
+          <img src="img/d11085a4b2a8d482.avif" width="230" height="132" loading="lazy" decoding="async" alt="The Bar">
+        </picture>
+      </div>
+      <div class="gallery-card">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/a1c18ff860e79348.avif 254w, img/d11085a4b2a8d482.avif 508w" sizes="(max-width: 500px) 58.9744vw, 230px">
+
+          <img src="img/d11085a4b2a8d482.avif" width="230" height="132" loading="lazy" decoding="async" alt="The Bar">
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social links -->
+  <section class="band" style="top:2047px; height:142px; padding-bottom:24px; background:var(--primary);">
+    <h2 class="h2 pop-sb" style="color:var(--white);">Social links</h2>
+    <div style="display:flex; gap:8px; width:358px; height:58px;">
+      <a class="social" href="#instagram" aria-label="Instagram: @northside">
+        <span class="s-label">INSTAGRAM</span>
+        <span class="s-handle">@northside</span>
+        <svg class="s-icon" width="16" height="16" viewBox="0 0 16 16" preserveAspectRatio="none" data-asset-icon="icon-instagram" aria-hidden="true"><use href="#asset-icon-instagram"></use></svg>
+      </a>
+      <a class="social" href="#tiktok" aria-label="TikTok: @northsidecoffee">
+        <span class="s-label">TIKTOK</span>
+        <span class="s-handle">@northsidecoffee</span>
+        <svg class="s-icon" width="16" height="16" viewBox="0 0 16 16" preserveAspectRatio="none" data-asset-icon="icon-tiktok" aria-hidden="true"><use href="#asset-icon-tiktok"></use></svg>
+      </a>
+      <a class="social" href="#facebook" aria-label="Facebook: Northside Coffee">
+        <span class="s-label">FACEBOOK</span>
+        <span class="s-handle">Northside Coffee</span>
+        <svg class="s-icon" width="16" height="16" viewBox="0 0 16 16" preserveAspectRatio="none" data-asset-icon="icon-facebook" aria-hidden="true"><use href="#asset-icon-facebook"></use></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Opening hours -->
+  <section class="band" style="top:2189px; height:213px; background:var(--secondary); color:var(--primary);">
+    <p class="os-rg smalltxt nowrap">Open until 5:00 PM</p>
+    <h2 class="h2 pop-sb">Opening hours</h2>
+    <div class="hours-row os-sb"><span class="day">MON — FRI</span><span class="time">7:00 AM — 6:00 PM</span></div>
+    <div class="hours-row os-sb"><span class="day">SATURDAY</span><span class="time">8:00 AM — 5:00 PM</span></div>
+    <div class="hours-row os-sb"><span class="day">SUNDAY</span><span class="time">8:00 AM — 4:00 PM</span></div>
+  </section>
+
+  <!-- Locations -->
+  <section class="band" style="top:2402px; height:302px; background:var(--secondary);">
+    <h2 class="h2 pop-sb" style="color:var(--primary);">Locations</h2>
+    <div class="carousel" style="height:226px;" aria-label="Locations">
+      <article class="photo-card" style="width:323px; height:226px;">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/eb971432c5d683cc.avif 395w, img/1c88c88679787946.avif 790w" sizes="(max-width: 500px) 82.8205vw, 323px">
+
+          <img class="photo" src="img/1c88c88679787946.avif" width="323" height="226" loading="lazy" decoding="async" alt="">
+        </picture>
+        <div class="tint"></div>
+        <div class="ptxt" style="left:12px; top:171px;">
+          <p class="os-sb body-lg">Queen Street West</p>
+          <p class="os-rg caption">1148 Queen St W</p>
+        </div>
+      </article>
+      <article class="photo-card" style="width:323px; height:226px;">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/834f24e2a82e17ab.avif 357w, img/03af5ecc6e4bf6aa.avif 713w" sizes="(max-width: 500px) 82.8205vw, 323px">
+
+          <img class="photo" src="img/03af5ecc6e4bf6aa.avif" width="323" height="226" loading="lazy" decoding="async" alt="">
+        </picture>
+        <div class="tint"></div>
+        <div class="ptxt" style="left:12px; top:171px;">
+          <p class="os-sb body-lg">Kensington Market</p>
+          <p class="os-rg caption">31 Baldwin Street</p>
+        </div>
+      </article>
+      <article class="photo-card" style="width:323px; height:226px;">
+        <picture class="responsive-photo">
+          <source type="image/avif" srcset="img/076bbfc8c3961fd0.avif 357w, img/1f3323e9919bf254.avif 713w" sizes="(max-width: 500px) 82.8205vw, 323px">
+
+          <img class="photo" src="img/1f3323e9919bf254.avif" width="323" height="226" loading="lazy" decoding="async" alt="">
+        </picture>
+        <div class="tint"></div>
+        <div class="ptxt" style="left:12px; top:171px;">
+          <p class="os-sb body-lg">The Junction</p>
+          <p class="os-rg caption">2705 Dundas St W</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- FAQs -->
+  <section class="band" id="faq-band" style="top:2704px; height:288px; background:var(--secondary); color:var(--primary);">
+    <h2 class="h2 pop-sb">FAQs</h2>
+    <div class="faq" id="faq">
+      <div class="faq-item">
+        <button class="faq-q" type="button" id="faq-q1" aria-expanded="false" aria-controls="faq-a1">Do you have plant-based milk?</button>
+        <div class="faq-track"><div class="faq-clip"><div class="faq-row">
+          <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1">Yes. Oat and almond milk are always available.</div>
+          <span class="faq-avatar" aria-hidden="true"></span>
+        </div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" id="faq-q2" aria-expanded="false" aria-controls="faq-a2">Can I book a table?</button>
+        <div class="faq-track"><div class="faq-clip"><div class="faq-row">
+          <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2">Walk-ins are welcome. Call us for groups of six or more.</div>
+          <span class="faq-avatar" aria-hidden="true"></span>
+        </div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" id="faq-q3" aria-expanded="false" aria-controls="faq-a3">Are dogs welcome?</button>
+        <div class="faq-track"><div class="faq-clip"><div class="faq-row">
+          <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3">Friendly dogs are welcome on the patio.</div>
+          <span class="faq-avatar" aria-hidden="true"></span>
+        </div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" id="faq-q4" aria-expanded="false" aria-controls="faq-a4">Are you open on Sundays?</button>
+        <div class="faq-track"><div class="faq-clip"><div class="faq-row">
+          <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4">Yes. Sundays from 8:00 AM to 4:00 PM.</div>
+          <span class="faq-avatar" aria-hidden="true"></span>
+        </div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" id="faq-q5" aria-expanded="false" aria-controls="faq-a5">How can I pay?</button>
+        <div class="faq-track"><div class="faq-clip"><div class="faq-row">
+          <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5">We accept InstaPay and Vodafone Cash.</div>
+          <span class="faq-avatar" aria-hidden="true"></span>
+        </div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Payment options -->
+  <section class="band" id="payment-band" style="top:3036px; height:115px; background:var(--primary);">
+    <h2 class="h2 pop-sb" style="color:var(--white);">Payment options</h2>
+    <div style="display:flex; gap:8px; width:358px; height:39px;">
+      <div class="pay">
+        <svg width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="none" data-asset-icon="icon-instapay" aria-hidden="true"><use href="#asset-icon-instapay"></use></svg>
+        <span>InstaPay</span>
+      </div>
+      <button class="pay" type="button" data-md-trigger aria-controls="vf-sheet" aria-haspopup="dialog">
+        <svg width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="none" data-asset-icon="icon-vodafone" aria-hidden="true"><use href="#asset-icon-vodafone"></use></svg>
+        <span>Vodafone Cash</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <div class="abs footer-host" id="footer-host" style="left:0; top:3151px; width:390px;" data-footer></div>
+
+</main>
+</div>
+
+<div class="page" id="page-catalog">
+<main class="cat-screen" aria-label="Northside Coffee catalog">
+
+  <div class="brandbar-slot" data-brandbar></div>
+
+  <section class="hero">
+    <h1 class="hero-title">Find your next favorite.</h1>
+
+    <div class="search">
+      <label class="search-field">
+        <svg width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="none" data-asset-icon="icon-search" aria-hidden="true"><use href="#asset-icon-search"></use></svg>
+        <input id="search" type="search" placeholder="Search coffee, pastries, and more" aria-label="Search">
+      </label>
+      <button class="filter-btn" type="button" aria-label="Filters">
+        <svg width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="none" data-asset-icon="icon-filter" aria-hidden="true"><use href="#asset-icon-filter"></use></svg>
+      </button>
+    </div>
+
+    <div class="offers-section">
+      <div class="offers-head">
+        <h2>Offers worth a pause</h2>
+        <span class="offers-count" id="offers-count"></span>
+      </div>
+      <div class="scroll-row offers" id="offers"></div>
+      <div class="photo-dots offers-dots" id="offers-dots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="categories">
+    <h2 class="section-title">Browse categories</h2>
+    <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+  </section>
+
+  <div class="sections-wrap" id="sections-wrap">
+    <div id="sections">
+      <div class="empty" id="empty" hidden><p></p></div>
+    </div>
+  </div>
+
+  <div class="footer-slot" data-footer></div>
+
+</main>
+</div>
+
+<!-- Item window: opens when a product card is tapped -->
+<dialog class="md-dialog sheet-dialog" id="item-sheet" aria-labelledby="sheet-name">
+  <div class="md-overlay"></div>
+  <div class="md-surface sheet" data-part="surface">
+    <button class="sheet-close" id="sheet-close" type="button" aria-label="Close" data-md-close>
+      <svg width="16" height="16" viewBox="0 0 16 16" preserveAspectRatio="none" data-asset-icon="icon-close" aria-hidden="true"><path d="M13.5333 1.52C13.8 1.25333 14.2133 1.25333 14.48 1.52C14.7467 1.78667 14.7467 2.2 14.48 2.46667L8.94933 7.99067L14.48 13.52C14.7467 13.7867 14.7467 14.2 14.48 14.4667C14.3467 14.6 14.1733 14.6667 14.0133 14.6667H14C13.9126 14.6677 13.8259 14.6505 13.7455 14.616C13.6651 14.5816 13.5929 14.5307 13.5333 14.4667L8 8.936L2.46667 14.4667C2.33333 14.6 2.16 14.6667 2 14.6667C1.91234 14.6679 1.8254 14.6508 1.74478 14.6163C1.66417 14.5819 1.59168 14.5309 1.532 14.4667C1.26533 14.2 1.26533 13.7867 1.532 13.52L7.05733 7.99333L1.53333 2.46667C1.26667 2.2 1.26667 1.78667 1.53333 1.52C1.8 1.25333 2.21333 1.25333 2.48 1.52L8.00533 7.04667L13.5333 1.52Z" fill="currentColor"/></svg>
+    </button>
+
+    <div class="sheet-photos">
+      <div class="photo-track" id="photo-track" data-part="image"></div>
+      <div class="photo-dots" id="photo-dots"></div>
+    </div>
+
+    <div class="sheet-info">
+      <div class="sheet-head">
+        <p class="sheet-name" id="sheet-name" data-part="title"></p>
+        <p class="sheet-price" id="sheet-price"></p>
+      </div>
+      <p class="sheet-desc" id="sheet-desc"></p>
+    </div>
+
+    <div class="sheet-details" id="sheet-details"></div>
+    <div class="option-groups" id="option-groups"></div>
+
+    <div class="sheet-foot">
+      <div class="price-row">
+        <div class="stepper">
+          <button class="step-btn" id="qty-minus" type="button" aria-label="Decrease quantity">
+            <svg width="16" height="16" viewBox="0 0 16 16" preserveAspectRatio="none" data-asset-icon="icon-minus" aria-hidden="true"><use href="#asset-icon-minus"></use></svg>
+          </button>
+          <flow-number class="qty" id="qty" value="1" aria-live="polite"></flow-number>
+          <button class="step-btn" id="qty-plus" type="button" aria-label="Increase quantity">
+            <svg width="16" height="16" viewBox="0 0 16 16" preserveAspectRatio="none" data-asset-icon="icon-add" aria-hidden="true"><use href="#asset-icon-add"></use></svg>
+          </button>
+        </div>
+        <span class="sheet-total-value"><s class="sheet-total-was" id="sheet-total-was" hidden></s><flow-number id="sheet-total" value="0" aria-live="polite"></flow-number> <span class="cur">EGP</span></span>
+      </div>
+  
+      <button class="add-cart" id="add-cart" type="button">Add to cart</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Vodafone Cash window: opens from the Vodafone Cash option. The full code is always shown; the actions wait for an amount -->
+<dialog class="md-dialog is-center" id="vf-sheet" aria-labelledby="vf-title">
+  <div class="md-overlay"></div>
+  <div class="md-surface pay-sheet" data-part="surface">
+    <button class="sheet-close" type="button" aria-label="Close" data-md-close>
+      <svg width="16" height="16" viewBox="0 0 16 16" preserveAspectRatio="none" data-asset-icon="icon-close" aria-hidden="true"><use href="#asset-icon-close"></use></svg>
+    </button>
+
+    <div class="pay-head">
+      <svg width="32" height="32" viewBox="0 0 24 24" preserveAspectRatio="none" data-asset-icon="icon-vodafone" aria-hidden="true"><use href="#asset-icon-vodafone"></use></svg>
+      <p class="pay-title" id="vf-title">Vodafone Cash</p>
+    </div>
+    <p class="pay-desc">Enter the amount in EGP, then check the number before you send.</p>
+
+    <label class="pay-field">
+      <span class="group-label">Amount (EGP)</span>
+      <input class="pay-input" id="vf-amount" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0">
+    </label>
+
+    <div class="pay-field">
+      <span class="group-label">Full code</span>
+      <p class="pay-code is-empty" id="vf-code" aria-live="polite"></p>
+    </div>
+
+    <button class="pay-btn primary" id="vf-dial" type="button" disabled>Open dialer</button>
+    <button class="pay-btn" id="vf-copy" type="button" disabled>Copy full code</button>
+
+    <p class="pay-note">NexTap never asks for a PIN or OTP and does not confirm payments.</p>
+  </div>
+</dialog>
+
+<!-- Wi-Fi window: the form asks for the details the business chooses; Get Wi-Fi flips the window to the QR code and the network details -->
+<dialog class="md-dialog is-center" id="wifi-sheet" aria-labelledby="wifi-title">
+  <div class="md-overlay"></div>
+  <div class="md-surface wifi-sheet" data-part="surface">
+    <button class="sheet-close" type="button" aria-label="Close" data-md-close>
+      <svg width="16" height="16" viewBox="0 0 16 16" preserveAspectRatio="none" data-asset-icon="icon-close" aria-hidden="true"><use href="#asset-icon-close"></use></svg>
+    </button>
+    <div class="wifi-card">
+      <div class="wifi-face wifi-front">
+        <form class="wifi-form" id="wifi-form" novalidate>
+          <p class="pay-title" id="wifi-title">Wi-Fi access</p>
+          <p class="pay-desc">Fill in your details to get the Wi-Fi.</p>
+          <div class="wifi-fields" id="wifi-fields"></div>
+          <button class="pay-btn primary" id="wifi-get" type="submit" disabled>Get Wi-Fi</button>
+        </form>
+      </div>
+      <div class="wifi-face wifi-back">
+        <p class="pay-title">Connect to Wi-Fi</p>
+        <p class="pay-desc">Scan the code, or copy the details below.</p>
+        <div class="wifi-qr" id="wifi-qr" role="img" aria-label="Wi-Fi QR code"></div>
+        <div class="wifi-row">
+          <div><span class="group-label">Network name</span><p class="wifi-value" id="wifi-ssid"></p></div>
+          <button class="wifi-copy" id="wifi-copy-name" type="button">Copy name</button>
+        </div>
+        <div class="wifi-row">
+          <div><span class="group-label">Password</span><p class="wifi-value" id="wifi-pass"></p></div>
+          <button class="wifi-copy" id="wifi-copy-pass" type="button">Copy password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Cart: three screens (on-site, delivery, pickup) built from one template in the script at the end -->
+<div class="page" id="page-cart">
+<main class="cat-screen cart-page" aria-label="Cart">
+  <div class="brandbar-slot" data-brandbar></div>
+
+  <section class="cart-screen">
+    <div class="cart-block">
+      <h2 class="cart-heading">Review your items</h2>
+      <div class="cart-items" id="cart-items"></div>
+    </div>
+    <section class="cart-card cart-part" id="cart-receive" aria-label="How to receive your order"></section>
+    <div class="cart-slot" id="cart-details"></div>
+    <section class="cart-card cart-part" id="cart-note" aria-label="Special instructions"></section>
+    <section class="cart-card cart-part cart-summary" id="cart-summary" aria-label="Order summary"></section>
+  </section>
+
+  <div class="footer-slot" data-footer></div>
+</main>
+</div>
+</div>
+
+
+<!-- Bottom navigation: Home / Catalog / Cart -->
+<nav class="tabbar" aria-label="Main">
+  <svg class="tabbar-bar" viewBox="0 0 430 70" preserveAspectRatio="none" aria-hidden="true">
+    <path id="tabbar-shape" fill="var(--primary)" d="M22 0H13.6667C43.6667 0 33.6667 44 71.6667 44C109.667 44 99.6667 0 129.667 0H408C420 0 430 10 430 22V70H0V22C0 10 10 0 22 0Z"></path>
+  </svg>
+  <svg class="tab-bubble" data-index="0" style="transform: translate(-6.6667px, 0px) scale(1); opacity: 1" width="143" height="100" viewBox="0 0 143.333 100" preserveAspectRatio="none" data-asset-icon="nav-tab-home" aria-hidden="true"></svg>
+  <svg class="tab-bubble" data-index="1" style="transform: translate(-6.6667px, 0px) scale(1); opacity: 0" width="143" height="100" viewBox="0 0 143.333 100" preserveAspectRatio="none" data-asset-icon="nav-tab-catalog" aria-hidden="true"></svg>
+  <svg class="tab-bubble" data-index="2" style="transform: translate(-6.6667px, 0px) scale(1); opacity: 0" width="143" height="100" viewBox="0 0 143.333 100" preserveAspectRatio="none" data-asset-icon="nav-tab-cart" aria-hidden="true"></svg>
+  <span class="cart-badge" id="cart-badge" aria-hidden="true" hidden><flow-number value="0"></flow-number></span>
+  <button class="tab" type="button" data-index="0" aria-label="Home" aria-current="page" style="left:0;">
+    <svg class="tab-icon" style="opacity: 0" width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="none" data-asset-icon="nav-icon-home" aria-hidden="true"><use href="#asset-nav-icon-home"></use></svg>
+  </button>
+  <button class="tab" type="button" data-index="1" aria-label="Catalog" style="left:130px;">
+    <svg class="tab-icon" width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="none" data-asset-icon="nav-icon-catalog" aria-hidden="true"><use href="#asset-nav-icon-catalog"></use></svg>
+  </button>
+  <button class="tab" type="button" data-index="2" aria-label="Cart" style="left:260px;">
+    <svg class="tab-icon" width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="none" data-asset-icon="nav-icon-cart" aria-hidden="true"><use href="#asset-nav-icon-cart"></use></svg>
+  </button>
+</nav>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Cart table entry and receipt markup are generated by app.js. -->
+<script src="app.js" defer></script>
+</body>
+</html>

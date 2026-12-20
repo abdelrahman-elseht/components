@@ -1,0 +1,11 @@
+{
+  "eyebrow": "Pull down to refresh",
+  "title": "Today",
+  "hero": { "title": "Fresh picks for you", "subtitle": "4 new cards" },
+  "items": [
+    { "emoji": "🪴", "title": "Monstera care", "meta": "4 min read", "tint": "#d9f2df" },
+    { "emoji": "🎧", "title": "Focus playlist", "meta": "32 tracks", "tint": "#dfe8ff" },
+    { "emoji": "🧁", "title": "Weekend bakes", "meta": "6 recipes", "tint": "#ffe3ec" },
+    { "emoji": "🚲", "title": "City loop", "meta": "18 km ride", "tint": "#fff0cf" }
+  ]
+}

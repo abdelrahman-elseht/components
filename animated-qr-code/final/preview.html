@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animated QR code (vanilla)</title>
+  <link rel="stylesheet" href="animated-qr-code.css">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fafafa; font: 14px system-ui, sans-serif; color: #0a0a0a; }
+    main { display: grid; gap: 16px; justify-items: center; padding: 24px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    button, select, input { font: inherit; padding: 6px 10px; }
+    input[type="text"] { width: min(36ch, 80vw); }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="qr"></canvas>
+    <div class="controls">
+      <button id="toggle" type="button">Show</button>
+      <select id="variant" aria-label="Variant">
+        <option value="swarm">swarm</option>
+        <option value="ripple">ripple</option>
+        <option value="scan">scan</option>
+        <option value="smoke">smoke</option>
+      </select>
+      <input id="value" type="text" value="https://beui.dev/components/motion/qr-code" aria-label="Value">
+    </div>
+    <p id="state" aria-live="polite">hidden</p>
+  </main>
+  <script src="animated-qr-code.bundle.js"></script>
+  <script>
+    (function () {
+      var mount = AnimatedQrCode.mountAnimatedQrCode;
+      var canvas = document.getElementById("qr");
+      var toggle = document.getElementById("toggle");
+      var variant = document.getElementById("variant");
+      var value = document.getElementById("value");
+      var state = document.getElementById("state");
+      var shown = false;
+
+      var qr = mount(canvas, {
+        value: value.value,
+        shown: shown,
+        variant: variant.value,
+        size: 296,
+        className: "animated-qr-code",
+        onSettled: function (isShown) { state.textContent = isShown ? "shown" : "hidden"; },
+      });
+
+      toggle.addEventListener("click", function () {
+        shown = !shown;
+        toggle.textContent = shown ? "Hide" : "Show";
+        state.textContent = shown ? "building" : "taking down";
+        qr.update({ shown: shown });
+      });
+      variant.addEventListener("change", function () { qr.update({ variant: variant.value }); });
+      value.addEventListener("input", function () { qr.update({ value: value.value || " " }); });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaporize delete (pure HTML, CSS and JS)</title>
+  <style>
+/*
+ * Vaporize delete: pure CSS. No framework, no per-frame JavaScript.
+ *
+ * Colours and durations read the project's tokens when they exist (for example --card or
+ * --duration-deliberate). Where a token is missing, the value after the comma is used: the
+ * fallbacks for durations and easings are the values the React original falls back to; the
+ * colours are guesses for the project's theme.
+ */
+
+/* ---------- stage and card ---------- */
+
+.vd {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: min(380px, 100%);
+  height: 372px;
+  padding-top: 16px;
+  color: var(--foreground, #18181b);
+  font-family: inherit;
+}
+
+.vd-card {
+  width: min(300px, 100%);
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.vd-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+}
+
+.vd-hash {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+.vd-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.vd-count {
+  margin: 0 0 0 auto;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary, #a1a1aa);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- message list ---------- */
+
+.vd-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+
+/* One grid row per message. Its track collapses to 0fr when the message is deleted. */
+.vd-msg {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.vd-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.vd-row {
+  display: flex;
+  gap: 8px;
+  padding: 8px 8px 0 0;
+  transition: opacity var(--duration-base, 220ms) var(--ease-entrance, ease-out);
+}
+
+.vd-msg[data-deleted] .vd-row {
+  opacity: 0;
+  transition-duration: var(--duration-fast, 150ms);
+  transition-timing-function: var(--ease-exit, ease-in);
+}
+
+/* 24 px face (placeholder for the project's Avatar, size sm). Initials show under the picture. */
+.vd-avatar {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-muted, #e4e4e7);
+  color: var(--text-secondary, #71717a);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.vd-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vd-body {
+  min-width: 0;
+}
+
+.vd-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.vd-name {
+  font-weight: 500;
+  color: var(--foreground, #18181b);
+}
+
+.vd-time {
+  color: var(--text-tertiary, #a1a1aa);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the bubble hangs under the name line; its top-left corner is flat towards the face */
+.vd-bubble {
+  position: relative;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 220px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border-top-left-radius: 4px;
+  background: var(--bg-subtle, #f4f4f5);
+  color: var(--foreground, #18181b);
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 1;
+}
+
+.vd-msg[data-deleted] .vd-bubble {
+  opacity: 0;
+}
+
+/* delete control: hidden until hover or keyboard focus; always shown on touch screens */
+.vd-delete {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border-control, #d4d4d8);
+  border-radius: 999px;
+  background: var(--card, #ffffff);
+  color: var(--text-secondary, #71717a);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity var(--duration-fast, 150ms) var(--ease-entrance, ease-out);
+}
+
+.vd-bubble:hover .vd-delete,
+.vd-bubble:focus-within .vd-delete,
+.vd-delete:focus-visible {
+  opacity: 1;
+}
+
+.vd-delete:hover {
+  background: var(--bg-subtle, #f4f4f5);
+  color: var(--foreground, #18181b);
+}
+
+.vd-delete:focus-visible {
+  outline: 2px solid var(--ring, #6d28d9);
+  outline-offset: 2px;
+}
+
+@media (hover: none) {
+  .vd-delete { opacity: 1; }
+}
+
+.vd-i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- vaporize particles ---------- */
+
+.vd-dust-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* A particle starts invisible (base opacity 0). Its delay is set per particle inline; it stays
+   at its end state until it is removed in the animationend handler. */
+.vd-dust {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--text-tertiary, #a1a1aa);
+  opacity: 0;
+  animation: vd-dust var(--duration-deliberate, 450ms) var(--ease-exit, ease-in) forwards;
+}
+
+@keyframes vd-dust {
+  from { transform: translate(0, 0) scale(1); opacity: 0.9; }
+  to   { transform: translate(var(--vd-dx, 0px), var(--vd-dy, 0px)) scale(0.3); opacity: 0; }
+}
+
+/* ---------- empty state line ---------- */
+
+.vd-empty {
+  margin: 0;
+  padding-top: 12px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary, #a1a1aa);
+}
+
+/* ---------- undo toast ---------- */
+
+.vd-toast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.vd-toast[data-visible="false"] {
+  opacity: 0;
+  translate: 0 16px;
+  pointer-events: none;
+}
+
+.vd-toast[data-visible="true"] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.vd-toast-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* red tint: names the deletion (guessed tint colours) */
+.vd-toast-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--tint-red, #fee2e2);
+  color: var(--tint-text-red, #991b1b);
+}
+
+.vd-toast-icon .vd-i {
+  width: 12px;
+  height: 12px;
+}
+
+.vd-toast-text {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--foreground, #18181b);
+  white-space: nowrap;
+}
+
+/* the 28 px action sits 8 px inside the toast (radius 4) */
+.vd-undo {
+  height: 28px;
+  margin-left: 12px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--foreground, #18181b);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.vd-undo:hover {
+  background: var(--bg-subtle, #f4f4f5);
+}
+
+.vd-undo:focus-visible {
+  outline: 2px solid var(--ring, #6d28d9);
+  outline-offset: 2px;
+}
+
+/* ---------- motion ---------- */
+
+/* The row collapses in two steps: the message fades, then (after a beat) the gap closes, so the
+   particles drift off before the next message moves into their place. Motion-only, as in the original. */
+@media (prefers-reduced-motion: no-preference) {
+  .vd-msg {
+    transition: grid-template-rows var(--duration-slow, 350ms) var(--ease-move, ease);
+  }
+
+  .vd-msg[data-deleted] {
+    grid-template-rows: 0fr;
+    transition-delay: var(--duration-base, 220ms);
+  }
+
+  .vd-bubble {
+    transition-property: opacity, filter, scale;
+    transition-duration: var(--duration-base, 220ms);
+    transition-timing-function: var(--ease-entrance, ease-out);
+  }
+
+  .vd-msg[data-deleted] .vd-bubble {
+    filter: blur(4px);
+    scale: 0.96;
+    transition-duration: var(--duration-fast, 150ms);
+    transition-timing-function: var(--ease-exit, ease-in);
+  }
+
+  .vd-toast {
+    transition: opacity var(--duration-base, 220ms) var(--ease-entrance, ease-out),
+      translate var(--duration-base, 220ms) var(--ease-entrance, ease-out);
+  }
+
+  .vd-toast[data-visible="false"] {
+    transition-duration: var(--duration-fast, 150ms);
+    transition-timing-function: var(--ease-exit, ease-in);
+  }
+
+  /* empty line: fades in after the last gap has closed */
+  .vd-empty:not([hidden]) {
+    animation: vd-fade var(--duration-base, 220ms) var(--ease-entrance, ease-out) var(--duration-slow, 350ms) both;
+  }
+
+  @keyframes vd-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+}
+
+/*
+ * Reduced motion: the particles do not drift. Each one still runs for 1 ms so its animationend
+ * fires and it is removed; the delay is cut to zero.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .vd-dust {
+    animation-duration: 1ms;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* ---------- screen reader only ---------- */
+
+.vd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+</style>
+  <style>
+    /* demo page only: not part of the component */
+    body { margin: 0; padding: 24px 16px; background: #f4f4f5; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #18181b; }
+    .demo { max-width: 420px; margin: 0 auto; display: grid; gap: 32px; }
+    .demo h2 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #52525b; }
+    .demo .vd { background: #fafafa; border-radius: 16px; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-delete" viewBox="0 0 24 24" fill="none">
+    <path d="M18.8516 16.3743L19.5 6H4.5L5.14839 16.3743C5.315 19.0401 5.39831 20.373 6.26426 21.1865C7.13021 22 8.46571 22 11.1367 22H12.8633C15.5343 22 16.8698 22 17.7357 21.1865C18.6017 20.373 18.685 19.0401 18.8516 16.3743Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M16 6H21M16 6L15.3778 4.34082C15.0007 3.33524 14.8122 2.83245 14.4402 2.50292C14.3213 2.39765 14.1904 2.3069 14.0501 2.2326C13.6109 2 13.074 2 12 2C10.926 2 10.3891 2 9.9499 2.2326C9.8096 2.3069 9.67865 2.39765 9.55982 2.50292C9.18783 2.83245 8.99928 3.33524 8.62219 4.34082L8 6M16 6H8M3 6H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M9.5 11V17M14.5 11V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-hashtag" viewBox="0 0 24 24" fill="none">
+    <path d="M14 21L18 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M6 21L10 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M5 8H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M3 16H19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+  </svg>
+
+  <main class="demo">
+    <section>
+      <h2>Interactive: delete a message, then Undo</h2>
+      <div class="vd" data-vaporize-delete data-mode="interactive">
+        <div class="vd-card">
+          <div class="vd-head">
+            <svg class="vd-hash" aria-hidden="true" focusable="false"><use href="#i-hashtag"></use></svg>
+            <p class="vd-title">Design review</p>
+            <p class="vd-count" data-count>3 messages</p>
+          </div>
+          <div class="vd-list" data-list>
+            <div class="vd-msg" data-msg="nora" data-name="Nora Lindgren">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">NL<img src="/avatars/05.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Nora Lindgren</span>
+                      <span class="vd-time">10:42</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      Can we ship the toast today?
+                      <button type="button" class="vd-delete" data-delete="nora" aria-label="Delete message from Nora Lindgren"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-msg" data-msg="daniel" data-name="Daniel Okafor">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">DO<img src="/avatars/04.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Daniel Okafor</span>
+                      <span class="vd-time">10:44</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      Exit feels a beat too long.
+                      <button type="button" class="vd-delete" data-delete="daniel" aria-label="Delete message from Daniel Okafor"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-msg" data-msg="priya" data-name="Priya Raman">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">PR<img src="/avatars/14.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Priya Raman</span>
+                      <span class="vd-time">10:47</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      I'll take the motion pass.
+                      <button type="button" class="vd-delete" data-delete="priya" aria-label="Delete message from Priya Raman"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-dust-layer" data-dust></div>
+          </div>
+          <p class="vd-empty" data-empty hidden>No messages in this channel</p>
+        </div>
+
+        <div class="vd-toast" data-toast data-visible="false" inert>
+          <div class="vd-toast-card">
+            <span class="vd-toast-icon" aria-hidden="true"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></span>
+            <span class="vd-toast-text">Message deleted</span>
+            <button type="button" class="vd-undo" data-undo>Undo</button>
+          </div>
+        </div>
+        
+        <p class="vd-sr" aria-live="polite" data-announce></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Auto loop: Daniel's message vaporizes once per round (playing)</h2>
+      <div class="vd" data-vaporize-delete data-mode="auto" data-playing="true" inert>
+        <div class="vd-card">
+          <div class="vd-head">
+            <svg class="vd-hash" aria-hidden="true" focusable="false"><use href="#i-hashtag"></use></svg>
+            <p class="vd-title">Design review</p>
+            <p class="vd-count" data-count>3 messages</p>
+          </div>
+          <div class="vd-list" data-list>
+            <div class="vd-msg" data-msg="nora" data-name="Nora Lindgren">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">NL<img src="/avatars/05.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Nora Lindgren</span>
+                      <span class="vd-time">10:42</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      Can we ship the toast today?
+                      <button type="button" class="vd-delete" data-delete="nora" aria-label="Delete message from Nora Lindgren"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-msg" data-msg="daniel" data-name="Daniel Okafor">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">DO<img src="/avatars/04.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Daniel Okafor</span>
+                      <span class="vd-time">10:44</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      Exit feels a beat too long.
+                      <button type="button" class="vd-delete" data-delete="daniel" aria-label="Delete message from Daniel Okafor"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-msg" data-msg="priya" data-name="Priya Raman">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">PR<img src="/avatars/14.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Priya Raman</span>
+                      <span class="vd-time">10:47</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      I'll take the motion pass.
+                      <button type="button" class="vd-delete" data-delete="priya" aria-label="Delete message from Priya Raman"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-dust-layer" data-dust></div>
+          </div>
+          <p class="vd-empty" data-empty hidden>No messages in this channel</p>
+        </div>
+
+        <div class="vd-toast" data-toast data-visible="false" inert>
+          <div class="vd-toast-card">
+            <span class="vd-toast-icon" aria-hidden="true"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></span>
+            <span class="vd-toast-text">Message deleted</span>
+            <button type="button" class="vd-undo" data-undo>Undo</button>
+          </div>
+        </div>
+        
+      </div>
+    </section>
+  </main>
+
+  <script>
+/*
+ * Vaporize delete: vanilla JavaScript, no framework.
+ *
+ * The script keeps the state (which messages are deleted, whether the undo toast shows, the
+ * auto loop's step), writes attributes once per change, and starts the particle burst. The
+ * animation runs in vaporize-delete.css:
+ *   - the row collapse, the fades and the toast are CSS transitions on data attributes;
+ *   - each particle is a span with a CSS keyframe animation; its start position comes from one
+ *     read of the bubble's box, and it is removed on animationend.
+ * One click listener on the root handles every delete and Undo button (event delegation).
+ *
+ * Markup: see vaporize-delete.html. Attributes used:
+ *   [data-vaporize-delete]  root; data-mode="interactive" (default) or "auto"; data-playing (auto only)
+ *   [data-count]            the "N messages" text
+ *   [data-list]             list that holds the messages and the particle layer
+ *   [data-dust]             particle layer (absolute, over the list)
+ *   [data-msg="id"]         one message row (CSS collapses it when data-deleted is set)
+ *   [data-clip]             the part of the row that collapses; made inert while deleted
+ *   [data-bubble]           the message bubble that vaporizes
+ *   [data-delete="id"]      delete button of a message
+ *   [data-empty]            "No messages" line, shown when nothing is left
+ *   [data-toast]            undo toast (data-visible="true|false"; inert while hidden)
+ *   [data-undo]             undo button
+ *   [data-announce]         polite live region (interactive only)
+ *
+ * Usage: the file runs on load and initialises every [data-vaporize-delete].
+ * Or call window.VaporizeDelete.init(root) and keep the returned controller:
+ *   controller.setPlaying(false) / controller.destroy()
+ */
+(function () {
+  "use strict";
+
+  var UNDO_WINDOW_MS = 4000;       // interaction threshold, not a motion token
+  var PARTICLE_COUNT = 20;
+  var AUTO_DURATIONS = [1300, 1200, 1500, 1200];
+  var AUTO_DELETE = [null, "daniel", null, null]; // message the auto loop deletes on each step
+
+  function particleX(i) {
+    return ((i * 37) % 97) / 97;
+  }
+
+  function particleY(i) {
+    return ((i * 71) % 53) / 53;
+  }
+
+  function init(root) {
+    if (!root || root.hasAttribute("data-vd-ready")) return null;
+    root.setAttribute("data-vd-ready", "");
+
+    var auto = root.getAttribute("data-mode") === "auto";
+    var list = root.querySelector("[data-list]");
+    var dustLayer = root.querySelector("[data-dust]");
+    var countEl = root.querySelector("[data-count]");
+    var empty = root.querySelector("[data-empty]");
+    var toast = root.querySelector("[data-toast]");
+    var announce = root.querySelector("[data-announce]");
+
+    var msgs = [];
+    var msgEls = root.querySelectorAll("[data-msg]");
+    for (var i = 0; i < msgEls.length; i++) {
+      var el = msgEls[i];
+      msgs.push({
+        id: el.getAttribute("data-msg"),
+        row: el,
+        clip: el.querySelector("[data-clip]"),
+        bubble: el.querySelector("[data-bubble]")
+      });
+    }
+
+    var state = {
+      deleted: [],          // interactive: ids in the order they were deleted (undo pops the last)
+      toast: false,         // interactive: undo toast visible
+      step: 0,              // auto: current step
+      playing: auto && root.getAttribute("data-playing") !== "false",
+      timer: 0,
+      undoTimer: 0
+    };
+
+    function find(id) {
+      for (var k = 0; k < msgs.length; k++) {
+        if (msgs[k].id === id) return msgs[k];
+      }
+      return null;
+    }
+
+    function shownDeleted() {
+      return auto ? (AUTO_DELETE[state.step] ? [AUTO_DELETE[state.step]] : []) : state.deleted;
+    }
+
+    // writes only: attributes, text and inert flags
+    function render() {
+      var gone = shownDeleted();
+      var toastShown = auto ? AUTO_DELETE[state.step] !== null : state.toast;
+      var count = msgs.length - gone.length;
+
+      countEl.textContent = count + (count === 1 ? " message" : " messages");
+
+      for (var k = 0; k < msgs.length; k++) {
+        var m = msgs[k];
+        var isDeleted = gone.indexOf(m.id) !== -1;
+        m.row.toggleAttribute("data-deleted", isDeleted);
+        m.clip.toggleAttribute("inert", isDeleted); // a deleted message cannot take focus
+      }
+
+      empty.hidden = count !== 0;
+      toast.setAttribute("data-visible", String(toastShown));
+      toast.toggleAttribute("inert", !toastShown);
+    }
+
+    // Vaporize burst: 20 particles over the bubble. Reads (two boxes) first, then the writes.
+    // Each particle's delay, start point and drift are set inline; the CSS keyframes do the rest.
+    function burst(id) {
+      var m = find(id);
+      if (!m || !dustLayer) return;
+
+      var bubbleBox = m.bubble.getBoundingClientRect();
+      var listBox = list.getBoundingClientRect();
+      var left0 = bubbleBox.left - listBox.left;
+      var top0 = bubbleBox.top - listBox.top;
+
+      for (var p = 0; p < PARTICLE_COUNT; p++) {
+        var dust = document.createElement("span");
+        dust.className = "vd-dust";
+        dust.setAttribute("aria-hidden", "true");
+        dust.style.left = (left0 + particleX(p) * bubbleBox.width) + "px";
+        dust.style.top = (top0 + particleY(p) * bubbleBox.height) + "px";
+        dust.style.animationDelay = (p * 15) + "ms";
+        dust.style.setProperty("--vd-dx", ((particleX(p) - 0.5) * 16) + "px");
+        dust.style.setProperty("--vd-dy", (-(12 + (p % 21))) + "px");
+        dust.addEventListener("animationend", function (event) {
+          if (event.target === this) this.remove();
+        });
+        dustLayer.appendChild(dust);
+      }
+    }
+
+    function scheduleUndo() {
+      window.clearTimeout(state.undoTimer);
+      state.undoTimer = window.setTimeout(function () {
+        state.toast = false;
+        render();
+      }, UNDO_WINDOW_MS);
+    }
+
+    // interactive: delete a message (any order; each message once)
+    function handleDelete(id) {
+      if (state.deleted.indexOf(id) !== -1) return;
+      var remaining = msgs.length - state.deleted.length - 1;
+
+      burst(id);                  // reads the bubble before the row collapses
+      state.deleted.push(id);
+      state.toast = true;
+      render();
+      scheduleUndo();
+
+      if (announce) {
+        announce.textContent = "Message deleted, " + remaining + " " + (remaining === 1 ? "message" : "messages") + " left";
+      }
+    }
+
+    // interactive: restore the last deleted message
+    function handleUndo() {
+      if (!state.toast || state.deleted.length === 0) return;
+      state.deleted.pop();
+      state.toast = false;
+      window.clearTimeout(state.undoTimer);
+      render();
+      if (announce) announce.textContent = "Message restored";
+    }
+
+    function onClick(event) {
+      var target = event.target;
+      var del = target.closest ? target.closest("[data-delete]") : null;
+      if (del && root.contains(del)) {
+        handleDelete(del.getAttribute("data-delete"));
+        return;
+      }
+      var undo = target.closest ? target.closest("[data-undo]") : null;
+      if (undo && root.contains(undo)) handleUndo();
+    }
+
+    // auto: enter one step; the step's message is deleted (and its burst runs), then restored on the next step
+    function enterStep(step) {
+      state.step = step;
+      render();
+      if (AUTO_DELETE[step]) burst(AUTO_DELETE[step]);
+    }
+
+    function scheduleNext() {
+      window.clearTimeout(state.timer);
+      if (!state.playing) return;
+      state.timer = window.setTimeout(function () {
+        enterStep((state.step + 1) % AUTO_DURATIONS.length);
+        scheduleNext();
+      }, AUTO_DURATIONS[state.step]);
+    }
+
+    function setPlaying(playing) {
+      if (!auto) return;
+      state.playing = !!playing;
+      root.classList.toggle("is-paused", !state.playing);
+      if (state.playing) scheduleNext();
+      else window.clearTimeout(state.timer);
+    }
+
+    function destroy() {
+      window.clearTimeout(state.timer);
+      window.clearTimeout(state.undoTimer);
+      if (!auto) root.removeEventListener("click", onClick);
+      var dust = root.querySelectorAll(".vd-dust");
+      for (var d = 0; d < dust.length; d++) dust[d].remove();
+      root.removeAttribute("data-vd-ready");
+    }
+
+    if (auto) {
+      enterStep(0);
+      root.classList.toggle("is-paused", !state.playing);
+      scheduleNext();
+    } else {
+      render();
+      root.addEventListener("click", onClick);
+    }
+
+    return { setPlaying: setPlaying, destroy: destroy };
+  }
+
+  function initAll(scope) {
+    var roots = (scope || document).querySelectorAll("[data-vaporize-delete]");
+    var controllers = [];
+    for (var i = 0; i < roots.length; i++) {
+      var controller = init(roots[i]);
+      if (controller) controllers.push(controller);
+    }
+    return controllers;
+  }
+
+  window.VaporizeDelete = { init: init, initAll: initAll };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { initAll(); });
+  } else {
+    initAll();
+  }
+})();
+</script>
+</body>
+</html>

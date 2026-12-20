@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toast (pure HTML, CSS and JS)</title>
+  <style>
+/*
+ * Toast: pure CSS. No framework, no per-frame JavaScript.
+ *
+ * The stack, the enter and leave motion, the icon springs and the reduced-motion switch are CSS.
+ * JavaScript only sets the offsets (--vt-y, --vt-y-open, --vt-scale), the state attributes and the
+ * per-swipe drag value.
+ *
+ * Colours and durations read the project's tokens when they exist. Where a token is missing the
+ * value after the comma is used. The two springs are sampled with scripts/spring-linear.mjs:
+ *   POP:    stiffness 520, damping 30  -> visualDuration 0.2296 s, bounce 0.3422, css 0.3 s
+ *   SETTLE: stiffness 320, damping 36  -> visualDuration 0.2927 s, bounce 0 (true bounce is -0.006), css 0.42 s
+ * Each linear() curve has a plain ease-out fallback declared before it.
+ */
+
+/* ---------- region (the stack) ---------- */
+
+.vt-region {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: grid;
+  box-sizing: border-box;
+  width: 356px;
+  max-width: calc(100vw - 32px);
+  font-family: inherit;
+}
+
+/* all toasts share one grid cell, anchored at the top centre: the newest is at the front.
+   Collapsed: each older toast peeks out below and shrinks a little. Hovering the region opens the stack downward. */
+.vt-toast {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  min-width: 0;
+  transform: translateY(var(--vt-y, 0px)) scale(var(--vt-scale, 1));
+  transform-origin: top center;
+  translate: var(--vt-drag, 0px) 0;
+  filter:
+    drop-shadow(0 1px 1px rgb(0 0 0 / 0.05))
+    drop-shadow(0 2px 5px rgb(0 0 0 / 0.06));
+  transition:
+    transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 300ms ease;
+}
+
+.vt-region:hover .vt-toast {
+  transform: translateY(var(--vt-y-open, 0px)) scale(1);
+}
+
+/* more than three toasts: the extra ones stay hidden while collapsed */
+.vt-toast[data-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vt-region:hover .vt-toast[data-hidden="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* while the pointer is on the stack, or a swipe is in progress, nothing moves on a timer */
+.vt-toast[data-dragging="true"] {
+  transition: none;
+}
+
+/* back toasts show no content while collapsed (sonner squeezes them to the front's height) */
+.vt-region:not(:hover) .vt-toast[data-front="false"] .vt-body {
+  opacity: 0;
+}
+
+/* ---------- card ---------- */
+
+.vt-card {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px;
+  border-radius: 21px;
+  background: var(--card, #ffffff);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.07);
+}
+
+@supports (corner-shape: squircle) {
+  .vt-card,
+  .vt-tile,
+  .vt-action {
+    corner-shape: squircle;
+  }
+}
+
+.vt-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  transition: opacity 300ms ease;
+}
+
+.vt-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 36px;
+}
+
+.vt-text--plain {
+  padding-left: 6px;
+}
+
+.vt-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--vt-title, #000000);
+}
+
+.vt-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: #868593;
+}
+
+/* ---------- icon tile ---------- */
+
+.vt-tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.vt-tile[data-tone="success"] { background: #34c759; color: #ffffff; }
+.vt-tile[data-tone="error"]   { background: #ff3b30; color: #ffffff; }
+.vt-tile[data-tone="warning"] { background: #ff9500; color: #ffffff; }
+.vt-tile[data-tone="info"]    { background: #007aff; color: #ffffff; }
+.vt-tile[data-tone="loading"] { background: #f4f4f9; color: #868593; }
+
+.vt-glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.vt-svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vt-svg--spin {
+  stroke-width: 2.75;
+  animation: vt-spin 1s linear infinite;
+}
+
+/* the path draws itself: pathLength="1" plus a dash the length of the path */
+.vt-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* first icon: the tile eases in, then the glyph pops in over it, then the stroke draws */
+.vt-tile.is-arrive {
+  animation: vt-tile-in 420ms ease-out 240ms both;
+  animation-timing-function: linear(0 0%, 0.024 3.1%, 0.081 6.3%, 0.157 9.4%, 0.242 12.5%, 0.328 15.6%, 0.411 18.8%, 0.489 21.9%, 0.56 25%, 0.624 28.1%, 0.68 31.3%, 0.729 34.4%, 0.772 37.5%, 0.809 40.6%, 0.84 43.8%, 0.866 46.9%, 0.889 50%, 0.908 53.1%, 0.924 56.3%, 0.937 59.4%, 0.948 62.5%, 0.957 65.6%, 0.965 68.8%, 0.971 71.9%, 0.976 75%, 0.981 78.1%, 0.984 81.3%, 0.987 84.4%, 0.989 87.5%, 0.991 90.6%, 0.993 93.8%, 0.994 96.9%, 1 100%);
+}
+
+.vt-glyph.is-arrive {
+  animation: vt-glyph-in 300ms ease-out 320ms both;
+  animation-timing-function: linear(0 0%, 0.021 3.1%, 0.075 6.3%, 0.153 9.4%, 0.246 12.5%, 0.345 15.6%, 0.447 18.8%, 0.545 21.9%, 0.637 25%, 0.721 28.1%, 0.796 31.3%, 0.86 34.4%, 0.914 37.5%, 0.959 40.6%, 0.994 43.8%, 1.02 46.9%, 1.04 50%, 1.053 53.1%, 1.06 56.3%, 1.064 59.4%, 1.064 62.5%, 1.062 65.6%, 1.057 68.8%, 1.052 71.9%, 1.045 75%, 1.039 78.1%, 1.032 81.3%, 1.026 84.4%, 1.021 87.5%, 1.015 90.6%, 1.011 93.8%, 1.007 96.9%, 1 100%);
+}
+
+.vt-glyph.is-arrive .vt-path {
+  animation: vt-draw 300ms ease-out 420ms both;
+}
+
+/* a promise result: the spinner leaves, the new glyph pops in after it, the tile gives one bump */
+.vt-glyph.is-swap {
+  animation: vt-glyph-in 300ms ease-out 140ms both;
+  animation-timing-function: linear(0 0%, 0.021 3.1%, 0.075 6.3%, 0.153 9.4%, 0.246 12.5%, 0.345 15.6%, 0.447 18.8%, 0.545 21.9%, 0.637 25%, 0.721 28.1%, 0.796 31.3%, 0.86 34.4%, 0.914 37.5%, 0.959 40.6%, 0.994 43.8%, 1.02 46.9%, 1.04 50%, 1.053 53.1%, 1.06 56.3%, 1.064 59.4%, 1.064 62.5%, 1.062 65.6%, 1.057 68.8%, 1.052 71.9%, 1.045 75%, 1.039 78.1%, 1.032 81.3%, 1.026 84.4%, 1.021 87.5%, 1.015 90.6%, 1.011 93.8%, 1.007 96.9%, 1 100%);
+}
+
+.vt-glyph.is-swap .vt-path {
+  animation: vt-draw 300ms ease-out 240ms both;
+}
+
+.vt-glyph.is-leaving {
+  animation: vt-glyph-out 140ms ease-in both;
+}
+
+.vt-tile.is-bump {
+  animation: vt-bump 400ms ease-out 140ms both;
+}
+
+/* ---------- action and close ---------- */
+
+.vt-action {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  background: #f4f4f9;
+  color: #000000;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.vt-action:hover {
+  background: #ededf3;
+}
+
+.vt-action:active {
+  transform: scale(0.95);
+}
+
+.vt-action:focus-visible,
+.vt-close:focus-visible {
+  box-shadow: 0 0 0 2px rgb(252 76 1 / 0.6);
+}
+
+.vt-close {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #868593;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+  opacity: 0;
+  cursor: pointer;
+  outline: none;
+  transition: opacity 150ms ease, color 150ms ease;
+}
+
+.vt-toast:hover .vt-close,
+.vt-close:focus-visible {
+  opacity: 1;
+}
+
+.vt-close:hover {
+  color: #000000;
+}
+
+.vt-close .vt-svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3;
+}
+
+@media (hover: none) {
+  .vt-close {
+    display: none;
+  }
+}
+
+/* ---------- enter, leave and keyframes ---------- */
+
+.vt-toast.is-entering {
+  animation: vt-enter 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.vt-toast.is-leaving {
+  animation: vt-exit 200ms ease-in both;
+  pointer-events: none;
+}
+
+@keyframes vt-enter {
+  from { transform: translateY(calc(-100% - 24px)); }
+}
+
+@keyframes vt-exit {
+  from {
+    translate: var(--vt-drag, 0px) 0;
+    opacity: 1;
+  }
+  to {
+    translate: var(--vt-exit-x, calc(100% + 24px)) 0;
+    opacity: 0;
+  }
+}
+
+@keyframes vt-tile-in {
+  from { opacity: 0; scale: 0.85; }
+  to   { opacity: 1; scale: 1; }
+}
+
+@keyframes vt-glyph-in {
+  from { opacity: 0; scale: 0.4; }
+  to   { opacity: 1; scale: 1; }
+}
+
+@keyframes vt-glyph-out {
+  from { opacity: 1; scale: 1; }
+  to   { opacity: 0; scale: 0.5; }
+}
+
+@keyframes vt-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes vt-bump {
+  0%   { scale: 1; }
+  40%  { scale: 1.08; }
+  100% { scale: 1; }
+}
+
+@keyframes vt-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- dark mode (class on an ancestor, e.g. <html class="dark">) ---------- */
+
+.dark .vt-card {
+  background: #1c1c1e;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.dark .vt-toast {
+  filter:
+    drop-shadow(0 1px 1px rgb(0 0 0 / 0.3))
+    drop-shadow(0 2px 5px rgb(0 0 0 / 0.3));
+}
+
+.dark .vt-title { --vt-title: #ffffff; }
+.dark .vt-desc  { color: #868593; }
+
+.dark .vt-tile[data-tone="success"] { background: #30d158; }
+.dark .vt-tile[data-tone="error"]   { background: #ff453a; }
+.dark .vt-tile[data-tone="warning"] { background: #ff9f0a; }
+.dark .vt-tile[data-tone="info"]    { background: #0a84ff; }
+.dark .vt-tile[data-tone="loading"] { background: #2c2c2e; color: #9b9aa7; }
+
+.dark .vt-action {
+  background: #2c2c2e;
+  color: #ffffff;
+}
+
+.dark .vt-action:hover { background: #3a3a3c; }
+
+.dark .vt-close {
+  background: #2c2c2e;
+  color: #9b9aa7;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.dark .vt-close:hover { color: #ffffff; }
+
+/* ---------- reduced motion ----------
+ * Springs and bumps are off, glyphs appear at once with their stroke drawn, and the enter, leave
+ * and glyph-out animations are cut to 1 ms: their animationend still fires, so the element is removed.
+ * Transitions on colour, opacity and the stack are off, as in the original's motion-reduce variants. */
+@media (prefers-reduced-motion: reduce) {
+  .vt-region .vt-toast,
+  .vt-body,
+  .vt-tile,
+  .vt-action,
+  .vt-close {
+    transition: none;
+  }
+
+  .vt-tile.is-arrive,
+  .vt-glyph.is-arrive,
+  .vt-glyph.is-arrive .vt-path,
+  .vt-glyph.is-swap,
+  .vt-glyph.is-swap .vt-path,
+  .vt-tile.is-bump,
+  .vt-svg--spin {
+    animation: none !important;
+  }
+
+  .vt-toast.is-entering,
+  .vt-toast.is-leaving,
+  .vt-glyph.is-leaving {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* ---------- screen reader only (demo) ---------- */
+
+.vt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+</style>
+  <style>
+    /* demo page only: not part of the component */
+    html, body { margin: 0; height: 100%; }
+    body { background: #111111; color: #fafafa; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .demo { position: absolute; left: 0; right: 0; bottom: 120px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 16px; }
+    .demo button { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #26262b; color: #fafafa; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .demo button:hover { background: #32323a; }
+    .demo button:focus-visible { outline: 2px solid #fc4c01; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="demo">
+    <button type="button" data-demo="success">Success</button>
+    <button type="button" data-demo="error">Error</button>
+    <button type="button" data-demo="warning">Warning</button>
+    <button type="button" data-demo="info">Info</button>
+    <button type="button" data-demo="promise">Promise</button>
+    <button type="button" data-demo="undo">Undo</button>
+  </main>
+
+  <script>
+/*
+ * Toast: vanilla JavaScript, no framework.
+ *
+ * The script keeps the list of toasts (newest first), their timers and the swipe state, and
+ * writes the DOM once per change. Motion is in toast.css:
+ *   - enter and leave are CSS keyframes (set as classes, removed on animationend);
+ *   - the stack offsets are CSS custom properties: --vt-y (collapsed), --vt-y-open (hovered),
+ *     --vt-scale; this script measures the heights (reads) and writes the offsets (writes);
+ *   - the icon glyph swap and tile bump are CSS classes on the tile.
+ *
+ * Public API (window.Toast.toast):
+ *   toast(title, options) / toast.success / error / warning / info / loading
+ *   toast.promise(task, { loading, success, error }, options)
+ *   toast.dismiss(id?)            (no id: dismiss all)
+ * options: { id, description, action: { label, onClick }, duration (ms; loading defaults to Infinity), dismissible }
+ * Each call returns the toast id (promise returns the task's promise).
+ *
+ * Text is set as text: titles and descriptions are strings here, not React nodes.
+ */
+(function () {
+  "use strict";
+
+  var DEFAULT_DURATION = 4000; // sonner's default
+  var VISIBLE = 3;             // sonner's visibleToasts default
+  var GAP = 10;                // sonner's gap default
+  var PEEK = 10;               // px each collapsed back toast shows behind the front one
+  var SHRINK = 0.05;           // scale step per collapsed back toast
+  var SWIPE_THRESHOLD = 45;    // px, sonner's default swipe threshold
+  var EXIT_OFFSET = "24px";
+  var GLYPH_SWAP_MS = 140;     // the spinner leaves before the new glyph pops in
+
+  var GLYPHS = {
+    success: '<path class="vt-path" d="M6 12.5l4 4 8-9" pathLength="1"/>',
+    error: '<path class="vt-path" d="M7.5 7.5l9 9" pathLength="1"/><path class="vt-path" d="M16.5 7.5l-9 9" pathLength="1"/>',
+    warning: '<path class="vt-path" d="M12 6v7" pathLength="1"/><circle cx="12" cy="18" r="1.6" fill="currentColor" stroke="none"/>',
+    info: '<circle cx="12" cy="6.25" r="1.6" fill="currentColor" stroke="none"/><path class="vt-path" d="M12 11v7" pathLength="1"/>'
+  };
+  var SPINNER = '<svg class="vt-svg vt-svg--spin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" stroke-opacity="0.25"/><path d="M12 4a8 8 0 0 1 8 8"/></svg>';
+  var CLOSE_ICON = '<svg class="vt-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
+  var list = [];        // newest first
+  var nextId = 1;
+  var regionEl = null;
+  var hovering = false;
+  var hidden = false;
+
+  function find(id) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function resolve(value, input) {
+    return typeof value === "function" ? value(input) : value;
+  }
+
+  function region() {
+    if (regionEl) return regionEl;
+    regionEl = document.createElement("section");
+    regionEl.className = "vt-region";
+    regionEl.setAttribute("aria-label", "Notifications");
+    regionEl.setAttribute("aria-live", "polite");
+    regionEl.addEventListener("mouseenter", function () {
+      hovering = true;
+      syncTimers();
+    });
+    regionEl.addEventListener("mouseleave", function () {
+      hovering = false;
+      syncTimers();
+    });
+    document.body.appendChild(regionEl);
+    return regionEl;
+  }
+
+  function makeGlyph(type, mode) {
+    var glyph = document.createElement("span");
+    glyph.className = "vt-glyph is-" + mode;
+    glyph.innerHTML = type === "loading"
+      ? SPINNER
+      : '<svg class="vt-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + GLYPHS[type] + "</svg>";
+    return glyph;
+  }
+
+  function makeTile(type, mode) {
+    var tile = document.createElement("span");
+    tile.className = "vt-tile" + (mode === "arrive" ? " is-arrive" : " is-bump");
+    tile.setAttribute("data-tone", type);
+    tile.setAttribute("aria-hidden", "true");
+    tile.appendChild(makeGlyph(type, mode));
+    return tile;
+  }
+
+  // one button per toast; reads the current action at click time, so an update changes what it does
+  function makeActionButton(t) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "vt-action";
+    button.setAttribute("data-slot", "toast-action");
+    button.addEventListener("click", function () {
+      if (t.action) t.action.onClick();
+      dismiss(t.id);
+    });
+    return button;
+  }
+
+  function setTextParts(t) {
+    var el = t.el;
+    var title = el.querySelector(".vt-title");
+    title.textContent = t.title;
+
+    var desc = el.querySelector(".vt-desc");
+    if (t.description) {
+      if (!desc) {
+        desc = document.createElement("p");
+        desc.className = "vt-desc";
+        desc.setAttribute("data-slot", "toast-description");
+        el.querySelector(".vt-text").appendChild(desc);
+      }
+      desc.textContent = t.description;
+    } else if (desc) {
+      desc.remove();
+    }
+
+    var button = el.querySelector(".vt-action");
+    if (t.action) {
+      if (!button) {
+        button = makeActionButton(t);
+        el.querySelector(".vt-body").appendChild(button);
+      }
+      button.textContent = t.action.label;
+    } else if (button) {
+      button.remove();
+    }
+
+    el.querySelector(".vt-text").classList.toggle("vt-text--plain", t.type === "default");
+  }
+
+  function buildToast(t) {
+    var el = document.createElement("div");
+    el.className = "vt-toast is-entering";
+    el.setAttribute("data-slot", "toast");
+    el.setAttribute("data-type", t.type);
+    el.setAttribute("data-front", "true");
+    el.setAttribute("data-hidden", "false");
+
+    var card = document.createElement("div");
+    card.className = "vt-card";
+    var body = document.createElement("div");
+    body.className = "vt-body";
+    var text = document.createElement("div");
+    text.className = "vt-text";
+    text.innerHTML = '<p class="vt-title" data-slot="toast-title"></p>';
+    body.appendChild(text);
+    card.appendChild(body);
+    el.appendChild(card);
+
+    if (t.dismissible) {
+      var close = document.createElement("button");
+      close.type = "button";
+      close.className = "vt-close";
+      close.setAttribute("aria-label", "Dismiss");
+      close.setAttribute("data-slot", "toast-close");
+      close.innerHTML = CLOSE_ICON;
+      close.addEventListener("click", function () {
+        dismiss(t.id);
+      });
+      el.appendChild(close);
+    }
+
+    el.addEventListener("pointerdown", function (event) {
+      if (event.button !== 0 || (event.target.closest && event.target.closest("button"))) return;
+      t.drag = { x: event.clientX, pointer: event.pointerId };
+      t.dx = 0;
+      el.setAttribute("data-dragging", "true");
+      el.setPointerCapture(event.pointerId);
+    });
+    el.addEventListener("pointermove", function (event) {
+      if (!t.drag) return;
+      t.dx = event.clientX - t.drag.x;
+      el.style.setProperty("--vt-drag", t.dx + "px");
+    });
+    function endDrag() {
+      if (!t.drag) return;
+      var dx = t.dx;
+      t.drag = null;
+      el.setAttribute("data-dragging", "false");
+      if (Math.abs(dx) > SWIPE_THRESHOLD) {
+        dismiss(t.id, dx < 0 ? -1 : 1);
+      } else {
+        el.style.setProperty("--vt-drag", "0px");
+      }
+    }
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+
+    el.addEventListener("animationend", function (event) {
+      if (event.target === el) {
+        if (event.animationName === "vt-exit") {
+          el.remove();
+          list = list.filter(function (x) { return x !== t; });
+          layout();
+        } else if (event.animationName === "vt-enter") {
+          el.classList.remove("is-entering");
+        }
+        return;
+      }
+      // tile animations (the first-arrival ease-in and the bump)
+      if (event.target.classList && event.target.classList.contains("vt-tile")) {
+        if (event.animationName === "vt-tile-in") event.target.classList.remove("is-arrive");
+        if (event.animationName === "vt-bump") event.target.classList.remove("is-bump");
+      }
+    });
+
+    return el;
+  }
+
+  // Stack offsets. Reads first (heights), then writes (custom properties, z-order, state attributes).
+  function layout() {
+    var visible = list.filter(function (t) { return !t.leaving; });
+    var heights = visible.map(function (t) { return t.el.offsetHeight; });
+
+    var openY = 0;
+    for (var i = 0; i < visible.length; i++) {
+      var el = visible[i].el;
+      var collapsedY = i * PEEK;
+      el.style.zIndex = String(visible.length - i);
+      el.style.setProperty("--vt-y", collapsedY + "px");
+      el.style.setProperty("--vt-y-open", openY + "px");
+      el.style.setProperty("--vt-scale", String(1 - i * SHRINK));
+      el.setAttribute("data-front", String(i === 0));
+      el.setAttribute("data-hidden", String(i >= VISIBLE));
+      openY += heights[i] + GAP;
+    }
+  }
+
+  // timers: a toast's remaining time counts down only while the stack is not hovered or the page is shown
+  function syncTimers() {
+    var paused = hovering || hidden;
+    var now = Date.now();
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (t.leaving) continue;
+      if (paused && t.timer) {
+        window.clearTimeout(t.timer);
+        t.timer = 0;
+        t.remaining -= now - t.startedAt;
+      } else if (!paused && !t.timer && isFinite(t.remaining)) {
+        t.startedAt = now;
+        t.timer = window.setTimeout(makeExpire(t.id), t.remaining);
+      }
+    }
+  }
+
+  function makeExpire(id) {
+    return function () { dismiss(id); };
+  }
+
+  function startTimer(t, duration) {
+    window.clearTimeout(t.timer);
+    t.timer = 0;
+    t.remaining = duration;
+    syncTimers();
+  }
+
+  function updateToast(t, type, title, description, action) {
+    var previous = t.type;
+    t.type = type;
+    t.title = title;
+    t.description = description;
+    t.action = action;
+    t.el.setAttribute("data-type", type);
+    setTextParts(t);
+
+    if (type === "default") {
+      if (t.tile) {
+        t.tile.remove();
+        t.tile = null;
+      }
+    } else if (!t.tile) {
+      t.tile = makeTile(type, "arrive");
+      t.el.querySelector(".vt-body").insertBefore(t.tile, t.el.querySelector(".vt-body").firstChild);
+    } else if (previous !== type) {
+      // the spinner (or the old glyph) leaves, the new glyph pops in after it, the tile bumps once
+      var old = t.tile.querySelector(".vt-glyph");
+      if (old) {
+        old.classList.remove("is-arrive", "is-swap");
+        old.classList.add("is-leaving");
+        window.setTimeout(function () { old.remove(); }, GLYPH_SWAP_MS);
+      }
+      t.tile.setAttribute("data-tone", type);
+      t.tile.appendChild(makeGlyph(type, "swap"));
+      t.tile.classList.add("is-bump");
+    }
+  }
+
+  function show(type, title, options) {
+    options = options || {};
+    var duration = options.duration !== undefined
+      ? options.duration
+      : (type === "loading" ? Infinity : DEFAULT_DURATION);
+    var id = options.id !== undefined ? options.id : nextId++;
+    var existing = find(id);
+
+    if (existing && !existing.leaving) {
+      updateToast(existing, type, title, options.description, options.action);
+      startTimer(existing, duration);
+      layout();
+      return id;
+    }
+
+    var t = {
+      id: id,
+      type: type,
+      title: title,
+      description: options.description,
+      action: options.action,
+      dismissible: options.dismissible !== false,
+      tile: null,
+      timer: 0,
+      remaining: duration,
+      startedAt: 0,
+      leaving: false,
+      drag: null,
+      dx: 0,
+      el: null
+    };
+    t.el = buildToast(t);
+    t.el.querySelector(".vt-title").textContent = title;
+    setTextParts(t);
+    if (type !== "default") {
+      t.tile = makeTile(type, "arrive");
+      var body = t.el.querySelector(".vt-body");
+      body.insertBefore(t.tile, body.firstChild);
+    }
+
+    list.unshift(t);
+    region().appendChild(t.el);
+    startTimer(t, duration);
+    layout();
+    return id;
+  }
+
+  function dismiss(id, swipeDirection) {
+    if (id === undefined) {
+      list.slice().forEach(function (t) { dismiss(t.id); });
+      return;
+    }
+    var t = find(id);
+    if (!t || t.leaving) return;
+
+    window.clearTimeout(t.timer);
+    t.timer = 0;
+    t.leaving = true;
+    var exitX = swipeDirection === -1 ? "calc(-100% - " + EXIT_OFFSET + ")" : "calc(100% + " + EXIT_OFFSET + ")";
+    t.el.style.setProperty("--vt-exit-x", exitX);
+    t.el.setAttribute("data-dragging", "false");
+    t.el.classList.add("is-leaving");
+    layout();
+  }
+
+  function promise(task, messages, options) {
+    options = options || {};
+    var id = show("loading", messages.loading, Object.assign({}, options, { duration: Infinity }));
+    var pending = typeof task === "function" ? task() : task;
+    // catch after then, so a throwing success message still leaves the spinner
+    pending
+      .then(function (data) {
+        show("success", resolve(messages.success, data), Object.assign({}, options, { id: id }));
+      })
+      .catch(function (error) {
+        show("error", resolve(messages.error, error), Object.assign({}, options, { id: id }));
+      });
+    return pending;
+  }
+
+  var toast = function (title, options) {
+    return show("default", title, options);
+  };
+  toast.success = function (title, options) { return show("success", title, options); };
+  toast.error = function (title, options) { return show("error", title, options); };
+  toast.warning = function (title, options) { return show("warning", title, options); };
+  toast.info = function (title, options) { return show("info", title, options); };
+  toast.loading = function (title, options) { return show("loading", title, options); };
+  toast.promise = promise;
+  toast.dismiss = dismiss;
+
+  document.addEventListener("visibilitychange", function () {
+    hidden = document.hidden;
+    syncTimers();
+  });
+
+  window.Toast = { toast: toast };
+})();
+</script>
+  <script>
+    (function () {
+      var T = window.Toast.toast;
+      var actions = {
+        "success": function () { T.success("Changes saved"); },
+        "error": function () { T.error("Upload failed", { description: "Check your connection and try again." }); },
+        "warning": function () { T.warning("Storage almost full", { description: "You have used 92% of your 5 GB." }); },
+        "info": function () { T.info("New version available", { action: { label: "Update", onClick: function () { T("Updating..."); } } }); },
+        "promise": function () {
+          T.promise(new Promise(function (resolve) { setTimeout(function () { resolve({ n: 3 }); }, 1800); }), {
+            loading: "Saving...", success: function (d) { return "Saved " + d.n + " items"; }, error: "Could not save"
+          });
+        },
+        "undo": function () {
+          T("Message deleted", { action: { label: "Undo", onClick: function () { T.success("Message restored"); } } });
+        }
+      };
+      document.querySelectorAll("[data-demo]").forEach(function (button) {
+        button.addEventListener("click", function () { actions[button.getAttribute("data-demo")](); });
+      });
+    })();
+  </script>
+</body>
+</html>

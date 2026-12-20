@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Infinite marquee</title>
+  <style>
+    /* ---------- Demo page scaffolding (not part of the component) ---------- */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;   /* centre vertically; the bar stretches full width */
+      background: #0b0b0b;
+    }
+
+    /* ---------- Marquee component ---------- */
+
+    /* Loop keyframes: the track moves exactly half its width to the left.
+       The first half and the second half are identical, so the reset is invisible. */
+    @keyframes marquee-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* Container: clips the moving track and paints the edge fades. */
+    .marquee {
+      /* Configurable knobs */
+      --marquee-duration: 24s;   /* time for one full loop; lower = faster */
+      --marquee-gap: 2.5rem;     /* space between items, and between copies */
+      --marquee-bg: #ffd60a;
+      --marquee-fg: #0b0b0b;
+
+      position: relative;
+      width: 100%;               /* must be the viewport width, not the track width,
+                                    or the script measures too small and skips repeats */
+      overflow: hidden;
+      background: var(--marquee-bg);
+      color: var(--marquee-fg);
+      padding-block: 0.9rem;
+
+      /* Soft fades on both edges. The mask fades the content, not the bar. */
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+              mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    }
+
+    /* Track: holds the groups side by side.
+       width: max-content stops flex from squeezing them. */
+    .marquee__track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll var(--marquee-duration) linear infinite;
+      will-change: transform; /* promotes the track to its own GPU layer */
+    }
+
+    /* One group = one full copy of the item list. */
+    .marquee__group {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;             /* never shrink a copy, or the math breaks */
+      gap: var(--marquee-gap);
+      /* Trailing padding equal to the gap makes the space between the last item of
+         one copy and the first item of the next match the normal spacing: no seam. */
+      padding-right: var(--marquee-gap);
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+    }
+
+    /* Each item stays on one line, so it never wraps mid-text on narrow screens. */
+    .marquee__item {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      font: 900 clamp(0.95rem, 2.4vw, 1.4rem) / 1 "Arial Black", system-ui, sans-serif;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .marquee__item a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .marquee__item a:focus-visible {
+      outline: 3px solid var(--marquee-fg);
+      outline-offset: 4px;
+    }
+
+    .marquee__sep {
+      font-size: 0.9em;
+    }
+
+    /* Pause on hover, or when a link inside has keyboard focus.
+       animation-play-state freezes the track where it is and resumes without a jump. */
+    .marquee:hover .marquee__track,
+    .marquee:focus-within .marquee__track {
+      animation-play-state: paused;
+    }
+
+    /* Reduced motion: stop the scroll and show the real items as a tidy, wrapping row. */
+    @media (prefers-reduced-motion: reduce) {
+      .marquee {
+        -webkit-mask-image: none;
+                mask-image: none;
+      }
+
+      .marquee__track {
+        animation: none;
+        display: block;            /* the groups become full-width blocks */
+        width: auto;
+      }
+
+      .marquee__group {
+        flex-wrap: wrap;           /* wrap between items, never inside one */
+        justify-content: center;
+        row-gap: 0.6rem;
+        padding: 0 1rem;
+      }
+
+      /* Hidden copies are only needed for the scroll, so hide them. */
+      .marquee__group[aria-hidden="true"] {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ---------- Marquee component markup ---------- -->
+  <section class="marquee" aria-label="Store announcements">
+    <div class="marquee__track">
+
+      <!-- The real, readable item set. The script adds the hidden copies after it. -->
+      <ul class="marquee__group">
+        <li class="marquee__item">New drop Friday</li>
+        <li class="marquee__item marquee__sep" aria-hidden="true">✶</li>
+        <li class="marquee__item">Free shipping over $50</li>
+        <li class="marquee__item marquee__sep" aria-hidden="true">✶</li>
+        <li class="marquee__item"><a href="#collection">Shop the collection</a></li>
+        <li class="marquee__item marquee__sep" aria-hidden="true">✶</li>
+      </ul>
+
+    </div>
+  </section>
+
+  <script>
+    /* Makes the loop endless at any width.
+       Rule: the first half of the track must be at least as wide as the viewport,
+       and the second half must be an identical copy of it. The animation moves
+       exactly one half, so the viewport is never left showing empty space. */
+    document.querySelectorAll('.marquee').forEach((marquee) => {
+      const track = marquee.querySelector('.marquee__track');
+      const itemsHTML = track.querySelector('.marquee__group').innerHTML;
+
+      // Builds one set of items. Hidden copies are aria-hidden and inert,
+      // so their links are not announced and cannot be focused.
+      const makeGroup = (hidden) => {
+        const ul = document.createElement('ul');
+        ul.className = 'marquee__group';
+        if (hidden) {
+          ul.setAttribute('aria-hidden', 'true');
+          ul.inert = true;
+        }
+        ul.innerHTML = itemsHTML;
+        return ul;
+      };
+
+      const build = () => {
+        track.replaceChildren();
+
+        // First half: the real set, then hidden repeats until the half covers the viewport.
+        const real = makeGroup(false);
+        track.append(real);
+        let halfWidth = real.offsetWidth;
+        let halfCount = 1;
+        while (halfWidth < marquee.clientWidth) {
+          track.append(makeGroup(true));
+          halfWidth += real.offsetWidth;
+          halfCount += 1;
+        }
+
+        // Second half: identical hidden copies, so -50% lands exactly on the first half's start.
+        for (let i = 0; i < halfCount; i++) {
+          track.append(makeGroup(true));
+        }
+      };
+
+      build();
+
+      // Rebuild on resize (debounced) so the repeat count matches the new width.
+      let timer;
+      window.addEventListener('resize', () => {
+        clearTimeout(timer);
+        timer = setTimeout(build, 150);
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,299 @@
+{
+  "plan": {
+    "serveRoot": "C:/Users/elseh/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/d207510e-3f47-4503-ae9b-e1b3471fbbb6/d11d8b32-aa9d-4882-a1a6-84b908ad0b36/scratch-2026-12-07-63d215",
+    "runs": 5,
+    "warmupRuns": 1,
+    "compression": "gzip",
+    "viewport": {
+      "width": 412,
+      "height": 860
+    },
+    "pages": [
+      {
+        "name": "rolling-number",
+        "path": "rolling-number.html"
+      }
+    ],
+    "cpuRates": [
+      1,
+      4
+    ],
+    "networks": [
+      "none",
+      "fast3g",
+      "slow3g"
+    ],
+    "motion": [
+      "normal"
+    ],
+    "cache": [
+      "cold"
+    ],
+    "ready": {
+      "selector": "#counter"
+    },
+    "steps": [
+      {
+        "type": "wait",
+        "ms": 300
+      },
+      {
+        "type": "click",
+        "selector": "#shuffle",
+        "label": "shuffle"
+      },
+      {
+        "type": "wait",
+        "ms": 800
+      },
+      {
+        "type": "eval",
+        "label": "counter value after shuffle",
+        "expression": "document.getElementById('counter').getAttribute('value')"
+      }
+    ],
+    "serveRootAbs": "C:\\Users\\elseh\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\d207510e-3f47-4503-ae9b-e1b3471fbbb6\\d11d8b32-aa9d-4882-a1a6-84b908ad0b36\\scratch-2026-12-07-63d215"
+  },
+  "only": null,
+  "browser": {
+    "label": "Chrome (channel chrome)",
+    "version": "158.0.8127.108"
+  },
+  "results": [
+    {
+      "page": "rolling-number",
+      "network": "none",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 29,
+        "fcpMs": 44,
+        "readyMs": 8.4,
+        "transferBytes": 2064,
+        "domNodes": 86,
+        "longTasks": 0,
+        "taskMs": 47.4,
+        "scriptMs": 11,
+        "layoutMs": 9.1
+      },
+      "clicks": [
+        {
+          "label": "shuffle",
+          "handlerMs": 0.3,
+          "commitMs": 0.3,
+          "frameMs": 24.2
+        }
+      ],
+      "evals": {
+        "counter value after shuffle": [
+          "\"3988.31\"",
+          "\"7992.26\"",
+          "\"8633.23\"",
+          "\"3501.70\"",
+          "\"2751.30\""
+        ]
+      }
+    },
+    {
+      "page": "rolling-number",
+      "network": "none",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 130.9,
+        "fcpMs": 172,
+        "readyMs": 28,
+        "transferBytes": 2064,
+        "domNodes": 86,
+        "longTasks": 1,
+        "taskMs": 209.2,
+        "scriptMs": 51.4,
+        "layoutMs": 43.1
+      },
+      "clicks": [
+        {
+          "label": "shuffle",
+          "handlerMs": 1.9,
+          "commitMs": 1.9,
+          "frameMs": 8.9
+        }
+      ],
+      "evals": {
+        "counter value after shuffle": [
+          "\"8608.19\"",
+          "\"4665.38\"",
+          "\"7768.78\"",
+          "\"1034.46\"",
+          "\"3479.79\""
+        ]
+      }
+    },
+    {
+      "page": "rolling-number",
+      "network": "fast3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 198.5,
+        "fcpMs": 212,
+        "readyMs": 178,
+        "transferBytes": 2064,
+        "domNodes": 86,
+        "longTasks": 0,
+        "taskMs": 47.5,
+        "scriptMs": 11.1,
+        "layoutMs": 9.1
+      },
+      "clicks": [
+        {
+          "label": "shuffle",
+          "handlerMs": 0.4,
+          "commitMs": 0.5,
+          "frameMs": 17.2
+        }
+      ],
+      "evals": {
+        "counter value after shuffle": [
+          "\"6799.97\"",
+          "\"6294.90\"",
+          "\"4629.80\"",
+          "\"5908.33\"",
+          "\"4799.40\""
+        ]
+      }
+    },
+    {
+      "page": "rolling-number",
+      "network": "fast3g",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 298,
+        "fcpMs": 324,
+        "readyMs": 194.9,
+        "transferBytes": 2064,
+        "domNodes": 86,
+        "longTasks": 1,
+        "taskMs": 210.9,
+        "scriptMs": 50.6,
+        "layoutMs": 42.4
+      },
+      "clicks": [
+        {
+          "label": "shuffle",
+          "handlerMs": 2,
+          "commitMs": 2.2,
+          "frameMs": 10.2
+        }
+      ],
+      "evals": {
+        "counter value after shuffle": [
+          "\"5993.92\"",
+          "\"7939.25\"",
+          "\"7139.75\"",
+          "\"1499.30\"",
+          "\"8712.55\""
+        ]
+      }
+    },
+    {
+      "page": "rolling-number",
+      "network": "slow3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 477.1,
+        "fcpMs": 496,
+        "readyMs": 455.7,
+        "transferBytes": 2064,
+        "domNodes": 86,
+        "longTasks": 0,
+        "taskMs": 47.2,
+        "scriptMs": 11.2,
+        "layoutMs": 9.1
+      },
+      "clicks": [
+        {
+          "label": "shuffle",
+          "handlerMs": 0.4,
+          "commitMs": 0.4,
+          "frameMs": 20.9
+        }
+      ],
+      "evals": {
+        "counter value after shuffle": [
+          "\"3690.76\"",
+          "\"3380.72\"",
+          "\"5221.94\"",
+          "\"4280.32\"",
+          "\"7697.94\""
+        ]
+      }
+    },
+    {
+      "page": "rolling-number",
+      "network": "slow3g",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 560.3,
+        "fcpMs": 592,
+        "readyMs": 463,
+        "transferBytes": 2064,
+        "domNodes": 86,
+        "longTasks": 1,
+        "taskMs": 195.6,
+        "scriptMs": 50.6,
+        "layoutMs": 40.2
+      },
+      "clicks": [
+        {
+          "label": "shuffle",
+          "handlerMs": 1.6,
+          "commitMs": 1.6,
+          "frameMs": 13
+        }
+      ],
+      "evals": {
+        "counter value after shuffle": [
+          "\"3589.37\"",
+          "\"2213.60\"",
+          "\"4948.46\"",
+          "\"5336.91\"",
+          "\"2805.05\""
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T13:00:16.580Z"
+}

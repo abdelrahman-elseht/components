@@ -1,0 +1,91 @@
+{
+  "plan": {
+    "serveRoot": "receipt-css-only",
+    "runs": 5,
+    "warmupRuns": 1,
+    "viewport": {
+      "width": 412,
+      "height": 860
+    },
+    "compression": "gzip",
+    "pages": [
+      {
+        "name": "css-only-receipt",
+        "path": "index.html"
+      }
+    ],
+    "cpuRates": [
+      1,
+      4,
+      6
+    ],
+    "networks": [
+      "fast3g"
+    ],
+    "motion": [
+      "normal",
+      "reduce"
+    ],
+    "cache": [
+      "cold"
+    ],
+    "ready": {
+      "selector": ".cf-paper"
+    },
+    "screenshot": true,
+    "screenshotDir": "bench-screenshots",
+    "steps": [
+      {
+        "type": "wait",
+        "ms": 2600
+      },
+      {
+        "type": "eval",
+        "label": "stamp visible after open",
+        "expression": "getComputedStyle(document.querySelector('.cf-stamp')).opacity",
+        "expect": "1"
+      },
+      {
+        "type": "screenshot",
+        "label": "receipt open"
+      }
+    ],
+    "serveRootAbs": "F:\\projects\\Components\\receipt-printer\\receipt-css-only"
+  },
+  "only": "cpu=1,motion=normal",
+  "browser": {
+    "label": "Chrome (channel chrome)",
+    "version": "158.0.8127.108"
+  },
+  "results": [
+    {
+      "page": "css-only-receipt",
+      "network": "fast3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 1054.3,
+        "fcpMs": 556,
+        "readyMs": 180.9,
+        "transferBytes": 63713,
+        "domNodes": 66,
+        "longTasks": 0,
+        "taskMs": 85.5,
+        "scriptMs": 1.4,
+        "layoutMs": 46.3
+      },
+      "clicks": [],
+      "evals": {
+        "stamp visible after open": [
+          "\"1\""
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T20:24:49.967Z"
+}

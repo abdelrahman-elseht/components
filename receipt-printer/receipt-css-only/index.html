@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order receipt: on-site (confirmed)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@500;600&display=swap">
+<link rel="stylesheet" href="receipt.css">
+<script src="receipt.js" defer></script>
+</head>
+<body>
+<span id="closed" class="cf-anchor"></span>
+<p class="cf-page">Cart</p>
+
+<div class="cf-overlay" role="dialog" aria-modal="true" aria-label="Order receipt">
+  <a class="cf-scrim" href="#closed" aria-label="Close receipt"></a>
+  <div class="cf-window">
+    <article class="cf-paper">
+      <header>
+        <p class="cf-merchant">Northside Coffee</p>
+        <p class="cf-meta">Queen Street West, Cairo</p>
+        <p class="cf-meta">7 Dec 2026, 4:00 pm · #NS-12345</p>
+      </header>
+      <hr class="cf-rule">
+      <div class="cf-items">
+        <div class="cf-item"><div><p class="cf-name">Flat white</p><p class="cf-sub">2 × 85.00 EGP</p></div><p class="cf-amt">170.00 EGP</p></div>
+        <div class="cf-item"><div><p class="cf-name">Butter croissant</p><p class="cf-sub">1 × 60.00 EGP</p></div><p class="cf-amt">60.00 EGP</p></div>
+      </div>
+      <hr class="cf-rule">
+      <dl class="cf-sums">
+        <div><dt>Subtotal</dt><dd>230.00 EGP</dd></div>
+        <div><dt>Taxes (14%)</dt><dd>1.14 EGP</dd></div>
+        <div><dt>Service fees</dt><dd>1.14 EGP</dd></div>
+      </dl>
+      <hr class="cf-rule">
+      <div class="cf-stamp-row"><span class="cf-stamp">Confirmed</span></div>
+      <div class="cf-total"><span>Total</span><strong>232.28 EGP</strong></div>
+      <hr class="cf-rule">
+      <dl class="cf-sums">
+        <div><dt>Order type</dt><dd>On-site</dd></div>
+        <div><dt>Details</dt><dd>Served at your table</dd></div>
+      </dl>
+      <section class="cf-steps">
+        <p class="cf-steps-title">Show this to your waiter</p>
+        <p class="cf-hint">This receipt lists everything you ordered. Show it to the waiter or any staff member so they know what to bring.</p>
+      </section>
+      <p class="cf-thanks">Thank you, your order is confirmed</p>
+    </article>
+    <div class="cf-slot" aria-hidden="true"></div>
+  </div>
+  <div class="cf-actions"><a class="cf-done" href="#closed">Done</a></div>
+</div>
+
+<div class="cf-closedbar"><a href="#">Show receipt</a></div>
+</body>
+</html>

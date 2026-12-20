@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaporize delete (pure HTML, CSS and JS)</title>
+  <link rel="stylesheet" href="vaporize-delete.css">
+  <style>
+    /* demo page only: not part of the component */
+    body { margin: 0; padding: 24px 16px; background: #f4f4f5; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #18181b; }
+    .demo { max-width: 420px; margin: 0 auto; display: grid; gap: 32px; }
+    .demo h2 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #52525b; }
+    .demo .vd { background: #fafafa; border-radius: 16px; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-delete" viewBox="0 0 24 24" fill="none">
+    <path d="M18.8516 16.3743L19.5 6H4.5L5.14839 16.3743C5.315 19.0401 5.39831 20.373 6.26426 21.1865C7.13021 22 8.46571 22 11.1367 22H12.8633C15.5343 22 16.8698 22 17.7357 21.1865C18.6017 20.373 18.685 19.0401 18.8516 16.3743Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M16 6H21M16 6L15.3778 4.34082C15.0007 3.33524 14.8122 2.83245 14.4402 2.50292C14.3213 2.39765 14.1904 2.3069 14.0501 2.2326C13.6109 2 13.074 2 12 2C10.926 2 10.3891 2 9.9499 2.2326C9.8096 2.3069 9.67865 2.39765 9.55982 2.50292C9.18783 2.83245 8.99928 3.33524 8.62219 4.34082L8 6M16 6H8M3 6H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M9.5 11V17M14.5 11V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-hashtag" viewBox="0 0 24 24" fill="none">
+    <path d="M14 21L18 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M6 21L10 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M5 8H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M3 16H19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+  </svg>
+
+  <main class="demo">
+    <section>
+      <h2>Interactive: delete a message, then Undo</h2>
+      <div class="vd" data-vaporize-delete data-mode="interactive">
+        <div class="vd-card">
+          <div class="vd-head">
+            <svg class="vd-hash" aria-hidden="true" focusable="false"><use href="#i-hashtag"></use></svg>
+            <p class="vd-title">Design review</p>
+            <p class="vd-count" data-count>3 messages</p>
+          </div>
+          <div class="vd-list" data-list>
+            <div class="vd-msg" data-msg="nora" data-name="Nora Lindgren">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">NL<img src="/avatars/05.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Nora Lindgren</span>
+                      <span class="vd-time">10:42</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      Can we ship the toast today?
+                      <button type="button" class="vd-delete" data-delete="nora" aria-label="Delete message from Nora Lindgren"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-msg" data-msg="daniel" data-name="Daniel Okafor">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">DO<img src="/avatars/04.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Daniel Okafor</span>
+                      <span class="vd-time">10:44</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      Exit feels a beat too long.
+                      <button type="button" class="vd-delete" data-delete="daniel" aria-label="Delete message from Daniel Okafor"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-msg" data-msg="priya" data-name="Priya Raman">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">PR<img src="/avatars/14.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Priya Raman</span>
+                      <span class="vd-time">10:47</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      I'll take the motion pass.
+                      <button type="button" class="vd-delete" data-delete="priya" aria-label="Delete message from Priya Raman"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-dust-layer" data-dust></div>
+          </div>
+          <p class="vd-empty" data-empty hidden>No messages in this channel</p>
+        </div>
+
+        <div class="vd-toast" data-toast data-visible="false" inert>
+          <div class="vd-toast-card">
+            <span class="vd-toast-icon" aria-hidden="true"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></span>
+            <span class="vd-toast-text">Message deleted</span>
+            <button type="button" class="vd-undo" data-undo>Undo</button>
+          </div>
+        </div>
+        
+        <p class="vd-sr" aria-live="polite" data-announce></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Auto loop: Daniel's message vaporizes once per round (playing)</h2>
+      <div class="vd" data-vaporize-delete data-mode="auto" data-playing="true" inert>
+        <div class="vd-card">
+          <div class="vd-head">
+            <svg class="vd-hash" aria-hidden="true" focusable="false"><use href="#i-hashtag"></use></svg>
+            <p class="vd-title">Design review</p>
+            <p class="vd-count" data-count>3 messages</p>
+          </div>
+          <div class="vd-list" data-list>
+            <div class="vd-msg" data-msg="nora" data-name="Nora Lindgren">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">NL<img src="/avatars/05.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Nora Lindgren</span>
+                      <span class="vd-time">10:42</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      Can we ship the toast today?
+                      <button type="button" class="vd-delete" data-delete="nora" aria-label="Delete message from Nora Lindgren"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-msg" data-msg="daniel" data-name="Daniel Okafor">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">DO<img src="/avatars/04.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Daniel Okafor</span>
+                      <span class="vd-time">10:44</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      Exit feels a beat too long.
+                      <button type="button" class="vd-delete" data-delete="daniel" aria-label="Delete message from Daniel Okafor"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-msg" data-msg="priya" data-name="Priya Raman">
+              <div class="vd-clip" data-clip>
+                <div class="vd-row">
+                  <span class="vd-avatar" aria-hidden="true">PR<img src="/avatars/14.png" alt="" loading="lazy"></span>
+                  <div class="vd-body">
+                    <div class="vd-meta">
+                      <span class="vd-name">Priya Raman</span>
+                      <span class="vd-time">10:47</span>
+                    </div>
+                    <div class="vd-bubble" data-bubble>
+                      I'll take the motion pass.
+                      <button type="button" class="vd-delete" data-delete="priya" aria-label="Delete message from Priya Raman"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vd-dust-layer" data-dust></div>
+          </div>
+          <p class="vd-empty" data-empty hidden>No messages in this channel</p>
+        </div>
+
+        <div class="vd-toast" data-toast data-visible="false" inert>
+          <div class="vd-toast-card">
+            <span class="vd-toast-icon" aria-hidden="true"><svg class="vd-i" aria-hidden="true" focusable="false"><use href="#i-delete"></use></svg></span>
+            <span class="vd-toast-text">Message deleted</span>
+            <button type="button" class="vd-undo" data-undo>Undo</button>
+          </div>
+        </div>
+        
+      </div>
+    </section>
+  </main>
+
+  <script src="vaporize-delete.js" defer></script>
+</body>
+</html>

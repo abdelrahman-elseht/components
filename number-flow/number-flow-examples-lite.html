@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NumberFlow examples (lite)</title>
+  <style>
+    :root { --line: #e6e6e8; --ink: #111; --muted: #666; --ring: #2563eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #f6f6f7; }
+    main { max-width: 640px; margin: 0 auto; padding: 2rem 1rem 4rem; display: grid; gap: 2.5rem; }
+    h1 { font-size: 1.75rem; margin: 0; text-align: center; }
+    h2 { font-size: 0.85rem; font-weight: 600; margin: 0 0 0.6rem; color: var(--muted); letter-spacing: 0.02em; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem; content-visibility: auto; contain-intrinsic-size: auto 220px; }
+    .center { display: grid; place-items: center; gap: 1rem; min-height: 9rem; }
+    .muted { color: var(--muted); font-size: 0.85rem; margin: 0; text-align: center; }
+    button { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.9rem; cursor: pointer; }
+    button:hover { background: #f2f2f4; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    flow-number { font-size: 3.5rem; font-weight: 700; }
+
+    .stepper { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+    .step { border: 0; border-radius: 0; background: transparent; padding: 0 1.1rem; display: grid; place-items: center; }
+    .step:hover { background: #f2f2f4; }
+    .field { position: relative; display: grid; place-items: center; }
+    .field > * { grid-area: 1 / 1; }
+    .native { font: inherit; font-size: 3.5rem; font-weight: 700; line-height: 1; width: 4ch; padding: 0.1em 0; text-align: center; background: transparent; border: 0; color: transparent; caret-color: var(--ink); outline: none; -moz-appearance: textfield; }
+    .native::-webkit-inner-spin-button, .native::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .native.quiet { caret-color: transparent; }
+    .field flow-number { pointer-events: none; }
+
+    .activity { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; color: #52525b; }
+    .activity svg { width: 1.1rem; height: 1.1rem; flex: none; }
+    .act { display: inline-flex; align-items: center; gap: 0.35rem; border: 0; background: none; padding: 0.25rem 0.3rem; color: inherit; }
+    .act:hover { background: none; }
+    .act.like.on { color: #ec4899; }
+    .act.rep.on { color: #10b981; }
+    .act.bm.on { color: #3b82f6; }
+    .act.like.on svg.fillable, .act.bm.on svg.fillable { fill: currentColor; }
+    .stat { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .sm { font-size: 1rem; font-weight: 500; }
+
+    /* Countdown: the colons are centred on the digits */
+    .clock { display: flex; align-items: center; font-size: 2.5rem; font-weight: 600; }
+    .clock .sep { position: relative; top: -0.1em; line-height: 1; margin: 0 0.05em; }
+
+    .cart-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .cart-item { display: grid; gap: 0.15rem; }
+    .cart-item strong { font-size: 1.05rem; }
+    .qty { align-items: center; }
+    .qbtn { border: 0; border-radius: 0; background: transparent; padding: 0.5rem 0.8rem; display: grid; place-items: center; }
+    .qbtn:disabled { opacity: 0.35; cursor: default; }
+    .qty flow-number { font-size: 1.25rem; font-weight: 600; padding: 0 0.6rem; }
+    .cart-total { display: flex; align-items: baseline; justify-content: space-between; width: 100%; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+    .cart-total flow-number { font-size: 2.5rem; font-weight: 700; }
+
+    .pill { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border-radius: 999px; background: #eef2ff; }
+    @media (prefers-reduced-motion: reduce) { .pill { transition: none !important; } }
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>NumberFlow examples</h1></header>
+
+  <section>
+    <h2>Basic usage</h2>
+    <div class="card center">
+      <flow-number id="basic" value="123"></flow-number>
+      <button id="shuffle" type="button">Shuffle</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Input</h2>
+    <div class="card center">
+      <div class="stepper">
+        <button class="step" type="button" data-d="-1" aria-label="Decrease" tabindex="-1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <div class="field">
+          <input id="inp" class="native" type="number" value="0" inputmode="numeric" autocomplete="off" aria-label="Number" />
+          <flow-number id="inpFlow" value="0" aria-hidden="true"></flow-number>
+        </div>
+        <button class="step" type="button" data-d="1" aria-label="Increase" tabindex="-1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Activity</h2>
+    <div class="card">
+      <div class="activity">
+        <span class="stat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg>
+          <flow-number id="views" class="sm" value="1400"></flow-number>
+        </span>
+        <button class="act rep" type="button" data-k="reposts" aria-label="Repost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <flow-number id="reposts" class="sm" value="6"></flow-number>
+        </button>
+        <button class="act like" type="button" data-k="likes" aria-label="Like">
+          <svg class="fillable" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 1-4.5 2.5C10.5 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg>
+          <flow-number id="likes" class="sm" value="105"></flow-number>
+        </button>
+        <button class="act bm" type="button" data-k="bookmarks" aria-label="Bookmark">
+          <svg class="fillable" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <flow-number id="bookmarks" class="sm" value="61"></flow-number>
+        </button>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8h16v-8M12 3v12M8 7l4-4 4 4"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Countdown</h2>
+    <div class="card center">
+      <div class="clock" role="timer">
+        <flow-number id="hh" trend="-1" value="1"></flow-number><span class="sep">:</span><flow-number id="mm" trend="-1" value="2"></flow-number><span class="sep">:</span><flow-number id="ss" trend="-1" value="3"></flow-number>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Motion for React (click anywhere)</h2>
+    <div class="card center" id="clickCard">
+      <div class="pill" id="pill"><flow-number id="clickNum" class="sm" value="42"></flow-number></div>
+      <p class="muted">Click anywhere to change numbers</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cart item</h2>
+    <div class="card">
+      <div class="cart-row">
+        <div class="cart-item">
+          <strong>Item</strong>
+          <span class="muted">$2.25 each</span>
+        </div>
+        <div class="stepper qty">
+          <button class="qbtn" type="button" id="qMinus" aria-label="Decrease quantity" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 12h14"/></svg>
+          </button>
+          <flow-number id="qty" value="1" trend="1"></flow-number>
+          <button class="qbtn" type="button" id="qPlus" aria-label="Increase quantity">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="cart-total">
+        <span class="muted">Total</span>
+        <flow-number id="total" value="2.25" trend="1"></flow-number>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// <flow-number>, lite.
+// value (attribute): changes animate. trend (attribute): "1"/"+1" up, "-1" down, "0" digit order, default follows the change.
+// Unchanged digits never move. format (property): Intl options, set once.
+// One element per digit: a reel whose text is 0..9 twice, one digit per line.
+// Numbers that are off-screen only record the new value; they draw when they scroll in.
+
+const FLOW_CSS = ':host{display:inline-flex;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap;contain:layout style}'
+  + '.slot{display:inline-block;height:1em;overflow:hidden}'
+  + '.reel{display:block;white-space:pre;line-height:1em;transition:transform .65s cubic-bezier(.16,1,.3,1)}'
+  + '.snap .reel{transition:none}'
+  + '.w{display:inline-flex;align-items:flex-start}'
+  + '.sym{display:inline-block;height:1em;line-height:1em}'
+  + '@media (prefers-reduced-motion:reduce){.reel{transition:none}}';
+const FLOW_SHEET = new CSSStyleSheet();
+FLOW_SHEET.replaceSync(FLOW_CSS);
+const FLOW_REEL = '0123456789'.repeat(2).split('').join('\n');
+
+// roundingMode "trunc" is newer Intl. Older engines fall back to standard rounding.
+const TRUNC_OK = (() => {
+  try { return new Intl.NumberFormat('en', { roundingMode: 'trunc' }).resolvedOptions().roundingMode === 'trunc'; }
+  catch (e) { return false; }
+})();
+function makeFormatter(opts) {
+  const o = Object.assign({}, opts);
+  if (o.roundingMode && !TRUNC_OK) delete o.roundingMode;
+  return new Intl.NumberFormat('en-US', o);
+}
+
+// One observer for every number: off-screen numbers skip their draw until they scroll in.
+const flowIO = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    const el = e.target;
+    el._vis = e.isIntersecting;
+    if (el._vis && el._dirty) { el._dirty = false; el.draw(false); }
+  }
+}, { rootMargin: '150px 0px' });
+
+class FlowNumber extends HTMLElement {
+  static get observedAttributes() { return ['value', 'trend']; }
+
+  constructor() {
+    super();
+    const root = this.attachShadow({ mode: 'open' });
+    root.adoptedStyleSheets = [FLOW_SHEET];
+    this.wrap = document.createElement('span');
+    this.wrap.className = 'w'; // symbols and digits share one line box, so "$" centres with the digits
+    root.appendChild(this.wrap);
+    this._opts = {};
+    this._fmt = makeFormatter({});
+    this._text = '';
+    this._vis = false;
+    this._dirty = false;
+    this.num = 0;
+    this.drawn = false;
+  }
+
+  get format() { return this._opts; }
+  set format(opts) {
+    this._opts = opts || {};
+    this._fmt = makeFormatter(this._opts);
+    this._text = '';
+    if (this.drawn) this.draw(false);
+  }
+
+  connectedCallback() {
+    if (!this.drawn) {
+      this.num = Number(this.getAttribute('value')) || 0;
+      this.drawn = true;
+      this.draw(false);
+    }
+    flowIO.observe(this);
+  }
+
+  disconnectedCallback() { flowIO.unobserve(this); }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (oldVal === newVal || !this.drawn) return;
+    if (name === 'value') {
+      const prev = this.num;
+      this.num = Number(newVal) || 0;
+      if (this._vis) this.draw(true, this.num - prev);
+      else this._dirty = true;
+    } else if (name === 'trend') {
+      if (this._vis) this.draw(false);
+      else this._dirty = true;
+    }
+  }
+
+  draw(animate, delta) {
+    if (!this.isConnected) return;
+    const text = this._fmt.format(this.num);
+    if (text === this._text) return;
+    this._text = text;
+    if (this.getAttribute('aria-label') !== text) this.setAttribute('aria-label', text);
+
+    const w = this.wrap;
+    const chars = [...text];
+    const fresh = new Set();
+
+    // 1. Structure: rebuilt only when the number of characters changes.
+    //    Digits stay aligned from the right; an existing digit keeps its reel position.
+    if (w.children.length !== chars.length) {
+      const oldPos = [];
+      for (const s of w.children) { const r = s.firstChild; if (r && r._p !== undefined) oldPos.push(r._p); }
+      let digitTotal = 0;
+      for (const ch of chars) if (ch >= '0' && ch <= '9') digitTotal++;
+      const frag = document.createDocumentFragment();
+      let seen = 0;
+      for (const ch of chars) {
+        if (ch >= '0' && ch <= '9') {
+          const oldIdx = oldPos.length - digitTotal + seen;
+          const slot = document.createElement('span');
+          slot.className = 'slot';
+          const reel = document.createElement('span');
+          reel.className = 'reel';
+          reel.textContent = FLOW_REEL;
+          reel._p = oldIdx >= 0 ? oldPos[oldIdx] : 0;
+          slot.appendChild(reel);
+          frag.appendChild(slot);
+          fresh.add(reel);
+          seen++;
+        } else {
+          const sym = document.createElement('span');
+          sym.className = 'sym';
+          sym.textContent = ch;
+          frag.appendChild(sym);
+        }
+      }
+      w.textContent = '';
+      w.appendChild(frag);
+    }
+
+    // 2. Decide all writes first (no DOM writes in this loop).
+    const trend = this.getAttribute('trend') || 'default';
+    const snaps = []; // [reel, pos, ...]: same digit on another copy, or first placement
+    const moves = []; // [reel, pos, ...]: animated
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      const el = w.children[i];
+      if (ch < '0' || ch > '9') {
+        if (el.textContent !== ch) el.textContent = ch;
+        continue;
+      }
+      const reel = el.firstChild;
+      const b = ch.charCodeAt(0) - 48;
+      const pos = reel._p;
+      if (!animate) { snaps.push(reel, b); continue; }
+      if (fresh.has(reel)) snaps.push(reel, pos);
+
+      const a = pos % 10;
+      let dir;
+      if (trend === '1' || trend === '+1') dir = 1;
+      else if (trend === '-1') dir = -1;
+      else if (trend === '0') dir = b > a ? 1 : b < a ? -1 : 0;
+      else dir = delta > 0 ? 1 : delta < 0 ? -1 : 0;
+      if (dir === 0) continue;
+      const n = dir > 0 ? (b - a + 10) % 10 : (a - b + 10) % 10;
+      if (n === 0) continue; // unchanged digit stays still
+
+      // Snap only if the move would leave copies 0-19 (same digit, so invisible).
+      let start = pos;
+      if (dir > 0 && pos + n > 19) start = pos - 10;
+      else if (dir < 0 && pos - n < 0) start = pos + 10;
+      if (start !== pos) snaps.push(reel, start);
+      moves.push(reel, start + dir * n);
+    }
+
+    // 3. Apply. Snaps run with transitions off, then ONE reflow, then the animated moves.
+    if (snaps.length) {
+      w.classList.add('snap');
+      for (let k = 0; k < snaps.length; k += 2) {
+        snaps[k].style.transform = 'translateY(' + (-snaps[k + 1]) + 'em)';
+        snaps[k]._p = snaps[k + 1];
+      }
+      void w.offsetHeight;
+      w.classList.remove('snap');
+    }
+    for (let k = 0; k < moves.length; k += 2) {
+      moves[k].style.transform = 'translateY(' + (-moves[k + 1]) + 'em)';
+      moves[k]._p = moves[k + 1];
+    }
+  }
+}
+customElements.define('flow-number', FlowNumber);
+
+/* ---------- Examples ---------- */
+
+document.getElementById('shuffle').addEventListener('click', () => {
+  document.getElementById('basic').setAttribute('value', String(Math.floor(Math.random() * 10000)));
+});
+
+const inp = document.getElementById('inp');
+const inpFlow = document.getElementById('inpFlow');
+let inpValue = 0;
+let quietTimer;
+function setInpValue(next) {
+  inpValue = next;
+  inp.value = String(next);
+  inpFlow.setAttribute('value', String(next));
+  inp.classList.add('quiet');
+  clearTimeout(quietTimer);
+  quietTimer = setTimeout(() => inp.classList.remove('quiet'), 650);
+}
+inp.addEventListener('input', () => {
+  if (inp.value === '') return setInpValue(0);
+  const num = inp.valueAsNumber;
+  if (!isNaN(num)) setInpValue(num);
+});
+document.querySelectorAll('.step').forEach((btn) => {
+  btn.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') { e.preventDefault(); inp.focus({ preventScroll: true }); }
+    setInpValue(inpValue + Number(btn.dataset.d));
+  });
+});
+
+const COMPACT = { notation: 'compact', compactDisplay: 'short', roundingMode: 'trunc' };
+const counts = { views: 1400, reposts: 6, likes: 105, bookmarks: 61 };
+for (const id of ['views', 'reposts', 'likes', 'bookmarks']) document.getElementById(id).format = COMPACT;
+document.querySelectorAll('.act').forEach((btn) => {
+  const k = btn.dataset.k;
+  let on = false;
+  btn.addEventListener('click', () => {
+    on = !on;
+    btn.classList.toggle('on', on);
+    counts[k] += on ? 1 : -1;
+    document.getElementById(k).setAttribute('value', String(counts[k]));
+  });
+});
+
+// Countdown: ticks only while on screen and the tab is visible
+const hh = document.getElementById('hh');
+const mm = document.getElementById('mm');
+const ss = document.getElementById('ss');
+for (const el of [hh, mm, ss]) el.format = { minimumIntegerDigits: 2 };
+let remaining = 3723;
+let clockVisible = false;
+let clockTimer = null;
+function tickClock() {
+  remaining = remaining <= 0 ? 3723 : remaining - 1;
+  hh.setAttribute('value', String(Math.floor(remaining / 3600)));
+  mm.setAttribute('value', String(Math.floor((remaining % 3600) / 60)));
+  ss.setAttribute('value', String(remaining % 60));
+}
+function syncClock() {
+  const want = clockVisible && !document.hidden;
+  if (want && clockTimer === null) clockTimer = setInterval(tickClock, 1000);
+  else if (!want && clockTimer !== null) { clearInterval(clockTimer); clockTimer = null; }
+}
+new IntersectionObserver(([e]) => { clockVisible = e.isIntersecting; syncClock(); })
+  .observe(document.querySelector('.clock'));
+document.addEventListener('visibilitychange', syncClock);
+
+const card = document.getElementById('clickCard');
+const pill = document.getElementById('pill');
+const clickNum = document.getElementById('clickNum');
+card.addEventListener('click', () => {
+  const from = pill.getBoundingClientRect().width;
+  let n;
+  do { n = Math.floor(Math.random() * 999) + 1; } while (String(n) === clickNum.getAttribute('value'));
+  clickNum.setAttribute('value', String(n));
+  const to = pill.getBoundingClientRect().width;
+  if (from === to) return;
+  pill.style.transition = 'none';
+  pill.style.width = from + 'px';
+  void pill.offsetWidth;
+  pill.style.transition = 'width 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
+  pill.style.width = to + 'px';
+  pill.addEventListener('transitionend', () => {
+    pill.style.width = '';
+    pill.style.transition = '';
+  }, { once: true });
+});
+
+const UNIT_PRICE = 2.25; // decimal price, shown to cents
+let quantity = 1;
+const qtyFlow = document.getElementById('qty');
+const totalFlow = document.getElementById('total');
+const qMinus = document.getElementById('qMinus');
+totalFlow.format = { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 };
+function changeQuantity(d) {
+  const next = Math.max(1, quantity + d);
+  if (next === quantity) return;
+  quantity = next;
+  const trend = d > 0 ? '1' : '-1';
+  qtyFlow.setAttribute('trend', trend);
+  totalFlow.setAttribute('trend', trend);
+  qtyFlow.setAttribute('value', String(quantity));
+  totalFlow.setAttribute('value', String(Math.round(UNIT_PRICE * quantity * 100) / 100));
+  qMinus.disabled = quantity <= 1;
+}
+document.getElementById('qPlus').addEventListener('click', () => changeQuantity(1));
+qMinus.addEventListener('click', () => changeQuantity(-1));
+</script>
+</body>
+</html>

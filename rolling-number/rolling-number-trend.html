@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rolling Number with Trend</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      gap: 1.5rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #fafafa;
+    }
+
+    rolling-number {
+      font-size: 3.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+      padding: 0.2em 0;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .trend-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #555;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+    }
+
+    select,
+    button {
+      padding: 0.5rem 0.9rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    select {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    button:hover { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+
+  <rolling-number id="counter" value="3243.60" currency="USD" trend="default"></rolling-number>
+
+  <div class="controls">
+    <label class="trend-control" for="trend-select">
+      <span>trend:</span>
+      <select id="trend-select">
+        <option value="default" selected>default</option>
+        <option value="1">+1</option>
+        <option value="0">0</option>
+        <option value="-1">-1</option>
+      </select>
+    </label>
+    <button id="shuffle">Shuffle Number</button>
+  </div>
+
+  <script>
+    class RollingNumber extends HTMLElement {
+      static get observedAttributes() {
+        return ['value', 'currency', 'trend'];
+      }
+
+      constructor() {
+        super();
+        this.attachShadow({ mode: 'open' });
+        this.shadowRoot.innerHTML = `
+          <style>
+            :host {
+              display: inline-flex;
+              overflow: hidden;
+            }
+            .digit-slot {
+              display: inline-block;
+              height: 1em;
+              overflow: hidden;
+              position: relative;
+            }
+            .digit-reel {
+              display: flex;
+              flex-direction: column;
+              transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+              will-change: transform;
+            }
+            .digit-reel span {
+              height: 1em;
+              line-height: 1em;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+            .symbol {
+              display: inline-flex;
+              align-items: center;
+              height: 1em;
+            }
+          </style>
+          <span id="container" aria-live="polite"></span>
+        `;
+        this.container = this.shadowRoot.getElementById('container');
+        this.last = 0;
+      }
+
+      connectedCallback() {
+        this.render(false);
+      }
+
+      attributeChangedCallback(name, oldVal, newVal) {
+        if (oldVal === newVal || !this.isConnected) return;
+        // Changing the value animates. Changing the trend only re-aims the reels.
+        this.render(name === 'value');
+      }
+
+      formatValue(val) {
+        const num = parseFloat(val) || 0;
+        const currency = this.getAttribute('currency');
+        return new Intl.NumberFormat('en-US', currency ? {
+          style: 'currency',
+          currency: currency,
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        } : {}).format(num);
+      }
+
+      // Which way one digit spins: +1 up, -1 down, 0 stays.
+      direction(a, b, delta) {
+        const trend = this.getAttribute('trend') || 'default';
+        if (trend === '1' || trend === '+1') return 1;
+        if (trend === '-1') return -1;
+        if (trend === '0') return Math.sign(b - a);
+        return Math.sign(delta); // default: follow the overall change
+      }
+
+      // Steps from digit a to digit b in direction dir (wraps 9 -> 0).
+      steps(a, b, dir, forced) {
+        if (dir === 0) return 0;
+        const n = dir > 0 ? (b - a + 10) % 10 : (a - b + 10) % 10;
+        return n;
+      }
+
+      // The reel holds three copies of 0-9. pos is the item shown (in em).
+      setPos(reel, pos, animate) {
+        if (!animate) reel.style.transition = 'none';
+        reel.style.transform = `translateY(${-pos}em)`;
+        if (!animate) {
+          reel.offsetHeight; // force reflow so the jump is instant
+          reel.style.transition = '';
+        }
+        reel.dataset.pos = pos;
+      }
+
+      render(animate) {
+        const value = this.getAttribute('value');
+        const num = parseFloat(value) || 0;
+        const delta = num - this.last;
+        this.last = num;
+
+        const chars = this.formatValue(value).split('');
+        const forced = ['1', '+1', '-1'].includes(this.getAttribute('trend'));
+
+        // Rebuild slots when the layout changes (e.g. 999.00 -> 1,000.00).
+        let rebuilt = false;
+        if (this.container.children.length !== chars.length) {
+          rebuilt = true;
+          this.container.innerHTML = '';
+          chars.forEach((ch) => {
+            if (/\d/.test(ch)) {
+              const slot = document.createElement('span');
+              slot.className = 'digit-slot';
+              const reel = document.createElement('span');
+              reel.className = 'digit-reel';
+              for (let copy = 0; copy < 3; copy++) {
+                for (let d = 0; d <= 9; d++) {
+                  const item = document.createElement('span');
+                  item.textContent = d;
+                  reel.appendChild(item);
+                }
+              }
+              slot.appendChild(reel);
+              this.container.appendChild(slot);
+            } else {
+              const sym = document.createElement('span');
+              sym.className = 'symbol';
+              this.container.appendChild(sym);
+            }
+          });
+        }
+
+        const doAnimate = animate && !rebuilt;
+
+        chars.forEach((ch, i) => {
+          const el = this.container.children[i];
+          if (!/\d/.test(ch)) {
+            el.textContent = ch;
+            return;
+          }
+          const reel = el.firstElementChild;
+          const b = Number(ch);
+
+          if (!doAnimate) {
+            this.setPos(reel, 10 + b, false); // middle copy, no transition
+            return;
+          }
+
+          let pos = Number(reel.dataset.pos);
+          const a = pos % 10;
+          const dir = this.direction(a, b, delta);
+          const n = this.steps(a, b, dir, forced);
+          if (n === 0) return;
+
+          // Keep the reel inside its three copies. Copies are identical,
+          // so moving back to the middle copy is invisible.
+          if (pos < 10 || pos > 19) {
+            pos = 10 + a;
+            this.setPos(reel, pos, false);
+          }
+          this.setPos(reel, pos + dir * n, true);
+        });
+      }
+    }
+
+    customElements.define('rolling-number', RollingNumber);
+
+    const counter = document.getElementById('counter');
+    const trendSelect = document.getElementById('trend-select');
+
+    trendSelect.addEventListener('change', (e) => {
+      counter.setAttribute('trend', e.target.value);
+    });
+
+    document.getElementById('shuffle').addEventListener('click', () => {
+      const randomVal = (Math.random() * 9000 + 100).toFixed(2);
+      counter.setAttribute('value', randomVal);
+    });
+  </script>
+</body>
+</html>

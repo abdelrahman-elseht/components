@@ -1,0 +1,422 @@
+/*
+ * Toast: pure CSS. No framework, no per-frame JavaScript.
+ *
+ * The stack, the enter and leave motion, the icon springs and the reduced-motion switch are CSS.
+ * JavaScript only sets the offsets (--vt-y, --vt-y-open, --vt-scale), the state attributes and the
+ * per-swipe drag value.
+ *
+ * Colours and durations read the project's tokens when they exist. Where a token is missing the
+ * value after the comma is used. The two springs are sampled with scripts/spring-linear.mjs:
+ *   POP:    stiffness 520, damping 30  -> visualDuration 0.2296 s, bounce 0.3422, css 0.3 s
+ *   SETTLE: stiffness 320, damping 36  -> visualDuration 0.2927 s, bounce 0 (true bounce is -0.006), css 0.42 s
+ * Each linear() curve has a plain ease-out fallback declared before it.
+ */
+
+/* ---------- region (the stack) ---------- */
+
+.vt-region {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: grid;
+  box-sizing: border-box;
+  width: 356px;
+  max-width: calc(100vw - 32px);
+  font-family: inherit;
+}
+
+/* all toasts share one grid cell, anchored at the top centre: the newest is at the front.
+   Collapsed: each older toast peeks out below and shrinks a little. Hovering the region opens the stack downward. */
+.vt-toast {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  min-width: 0;
+  transform: translateY(var(--vt-y, 0px)) scale(var(--vt-scale, 1));
+  transform-origin: top center;
+  translate: var(--vt-drag, 0px) 0;
+  filter:
+    drop-shadow(0 1px 1px rgb(0 0 0 / 0.05))
+    drop-shadow(0 2px 5px rgb(0 0 0 / 0.06));
+  transition:
+    transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 300ms ease;
+}
+
+.vt-region:hover .vt-toast {
+  transform: translateY(var(--vt-y-open, 0px)) scale(1);
+}
+
+/* more than three toasts: the extra ones stay hidden while collapsed */
+.vt-toast[data-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vt-region:hover .vt-toast[data-hidden="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* while the pointer is on the stack, or a swipe is in progress, nothing moves on a timer */
+.vt-toast[data-dragging="true"] {
+  transition: none;
+}
+
+/* back toasts show no content while collapsed (sonner squeezes them to the front's height) */
+.vt-region:not(:hover) .vt-toast[data-front="false"] .vt-body {
+  opacity: 0;
+}
+
+/* ---------- card ---------- */
+
+.vt-card {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px;
+  border-radius: 21px;
+  background: var(--card, #ffffff);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.07);
+}
+
+@supports (corner-shape: squircle) {
+  .vt-card,
+  .vt-tile,
+  .vt-action {
+    corner-shape: squircle;
+  }
+}
+
+.vt-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  transition: opacity 300ms ease;
+}
+
+.vt-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 36px;
+}
+
+.vt-text--plain {
+  padding-left: 6px;
+}
+
+.vt-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--vt-title, #000000);
+}
+
+.vt-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: #868593;
+}
+
+/* ---------- icon tile ---------- */
+
+.vt-tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.vt-tile[data-tone="success"] { background: #34c759; color: #ffffff; }
+.vt-tile[data-tone="error"]   { background: #ff3b30; color: #ffffff; }
+.vt-tile[data-tone="warning"] { background: #ff9500; color: #ffffff; }
+.vt-tile[data-tone="info"]    { background: #007aff; color: #ffffff; }
+.vt-tile[data-tone="loading"] { background: #f4f4f9; color: #868593; }
+
+.vt-glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.vt-svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vt-svg--spin {
+  stroke-width: 2.75;
+  animation: vt-spin 1s linear infinite;
+}
+
+/* the path draws itself: pathLength="1" plus a dash the length of the path */
+.vt-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* first icon: the tile eases in, then the glyph pops in over it, then the stroke draws */
+.vt-tile.is-arrive {
+  animation: vt-tile-in 420ms ease-out 240ms both;
+  animation-timing-function: linear(0 0%, 0.024 3.1%, 0.081 6.3%, 0.157 9.4%, 0.242 12.5%, 0.328 15.6%, 0.411 18.8%, 0.489 21.9%, 0.56 25%, 0.624 28.1%, 0.68 31.3%, 0.729 34.4%, 0.772 37.5%, 0.809 40.6%, 0.84 43.8%, 0.866 46.9%, 0.889 50%, 0.908 53.1%, 0.924 56.3%, 0.937 59.4%, 0.948 62.5%, 0.957 65.6%, 0.965 68.8%, 0.971 71.9%, 0.976 75%, 0.981 78.1%, 0.984 81.3%, 0.987 84.4%, 0.989 87.5%, 0.991 90.6%, 0.993 93.8%, 0.994 96.9%, 1 100%);
+}
+
+.vt-glyph.is-arrive {
+  animation: vt-glyph-in 300ms ease-out 320ms both;
+  animation-timing-function: linear(0 0%, 0.021 3.1%, 0.075 6.3%, 0.153 9.4%, 0.246 12.5%, 0.345 15.6%, 0.447 18.8%, 0.545 21.9%, 0.637 25%, 0.721 28.1%, 0.796 31.3%, 0.86 34.4%, 0.914 37.5%, 0.959 40.6%, 0.994 43.8%, 1.02 46.9%, 1.04 50%, 1.053 53.1%, 1.06 56.3%, 1.064 59.4%, 1.064 62.5%, 1.062 65.6%, 1.057 68.8%, 1.052 71.9%, 1.045 75%, 1.039 78.1%, 1.032 81.3%, 1.026 84.4%, 1.021 87.5%, 1.015 90.6%, 1.011 93.8%, 1.007 96.9%, 1 100%);
+}
+
+.vt-glyph.is-arrive .vt-path {
+  animation: vt-draw 300ms ease-out 420ms both;
+}
+
+/* a promise result: the spinner leaves, the new glyph pops in after it, the tile gives one bump */
+.vt-glyph.is-swap {
+  animation: vt-glyph-in 300ms ease-out 140ms both;
+  animation-timing-function: linear(0 0%, 0.021 3.1%, 0.075 6.3%, 0.153 9.4%, 0.246 12.5%, 0.345 15.6%, 0.447 18.8%, 0.545 21.9%, 0.637 25%, 0.721 28.1%, 0.796 31.3%, 0.86 34.4%, 0.914 37.5%, 0.959 40.6%, 0.994 43.8%, 1.02 46.9%, 1.04 50%, 1.053 53.1%, 1.06 56.3%, 1.064 59.4%, 1.064 62.5%, 1.062 65.6%, 1.057 68.8%, 1.052 71.9%, 1.045 75%, 1.039 78.1%, 1.032 81.3%, 1.026 84.4%, 1.021 87.5%, 1.015 90.6%, 1.011 93.8%, 1.007 96.9%, 1 100%);
+}
+
+.vt-glyph.is-swap .vt-path {
+  animation: vt-draw 300ms ease-out 240ms both;
+}
+
+.vt-glyph.is-leaving {
+  animation: vt-glyph-out 140ms ease-in both;
+}
+
+.vt-tile.is-bump {
+  animation: vt-bump 400ms ease-out 140ms both;
+}
+
+/* ---------- action and close ---------- */
+
+.vt-action {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  background: #f4f4f9;
+  color: #000000;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.vt-action:hover {
+  background: #ededf3;
+}
+
+.vt-action:active {
+  transform: scale(0.95);
+}
+
+.vt-action:focus-visible,
+.vt-close:focus-visible {
+  box-shadow: 0 0 0 2px rgb(252 76 1 / 0.6);
+}
+
+.vt-close {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #868593;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+  opacity: 0;
+  cursor: pointer;
+  outline: none;
+  transition: opacity 150ms ease, color 150ms ease;
+}
+
+.vt-toast:hover .vt-close,
+.vt-close:focus-visible {
+  opacity: 1;
+}
+
+.vt-close:hover {
+  color: #000000;
+}
+
+.vt-close .vt-svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3;
+}
+
+@media (hover: none) {
+  .vt-close {
+    display: none;
+  }
+}
+
+/* ---------- enter, leave and keyframes ---------- */
+
+.vt-toast.is-entering {
+  animation: vt-enter 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.vt-toast.is-leaving {
+  animation: vt-exit 200ms ease-in both;
+  pointer-events: none;
+}
+
+@keyframes vt-enter {
+  from { transform: translateY(calc(-100% - 24px)); }
+}
+
+@keyframes vt-exit {
+  from {
+    translate: var(--vt-drag, 0px) 0;
+    opacity: 1;
+  }
+  to {
+    translate: var(--vt-exit-x, calc(100% + 24px)) 0;
+    opacity: 0;
+  }
+}
+
+@keyframes vt-tile-in {
+  from { opacity: 0; scale: 0.85; }
+  to   { opacity: 1; scale: 1; }
+}
+
+@keyframes vt-glyph-in {
+  from { opacity: 0; scale: 0.4; }
+  to   { opacity: 1; scale: 1; }
+}
+
+@keyframes vt-glyph-out {
+  from { opacity: 1; scale: 1; }
+  to   { opacity: 0; scale: 0.5; }
+}
+
+@keyframes vt-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes vt-bump {
+  0%   { scale: 1; }
+  40%  { scale: 1.08; }
+  100% { scale: 1; }
+}
+
+@keyframes vt-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- dark mode (class on an ancestor, e.g. <html class="dark">) ---------- */
+
+.dark .vt-card {
+  background: #1c1c1e;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.dark .vt-toast {
+  filter:
+    drop-shadow(0 1px 1px rgb(0 0 0 / 0.3))
+    drop-shadow(0 2px 5px rgb(0 0 0 / 0.3));
+}
+
+.dark .vt-title { --vt-title: #ffffff; }
+.dark .vt-desc  { color: #868593; }
+
+.dark .vt-tile[data-tone="success"] { background: #30d158; }
+.dark .vt-tile[data-tone="error"]   { background: #ff453a; }
+.dark .vt-tile[data-tone="warning"] { background: #ff9f0a; }
+.dark .vt-tile[data-tone="info"]    { background: #0a84ff; }
+.dark .vt-tile[data-tone="loading"] { background: #2c2c2e; color: #9b9aa7; }
+
+.dark .vt-action {
+  background: #2c2c2e;
+  color: #ffffff;
+}
+
+.dark .vt-action:hover { background: #3a3a3c; }
+
+.dark .vt-close {
+  background: #2c2c2e;
+  color: #9b9aa7;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.dark .vt-close:hover { color: #ffffff; }
+
+/* ---------- reduced motion ----------
+ * Springs and bumps are off, glyphs appear at once with their stroke drawn, and the enter, leave
+ * and glyph-out animations are cut to 1 ms: their animationend still fires, so the element is removed.
+ * Transitions on colour, opacity and the stack are off, as in the original's motion-reduce variants. */
+@media (prefers-reduced-motion: reduce) {
+  .vt-region .vt-toast,
+  .vt-body,
+  .vt-tile,
+  .vt-action,
+  .vt-close {
+    transition: none;
+  }
+
+  .vt-tile.is-arrive,
+  .vt-glyph.is-arrive,
+  .vt-glyph.is-arrive .vt-path,
+  .vt-glyph.is-swap,
+  .vt-glyph.is-swap .vt-path,
+  .vt-tile.is-bump,
+  .vt-svg--spin {
+    animation: none !important;
+  }
+
+  .vt-toast.is-entering,
+  .vt-toast.is-leaving,
+  .vt-glyph.is-leaving {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* ---------- screen reader only (demo) ---------- */
+
+.vt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

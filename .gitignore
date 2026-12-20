@@ -1,0 +1,8 @@
+# Dependencies
+node_modules/
+
+# Logs and benchmark output
+*.log
+
+# Nested git metadata from a copied folder
+.git/

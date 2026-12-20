@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Morphing dialog, pure CSS + one small script</title>
+<style>
+:root {
+  --md-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --md-open: 380ms;
+  --md-close: 300ms;
+  font-family: system-ui, sans-serif;
+  color: #171717;
+  background: #f5f5f5;
+}
+body { margin: 0; }
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 16px;
+  padding: 24px;
+}
+
+/* Card (the trigger) */
+.md-trigger {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+.md-trigger:focus-visible { outline: 3px solid rgb(23 23 23 / 0.18); outline-offset: 2px; }
+
+/* Dialog: the native modal does focus, Escape, inert page and top layer. */
+.md-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.md-dialog[open] { display: flex; }
+
+.md-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(10 10 10 / 0.55);
+  pointer-events: none;
+  transition: opacity var(--md-open) var(--md-ease);
+}
+
+.md-surface {
+  position: relative;
+  width: min(92vw, 28rem);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25), 0 0 0 1px rgb(0 0 0 / 0.06);
+  transform-origin: 0 0;
+  transition: transform var(--md-open) var(--md-ease), border-radius var(--md-open) var(--md-ease);
+}
+
+/* Anything that morphs between the card and the dialog. */
+.md-morph {
+  transform-origin: 0 0;
+  transition: transform var(--md-open) var(--md-ease);
+}
+
+.md-thumb {
+  height: 120px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fc4c01, #ffb27a);
+}
+.md-surface .md-thumb { height: 180px; margin: 0; border-radius: 0; }
+
+.md-title { font-weight: 500; font-size: 1rem; }
+.md-title-big { font-size: 1.25rem; }
+.md-sub { font-size: 0.875rem; color: #636363; }
+.md-body { padding: 20px; }
+.md-sub-gap { margin-bottom: 12px; }
+
+.md-desc {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #636363;
+  transition: opacity 300ms var(--md-ease) 60ms, transform 300ms var(--md-ease) 60ms, filter 300ms var(--md-ease) 60ms;
+}
+.md-desc.md-blur { }
+.md-enter .md-desc, .md-leave .md-desc { opacity: 0; transform: translateY(12px); }
+.md-enter .md-desc.md-blur, .md-leave .md-desc.md-blur { filter: blur(4px); }
+.md-leave .md-desc { transition-delay: 0s; transition-duration: 120ms; }
+
+.md-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.7);
+  color: #636363;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
+  transition: opacity 300ms var(--md-ease) 100ms, transform 300ms var(--md-ease) 100ms;
+}
+.md-close:hover { color: #171717; }
+.md-close svg { width: 16px; height: 16px; }
+.md-enter .md-close, .md-leave .md-close { opacity: 0; transform: scale(0.8); }
+.md-leave .md-close { transition-delay: 0s; transition-duration: 100ms; }
+
+/* Closing runs the same transitions, a little faster. */
+.md-leave .md-overlay { transition-duration: var(--md-close); }
+.md-leave .md-surface { transition-duration: var(--md-close); }
+.md-leave .md-morph { transition-duration: var(--md-close); }
+.md-enter .md-overlay, .md-leave .md-overlay { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .md-overlay, .md-surface, .md-morph, .md-desc, .md-close { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<main class="menu">
+
+  <div class="md-card">
+    <button class="md-trigger" type="button" data-md-trigger aria-controls="d1" data-part="surface">
+      <div class="md-thumb" data-part="image"></div>
+      <div class="md-title md-morph" data-part="title">Quarterly report</div>
+      <div class="md-sub md-morph" data-part="subtitle">Click to open</div>
+    </button>
+    <dialog class="md-dialog" id="d1" aria-labelledby="d1-t" aria-describedby="d1-d">
+      <div class="md-overlay"></div>
+      <div class="md-surface" data-part="surface">
+        <div class="md-thumb" data-part="image"></div>
+        <div class="md-body">
+          <div class="md-title md-title-big md-morph" id="d1-t" data-part="title">Quarterly report</div>
+          <div class="md-sub md-morph md-sub-gap" data-part="subtitle">Revenue and costs, Q4</div>
+          <p class="md-desc" id="d1-d">Revenue rose 12 percent on last quarter. Costs stayed flat. Press Escape or the close button to return.</p>
+        </div>
+        <button class="md-close" type="button" data-md-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+    </dialog>
+  </div>
+
+  <div class="md-card">
+    <button class="md-trigger" type="button" data-md-trigger aria-controls="d2" data-part="surface">
+      <div class="md-thumb" data-part="image"></div>
+      <div class="md-title md-morph" data-part="title">Team update</div>
+      <div class="md-sub md-morph" data-part="subtitle">Click to open</div>
+    </button>
+    <dialog class="md-dialog" id="d2" aria-labelledby="d2-t" aria-describedby="d2-d">
+      <div class="md-overlay"></div>
+      <div class="md-surface" data-part="surface">
+        <div class="md-thumb" data-part="image"></div>
+        <div class="md-body">
+          <div class="md-title md-title-big md-morph" id="d2-t" data-part="title">Team update</div>
+          <div class="md-sub md-morph md-sub-gap" data-part="subtitle">This week</div>
+          <p class="md-desc md-blur" id="d2-d">The release moved to Thursday. Design review is still on Monday.</p>
+        </div>
+        <button class="md-close" type="button" data-md-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+    </dialog>
+  </div>
+
+  <div class="md-card">
+    <button class="md-trigger" type="button" data-md-trigger aria-controls="d3" data-part="surface">
+      <div class="md-thumb" data-part="image"></div>
+      <div class="md-title md-morph" data-part="title">Budget</div>
+      <div class="md-sub md-morph" data-part="subtitle">Click to open</div>
+    </button>
+    <dialog class="md-dialog" id="d3" aria-labelledby="d3-t" aria-describedby="d3-d">
+      <div class="md-overlay"></div>
+      <div class="md-surface" data-part="surface">
+        <div class="md-thumb" data-part="image"></div>
+        <div class="md-body">
+          <div class="md-title md-title-big md-morph" id="d3-t" data-part="title">Budget</div>
+          <div class="md-sub md-morph md-sub-gap" data-part="subtitle">2027 plan</div>
+          <p class="md-desc" id="d3-d">Spend is 4 percent under plan so far. Hiring is the main line still open.</p>
+        </div>
+        <button class="md-close" type="button" data-md-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+    </dialog>
+  </div>
+
+</main>
+
+<script>
+(() => {
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
+  const dialogFor = (t) => document.getElementById(t.getAttribute("aria-controls"))
+  const triggerFor = (d) => document.querySelector(`[aria-controls="${d.id}"]`)
+
+  // Each [data-part] in the dialog paired with its counterpart in the trigger.
+  const pairsFor = (d, t) =>
+    [...d.querySelectorAll("[data-part]")].flatMap((el) => {
+      const part = el.dataset.part
+      const from = part === "surface" ? t : t.querySelector(`[data-part="${part}"]`)
+      return from ? [[el, from]] : []
+    })
+
+  // Transform that maps el's untransformed box onto box r (origin 0 0).
+  const mapTo = (el, r) => {
+    const b = el.getBoundingClientRect()
+    if (!b.width || !b.height || !r.width || !r.height) return ""
+    return `translate(${r.left - b.left}px, ${r.top - b.top}px) scale(${r.width / b.width}, ${r.height / b.height})`
+  }
+
+  const freeze = (pairs) => {
+    for (const [el] of pairs) { el.style.transition = "none"; el.style.transform = "" }
+  }
+  const clearInline = (d) => {
+    for (const el of d.querySelectorAll("[data-part]")) {
+      el.style.transition = ""
+      el.style.transform = ""
+      el.style.borderRadius = ""
+    }
+  }
+
+  function open(d, t) {
+    d.showModal()
+    if (reduced()) return
+    d.classList.add("md-enter") // overlay, description and close start hidden
+    const pairs = pairsFor(d, t)
+    freeze(pairs)
+    const froms = pairs.map(([el, from]) => mapTo(el, from.getBoundingClientRect()))
+    pairs.forEach(([el], i) => { el.style.transform = froms[i] })
+    d.querySelector('[data-part="surface"]').style.borderRadius = "16px"
+    void d.offsetWidth // commit the start state
+    clearInline(d) // back to the stylesheet: transitions run to the open state
+    d.classList.remove("md-enter")
+    t.style.visibility = "hidden"
+  }
+
+  function beginClose(d) {
+    if (!d.open || d.classList.contains("md-leave")) return
+    const t = triggerFor(d)
+    if (!t || reduced()) { d.close(); return }
+    const pairs = pairsFor(d, t)
+    freeze(pairs)
+    const targets = pairs.map(([el, from]) => mapTo(el, from.getBoundingClientRect()))
+    d.classList.add("md-leave")
+    const surface = d.querySelector('[data-part="surface"]')
+    pairs.forEach(([el], i) => { el.style.transition = ""; el.style.transform = targets[i] })
+    surface.style.borderRadius = "16px"
+
+    let finished = false
+    const finish = () => { if (!finished) { finished = true; d.close() } }
+    surface.addEventListener("transitionend", (e) => {
+      if (e.target === surface && e.propertyName === "transform") finish()
+    })
+    setTimeout(finish, 450) // fallback if no transition runs
+  }
+
+  // Reset after the dialog has closed: restore the card and clear the classes.
+  document.addEventListener("close", (e) => {
+    const d = e.target
+    if (!(d instanceof HTMLDialogElement)) return
+    d.classList.remove("md-enter", "md-leave")
+    clearInline(d)
+    const t = triggerFor(d)
+    if (t) t.style.visibility = ""
+  }, true)
+
+  let pressed = null
+  document.addEventListener("pointerdown", (e) => { pressed = e.target })
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest?.("[data-md-trigger]")
+    if (trigger) {
+      const d = dialogFor(trigger)
+      if (d && !d.open) open(d, trigger)
+      return
+    }
+    const closer = e.target.closest?.("[data-md-close]")
+    if (closer) { beginClose(closer.closest("dialog")); return }
+    // Backdrop: a press and release on the dialog itself, outside the surface.
+    if (e.target instanceof HTMLDialogElement && e.target === pressed) beginClose(e.target)
+  })
+  // Escape: stop the instant close and run the morph first.
+  document.addEventListener("cancel", (e) => {
+    if (e.target instanceof HTMLDialogElement) { e.preventDefault(); beginClose(e.target) }
+  }, true)
+})()
+</script>
+</body>
+</html>

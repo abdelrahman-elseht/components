@@ -1,0 +1,20 @@
+{
+  "serveRoot": "receipt-css-only",
+  "runs": 5,
+  "warmupRuns": 1,
+  "viewport": { "width": 412, "height": 860 },
+  "compression": "gzip",
+  "pages": [ { "name": "css-only-receipt", "path": "index.html" } ],
+  "cpuRates": [1, 4, 6],
+  "networks": ["fast3g"],
+  "motion": ["normal", "reduce"],
+  "cache": ["cold"],
+  "ready": { "selector": ".cf-paper" },
+  "screenshot": true,
+  "screenshotDir": "bench-screenshots",
+  "steps": [
+    { "type": "wait", "ms": 2600 },
+    { "type": "eval", "label": "stamp visible after open", "expression": "getComputedStyle(document.querySelector('.cf-stamp')).opacity", "expect": "1" },
+    { "type": "screenshot", "label": "receipt open" }
+  ]
+}

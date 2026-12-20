@@ -1,0 +1,325 @@
+{
+  "plan": {
+    "serveRoot": "C:/Users/elseh/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/d207510e-3f47-4503-ae9b-e1b3471fbbb6/d11d8b32-aa9d-4882-a1a6-84b908ad0b36/scratch-2026-12-07-63d215",
+    "runs": 5,
+    "warmupRuns": 1,
+    "compression": "gzip",
+    "viewport": {
+      "width": 412,
+      "height": 860
+    },
+    "pages": [
+      {
+        "name": "footer-preview",
+        "path": "preview.html"
+      }
+    ],
+    "cpuRates": [
+      1,
+      4
+    ],
+    "networks": [
+      "none",
+      "fast3g",
+      "slow3g"
+    ],
+    "motion": [
+      "normal"
+    ],
+    "cache": [
+      "cold"
+    ],
+    "ready": {
+      "selector": "footer.root"
+    },
+    "domScope": "footer.root",
+    "steps": [
+      {
+        "type": "wait",
+        "ms": 300
+      },
+      {
+        "type": "eval",
+        "label": "reveal before scroll",
+        "expression": "document.querySelectorAll('[data-reveal][data-in]').length"
+      },
+      {
+        "type": "eval",
+        "label": "scroll to bottom",
+        "expression": "window.scrollTo(0, document.body.scrollHeight), window.scrollY"
+      },
+      {
+        "type": "wait",
+        "ms": 1500
+      },
+      {
+        "type": "eval",
+        "label": "reveal after scroll",
+        "expression": "document.querySelectorAll('[data-reveal][data-in]').length"
+      },
+      {
+        "type": "eval",
+        "label": "scroll to top",
+        "expression": "window.scrollTo(0, 0), window.scrollY"
+      },
+      {
+        "type": "wait",
+        "ms": 1000
+      },
+      {
+        "type": "eval",
+        "label": "reveal after leaving",
+        "expression": "document.querySelectorAll('[data-reveal][data-in]').length"
+      }
+    ],
+    "serveRootAbs": "C:\\Users\\elseh\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\d207510e-3f47-4503-ae9b-e1b3471fbbb6\\d11d8b32-aa9d-4882-a1a6-84b908ad0b36\\scratch-2026-12-07-63d215"
+  },
+  "only": null,
+  "browser": {
+    "label": "Chrome (channel chrome)",
+    "version": "158.0.8127.108"
+  },
+  "results": [
+    {
+      "page": "footer-preview",
+      "network": "none",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 13.5,
+        "fcpMs": 52,
+        "readyMs": 10.1,
+        "transferBytes": 4696,
+        "domNodes": 67,
+        "longTasks": 0,
+        "taskMs": 48.6,
+        "scriptMs": 1.5,
+        "layoutMs": 19.6
+      },
+      "clicks": [],
+      "evals": {
+        "reveal before scroll": [
+          "0"
+        ],
+        "scroll to bottom": [
+          "1101"
+        ],
+        "reveal after scroll": [
+          "3"
+        ],
+        "scroll to top": [
+          "0"
+        ],
+        "reveal after leaving": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "footer-preview",
+      "network": "none",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 46.6,
+        "fcpMs": 176,
+        "readyMs": 36.4,
+        "transferBytes": 4696,
+        "domNodes": 67,
+        "longTasks": 1,
+        "taskMs": 223.9,
+        "scriptMs": 8.5,
+        "layoutMs": 105
+      },
+      "clicks": [],
+      "evals": {
+        "reveal before scroll": [
+          "0"
+        ],
+        "scroll to bottom": [
+          "1101"
+        ],
+        "reveal after scroll": [
+          "3"
+        ],
+        "scroll to top": [
+          "0"
+        ],
+        "reveal after leaving": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "footer-preview",
+      "network": "fast3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 373.6,
+        "fcpMs": 388,
+        "readyMs": 177.7,
+        "transferBytes": 4696,
+        "domNodes": 67,
+        "longTasks": 0,
+        "taskMs": 52.7,
+        "scriptMs": 1.6,
+        "layoutMs": 18.6
+      },
+      "clicks": [],
+      "evals": {
+        "reveal before scroll": [
+          "0"
+        ],
+        "scroll to bottom": [
+          "1101"
+        ],
+        "reveal after scroll": [
+          "3"
+        ],
+        "scroll to top": [
+          "0"
+        ],
+        "reveal after leaving": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "footer-preview",
+      "network": "fast3g",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 478.3,
+        "fcpMs": 484,
+        "readyMs": 210.3,
+        "transferBytes": 4696,
+        "domNodes": 67,
+        "longTasks": 1,
+        "taskMs": 214,
+        "scriptMs": 7.4,
+        "layoutMs": 91.3
+      },
+      "clicks": [],
+      "evals": {
+        "reveal before scroll": [
+          "0"
+        ],
+        "scroll to bottom": [
+          "1101"
+        ],
+        "reveal after scroll": [
+          "3"
+        ],
+        "scroll to top": [
+          "0"
+        ],
+        "reveal after leaving": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "footer-preview",
+      "network": "slow3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 937,
+        "fcpMs": 960,
+        "readyMs": 455.9,
+        "transferBytes": 4696,
+        "domNodes": 67,
+        "longTasks": 0,
+        "taskMs": 46.1,
+        "scriptMs": 1.6,
+        "layoutMs": 18.6
+      },
+      "clicks": [],
+      "evals": {
+        "reveal before scroll": [
+          "0"
+        ],
+        "scroll to bottom": [
+          "1101"
+        ],
+        "reveal after scroll": [
+          "3"
+        ],
+        "scroll to top": [
+          "0"
+        ],
+        "reveal after leaving": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "footer-preview",
+      "network": "slow3g",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 1028.4,
+        "fcpMs": 1052,
+        "readyMs": 466.4,
+        "transferBytes": 4696,
+        "domNodes": 67,
+        "longTasks": 1,
+        "taskMs": 249,
+        "scriptMs": 8.5,
+        "layoutMs": 104.8
+      },
+      "clicks": [],
+      "evals": {
+        "reveal before scroll": [
+          "0"
+        ],
+        "scroll to bottom": [
+          "1101"
+        ],
+        "reveal after scroll": [
+          "3"
+        ],
+        "scroll to top": [
+          "0"
+        ],
+        "reveal after leaving": [
+          "0"
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T12:46:50.516Z"
+}

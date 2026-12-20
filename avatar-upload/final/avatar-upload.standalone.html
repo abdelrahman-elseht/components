@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avatar upload, pure CSS and JS</title>
+  <style>
+/*
+ * Avatar upload: pure CSS. The state lives on the root as data-status (empty | uploading | done),
+ * and every visual state follows from it. Motion sits inside no-preference, so reduced motion
+ * switches states at once, as the React version did with its motion-safe: variants.
+ */
+
+.av {
+  --av-d-fast: var(--duration-fast, 150ms);
+  --av-d-base: var(--duration-base, 250ms);
+  --av-d-slow: var(--duration-slow, 450ms);
+  --av-d-instant: var(--duration-instant, 60ms);
+  --av-ease-entrance: var(--ease-entrance, cubic-bezier(0.22, 1, 0.36, 1));
+  --av-ease-exit: var(--ease-exit, cubic-bezier(0.7, 0, 0.84, 0));
+  --av-ease-overshoot: var(--ease-overshoot, cubic-bezier(0.34, 1.56, 0.64, 1));
+  --av-hover: 1.05;
+  position: relative;
+  display: flex;
+  height: 320px;
+  width: min(400px, var(--motion-w, 400px));
+  align-items: center;
+  justify-content: center;
+  color: var(--foreground, #111);
+  font-family: inherit;
+}
+
+.av-card {
+  width: min(360px, var(--motion-w, 360px));
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 12px;
+  background: var(--card, #fff);
+  padding: 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+.av-title { margin: 0; font-size: 14px; font-weight: 600; }
+.av-hint { margin: 4px 0 0; font-size: 12px; color: var(--text-secondary, #666); }
+
+.av-row { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+
+/* the photo, the ring and the badge all sit on one 72 px square */
+.av-photo-wrap { position: relative; width: 72px; height: 72px; flex: none; }
+
+.av-photo-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  padding: 0;
+  background: var(--bg-muted, #f4f4f4);
+  cursor: pointer;
+  outline: none;
+}
+
+.av-photo-btn:focus-visible { box-shadow: 0 0 0 2px var(--background, #fff), 0 0 0 4px var(--primary, #2563eb); }
+
+.av-initials {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-secondary, #666);
+  opacity: 0;
+}
+
+.av-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 1;
+  scale: 1;
+}
+
+.av-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  opacity: 0;
+}
+
+.av-icon { width: 20px; height: 20px; }
+.av-icon-sm { width: 16px; height: 16px; }
+
+.av-hair {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  pointer-events: none;
+}
+
+.av-ring-svg {
+  position: absolute;
+  inset: -6px;
+  width: 84px;
+  height: 84px;
+  transform: rotate(-45deg);
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+}
+
+.av-track { stroke: var(--border-control, #d4d4d4); stroke-width: 2.5; opacity: 0; }
+.av-ring {
+  stroke: var(--primary, #2563eb);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100 120;
+}
+
+.av-badge {
+  position: absolute;
+  top: calc(14.645% - 10px);
+  right: calc(14.645% - 10px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--success, #16a34a);
+  color: var(--success-foreground, #fff);
+  box-shadow: 0 0 0 2px var(--card, #fff);
+  opacity: 0;
+  scale: 0.6;
+  pointer-events: none;
+}
+
+.av-check { width: 12px; height: 12px; overflow: visible; }
+.av-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+/* text */
+.av-text { min-width: 0; flex: 1; }
+.av-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.av-lines { display: grid; font-size: 12px; color: var(--text-secondary, #666); }
+.av-line { grid-area: 1 / 1; opacity: 0; filter: blur(2px); margin: 0; }
+.av-pct { font-variant-numeric: tabular-nums; }
+
+.av-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+
+.av-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.av-btn:disabled { opacity: 0.5; cursor: default; }
+.av-btn-dark { background: var(--dark, #171717); color: var(--dark-foreground, #fff); }
+.av-btn-plain { background: transparent; color: var(--foreground, #111); }
+.av-btn-plain:hover:not(:disabled) { background: var(--bg-subtle, #f5f5f5); }
+
+/* ready-made avatars */
+.av-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  border-top: 1px solid var(--border, #e5e5e5);
+  padding-top: 12px;
+}
+.av-foot p { margin: 0; font-size: 12px; color: var(--text-secondary, #666); }
+.av-avatars { display: flex; align-items: center; gap: 8px; }
+.av-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  padding: 0;
+  background: var(--bg-muted, #f4f4f4);
+  font-size: 11px;
+  color: var(--text-secondary, #666);
+  cursor: pointer;
+}
+.av-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.av-avatar:focus-visible { outline: 2px solid var(--primary, #2563eb); outline-offset: 2px; }
+
+.av-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.av-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* state: the photo layer, the initials, the ring, the badge and the lines follow data-status */
+.av[data-status="empty"] .av-initials { opacity: 1; }
+.av[data-status="empty"] .av-photo { scale: 0.5; opacity: 0; }
+.av[data-status="uploading"] .av-photo { opacity: 0.7; }
+.av[data-status="uploading"] .av-track { opacity: 1; }
+.av[data-status="done"] .av-badge { opacity: 1; scale: 1; }
+.av[data-status="done"] .av-check path { stroke-dashoffset: 0; }
+.av[data-status="empty"] [data-line="empty"],
+.av[data-status="uploading"] [data-line="uploading"],
+.av[data-status="done"] [data-line="done"] { opacity: 1; filter: none; }
+
+.av-photo-btn[data-drag] .av-overlay,
+.av-photo-btn:hover .av-overlay { opacity: 1; }
+
+.dark .av-hair { border-color: rgb(255 255 255 / 0.1); }
+.dark .av-overlay { background: rgb(0 0 0 / 0.5); }
+
+/* ---- motion: only when the user has not asked for less ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .av-photo-btn { transition: scale var(--av-d-fast) var(--av-ease-entrance); }
+  .av-photo-btn:active { scale: 0.97; }
+
+  .av-initials { transition: opacity var(--av-d-fast) var(--av-ease-exit); }
+  .av[data-status="empty"] .av-initials {
+    transition: opacity var(--av-d-base) var(--av-ease-entrance) var(--av-d-fast);
+  }
+
+  .av-photo {
+    transition: opacity var(--av-d-slow) var(--av-ease-entrance), scale var(--av-d-slow) var(--av-ease-entrance);
+  }
+  .av[data-status="empty"] .av-photo {
+    transition: opacity var(--av-d-base) var(--av-ease-exit), scale var(--av-d-base) var(--av-ease-exit);
+  }
+  /* a photo that has just been added arrives a little large and dimmed */
+  @starting-style {
+    .av-photo[data-arrive] { opacity: 0; scale: var(--av-hover); }
+  }
+
+  .av-overlay { transition: opacity var(--av-d-fast) var(--av-ease-entrance); }
+
+  .av-track { transition: opacity var(--av-d-fast) var(--av-ease-exit); }
+  .av[data-status="uploading"] .av-track { transition: opacity var(--av-d-base) var(--av-ease-entrance); }
+
+  .av-ring { transition: stroke-dashoffset var(--av-d-slow) var(--av-ease-entrance); }
+  .av[data-status="done"] .av-ring { transition-timing-function: var(--av-ease-exit); }
+
+  .av-badge { transition: opacity var(--av-d-fast) var(--av-ease-exit), scale var(--av-d-fast) var(--av-ease-exit); }
+  .av[data-status="done"] .av-badge {
+    transition:
+      opacity var(--av-d-slow) var(--av-ease-overshoot) var(--av-d-base),
+      scale var(--av-d-slow) var(--av-ease-overshoot) var(--av-d-base);
+  }
+
+  .av-check path { transition: stroke-dashoffset var(--av-d-fast) var(--av-ease-exit); }
+  .av[data-status="done"] .av-check path {
+    transition: stroke-dashoffset var(--av-d-base) var(--av-ease-entrance) calc(var(--av-d-base) + var(--av-d-fast));
+  }
+
+  .av-line { transition: opacity var(--av-d-fast) var(--av-ease-exit), filter var(--av-d-fast) var(--av-ease-exit); }
+  .av[data-status="empty"] [data-line="empty"],
+  .av[data-status="uploading"] [data-line="uploading"],
+  .av[data-status="done"] [data-line="done"] {
+    transition: opacity var(--av-d-base) var(--av-ease-entrance) var(--av-d-instant), filter var(--av-d-base) var(--av-ease-entrance) var(--av-d-instant);
+  }
+
+  .av-btn { transition: background-color var(--av-d-fast) var(--av-ease-entrance); }
+  .av-avatar { transition: scale var(--av-d-fast) var(--av-ease-entrance); }
+  .av-avatar:hover { scale: 1.05; }
+}
+
+/* reduced motion: every state changes at once, with no sweep and no scale animation */
+@media (prefers-reduced-motion: reduce) {
+  .av *, .av *::before, .av *::after { transition: none !important; }
+}
+
+/* ---- demo page only ---- */
+.av-demo { margin: 0; padding: 32px 16px; background: #f6f6f5; min-height: 100vh; font-family: system-ui, sans-serif; color: #171717; }
+.av-demo h1 { margin: 0 0 4px; font-size: 20px; }
+.av-demo .av-lede { margin: 0 0 24px; font-size: 14px; color: #555; }
+.av-demo .av-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); justify-items: center; }
+.av-demo figcaption { margin-bottom: 4px; font-size: 13px; color: #555; text-align: center; }
+.av-demo figure { margin: 0; }
+</style>
+  <script>
+/*
+ * Avatar upload, plain JavaScript. It keeps the state, runs the upload timers and the auto loop,
+ * and writes data-status on the root. The look and the motion are in avatar-upload.css.
+ * The photo and the ring are new elements on each upload, so their entrance and their sweep
+ * start fresh, as the React version did with its keys.
+ */
+(function () {
+  "use strict";
+
+  var AVATARS = ["/avatars/05.png", "/avatars/08.png", "/avatars/02.png", "/avatars/16.png"];
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  // The loop starts on the finished photo: remove it, upload another one, remove it, upload the first again.
+  // photo is an index into AVATARS; ms is how long the frame stays.
+  var FRAMES = [
+    { status: "done", photo: 0, progress: 100, photoRun: 2, ringRun: 2, ms: 1900 },
+    { status: "empty", photo: 0, progress: 100, photoRun: 2, ringRun: 1, ms: 1300 },
+    { status: "uploading", photo: 1, progress: 18, photoRun: 1, ringRun: 1, ms: 420 },
+    { status: "uploading", photo: 1, progress: 52, photoRun: 1, ringRun: 1, ms: 420 },
+    { status: "uploading", photo: 1, progress: 84, photoRun: 1, ringRun: 1, ms: 420 },
+    { status: "uploading", photo: 1, progress: 100, photoRun: 1, ringRun: 1, ms: 480 },
+    { status: "done", photo: 1, progress: 100, photoRun: 1, ringRun: 1, ms: 2000 },
+    { status: "empty", photo: 1, progress: 100, photoRun: 1, ringRun: 2, ms: 1300 },
+    { status: "uploading", photo: 0, progress: 22, photoRun: 2, ringRun: 2, ms: 420 },
+    { status: "uploading", photo: 0, progress: 58, photoRun: 2, ringRun: 2, ms: 420 },
+    { status: "uploading", photo: 0, progress: 88, photoRun: 2, ringRun: 2, ms: 420 },
+    { status: "uploading", photo: 0, progress: 100, photoRun: 2, ringRun: 2, ms: 480 },
+  ];
+
+  // The ring is one dash as long as the circle. Its offset runs from just before the start (nothing shows) over 0
+  // (the full circle) to just past the end (nothing shows again); the 5 units of slack keep the round cap out of sight.
+  function ringOffset(view) {
+    if (view.status === "done") return -105;
+    if (view.status === "uploading" && view.progress > 0) return 100 - view.progress;
+    return 105;
+  }
+
+  function viewOf(frame) {
+    return { status: frame.status, photo: AVATARS[frame.photo], progress: frame.progress, photoRun: frame.photoRun, ringRun: frame.ringRun };
+  }
+
+  function makeRing(view) {
+    var ring = document.createElementNS(SVG_NS, "circle");
+    ring.setAttribute("class", "av-ring");
+    ring.setAttribute("cx", "42");
+    ring.setAttribute("cy", "42");
+    ring.setAttribute("r", "40.25");
+    ring.setAttribute("pathLength", "100");
+    // set before it is inserted, so a new ring does not sweep in from the previous upload
+    ring.style.strokeDashoffset = String(ringOffset(view));
+    return ring;
+  }
+
+  function init(root) {
+    if (!root) return null;
+    if (root.__avatarUpload) return root.__avatarUpload;
+
+    var auto = root.getAttribute("data-mode") === "auto";
+    var photoBtn = root.querySelector("[data-photo]");
+    var overlay = root.querySelector(".av-overlay");
+    var ringSvg = root.querySelector(".av-ring-svg");
+    var pct = root.querySelector("[data-pct]");
+    var uploadBtn = root.querySelector("[data-upload]");
+    var removeBtn = root.querySelector("[data-remove]");
+    var fileInput = root.querySelector("[data-file]");
+    var live = root.querySelector("[data-live]");
+    var avatarBtns = root.querySelectorAll("[data-avatar]");
+
+    var photoRun = null; // which photo element is shown
+    var ringRun = null; // which ring element is shown
+    var photoEl = null;
+    var ringEl = null;
+
+    var state = viewOf(FRAMES[0]); // interactive: starts on the finished photo
+    var timer = null; // interactive upload timers
+    var objectUrl = null;
+
+    var loopTimer = null; // auto loop
+    var running = false;
+    var frame = 0;
+    var moved = false; // the loop has left its first frame, so photos now fade in
+
+    /** Writes one view to the DOM. arrives: the photo is new and should fade in. */
+    function render(view, arrives) {
+      root.setAttribute("data-status", view.status);
+      photoBtn.setAttribute("aria-label", view.status === "empty" ? "Upload a profile photo" : "Change profile photo");
+
+      if (view.photoRun !== photoRun) {
+        photoRun = view.photoRun;
+        var next = document.createElement("span");
+        next.className = "av-photo";
+        next.setAttribute("aria-hidden", "true");
+        next.style.backgroundImage = 'url("' + view.photo + '")';
+        if (arrives) next.setAttribute("data-arrive", "");
+        if (photoEl) photoEl.remove();
+        photoBtn.insertBefore(next, overlay);
+        photoEl = next;
+      }
+
+      if (view.ringRun !== ringRun) {
+        ringRun = view.ringRun;
+        var ring = makeRing(view);
+        if (ringEl) ringEl.remove();
+        ringSvg.appendChild(ring);
+        ringEl = ring;
+      }
+      ringEl.style.strokeDashoffset = String(ringOffset(view));
+
+      pct.textContent = String(view.progress);
+      removeBtn.disabled = view.status === "empty";
+    }
+
+    function show(view) {
+      render(view, view.photoRun !== FRAMES[0].photoRun);
+    }
+
+    function say(text) {
+      if (live) live.textContent = text;
+    }
+
+    // ---- the auto loop ----
+    function showFrame() {
+      if (frame > 0) moved = true;
+      render(viewOf(FRAMES[frame]), moved);
+    }
+
+    function loop() {
+      if (!running) return;
+      showFrame();
+      loopTimer = window.setTimeout(function () {
+        frame = (frame + 1) % FRAMES.length;
+        loop();
+      }, FRAMES[frame].ms);
+    }
+
+    function play() {
+      if (!auto || running) return;
+      running = true;
+      loop();
+    }
+
+    function pause() {
+      running = false;
+      window.clearTimeout(loopTimer);
+      loopTimer = null;
+    }
+
+    // ---- the interactive upload ----
+    function stop() {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+    }
+
+    function advance(from) {
+      timer = window.setTimeout(function () {
+        var to = Math.min(100, from + 16 + Math.round(Math.random() * 14));
+        state.progress = to;
+        show(state);
+        if (to < 100) {
+          advance(to);
+          return;
+        }
+        timer = window.setTimeout(function () {
+          timer = null;
+          state.status = "done";
+          show(state);
+          say("Photo uploaded");
+        }, 460);
+      }, 260);
+    }
+
+    /** Shows the photo and plays its upload: a few uneven steps, then the saved state. */
+    function start(next) {
+      if (auto) return;
+      stop();
+      if (objectUrl && objectUrl !== next) {
+        URL.revokeObjectURL(objectUrl);
+        objectUrl = null;
+      }
+      state = { status: "uploading", photo: next, progress: 0, photoRun: state.photoRun + 1, ringRun: state.ringRun + 1 };
+      show(state);
+      say("Uploading photo");
+      advance(0);
+    }
+
+    function startFile(file) {
+      if (!file || file.type.indexOf("image/") !== 0) return;
+      var url = URL.createObjectURL(file);
+      start(url);
+      objectUrl = url;
+    }
+
+    function remove() {
+      if (auto) return;
+      stop();
+      // a fresh ring, so the closed one does not sweep back
+      state = { status: "empty", photo: state.photo, progress: state.progress, photoRun: state.photoRun, ringRun: state.ringRun + 1 };
+      show(state);
+      say("Photo removed");
+    }
+
+    function pick() {
+      if (!auto) fileInput.click();
+    }
+
+    // ---- events ----
+    photoBtn.addEventListener("click", pick);
+    uploadBtn.addEventListener("click", pick);
+    removeBtn.addEventListener("click", remove);
+    avatarBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        start(btn.getAttribute("data-src"));
+      });
+    });
+
+    photoBtn.addEventListener("dragover", function (event) {
+      if (auto) return;
+      event.preventDefault();
+      photoBtn.setAttribute("data-drag", "");
+    });
+    photoBtn.addEventListener("dragleave", function () {
+      photoBtn.removeAttribute("data-drag");
+    });
+    photoBtn.addEventListener("drop", function (event) {
+      if (auto) return;
+      event.preventDefault();
+      photoBtn.removeAttribute("data-drag");
+      startFile(event.dataTransfer.files[0]);
+    });
+
+    fileInput.addEventListener("change", function () {
+      startFile(fileInput.files[0]);
+      // the same file can be chosen again
+      fileInput.value = "";
+    });
+
+    // ---- start ----
+    if (auto) {
+      render(viewOf(FRAMES[0]), false);
+      if (!root.hasAttribute("data-paused")) play();
+    } else {
+      show(state);
+    }
+
+    var api = { play: play, pause: pause, start: start };
+    root.__avatarUpload = api;
+    return api;
+  }
+
+  function initAll() {
+    var roots = document.querySelectorAll("[data-avatar-upload]");
+    for (var i = 0; i < roots.length; i++) init(roots[i]);
+  }
+
+  window.AvatarUpload = { init: init, initAll: initAll };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAll);
+  else initAll();
+})();
+</script>
+</head>
+<body class="av-demo">
+  <!-- icon sprite: camera and upload from @hugeicons/core-free-icons 4.4.0 -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none">
+      <path d="M12.6974 3.5H11.303C10.5884 3.5 10.2311 3.5 9.91067 3.612C9.71499 3.68039 9.53113 3.77879 9.36568 3.90367C9.09474 4.10816 8.89655 4.40544 8.50018 5L8.50017 5.00001C8.29717 5.30453 7.99794 5.75337 7.87867 5.87871C7.58314 6.18927 7.19563 6.39666 6.77329 6.47029C6.60284 6.5 6.41985 6.5 6.05387 6.5C5.07379 6.5 4.58376 6.5 4.18307 6.61342C3.18074 6.89702 2.5 7.8 2.5 8.85V16.5C2.5 17.6046 3.39543 18.5 4.5 18.5H19.5C20.6046 18.5 21.5 17.6046 21.5 16.5V9.5C21.5 8.39543 20.6046 7.5 19.5 7.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
+      <path d="M16.0002 13C16.0002 15.2091 14.2093 17 12.0002 17C9.79104 17 8.00018 15.2091 8.00018 13C8.00018 10.7909 9.79104 9 12.0002 9C14.2093 9 16.0002 10.7909 16.0002 13Z" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
+      <path d="M19.1252 9.5H19.0002M19.2502 9.5C19.2502 9.63807 19.1383 9.75 19.0002 9.75C18.8621 9.75 18.7502 9.63807 18.7502 9.5C18.7502 9.36193 18.8621 9.25 19.0002 9.25C19.1383 9.25 19.2502 9.36193 19.2502 9.5Z" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none">
+      <path d="M5.25 21H18.75C18.9822 21 19.0983 21 19.196 20.9904C20.1456 20.8968 20.8968 20.1456 20.9904 19.196C21 19.0983 21 18.9822 21 18.75C21 18.5178 21 18.4017 20.9904 18.304C20.8968 17.3544 20.1456 16.6032 19.196 16.5096" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
+      <path d="M16.5 7.49996C16.5 7.49996 13.1858 3.00001 12 3C10.8141 2.99999 7.5 7.5 7.5 7.5M12 4V15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    </symbol>
+  </svg>
+
+  <h1>Avatar upload</h1>
+  <p class="av-lede">Pure CSS for the motion and the states, a small script for the upload timer, the photo element and the auto loop.</p>
+
+  <div class="av-grid">
+    <figure>
+      <figcaption>Interactive: upload, drop a file on the photo, pick an avatar, or remove</figcaption>
+      <section class="av" data-avatar-upload data-mode="interactive" data-status="done" aria-label="Profile photo upload">
+        <div class="av-card">
+          <p class="av-title">Profile photo</p>
+          <p class="av-hint">PNG or JPG, up to 5 MB. Drop a file on the photo.</p>
+
+          <div class="av-row">
+            <div class="av-photo-wrap">
+              <button type="button" class="av-photo-btn" data-photo aria-label="Change profile photo">
+                <span class="av-initials" aria-hidden="true">NL</span>
+                <span class="av-overlay" aria-hidden="true"><svg class="av-icon" viewBox="0 0 24 24"><use href="#i-camera"/></svg></span>
+                <span class="av-hair" aria-hidden="true"></span>
+              </button>
+              <svg class="av-ring-svg" viewBox="0 0 84 84" aria-hidden="true">
+                <circle class="av-track" cx="42" cy="42" r="40.25" stroke-width="2.5"/>
+              </svg>
+              <span class="av-badge" aria-hidden="true">
+                <svg class="av-check" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>
+              </span>
+            </div>
+
+            <div class="av-text">
+              <p class="av-name">Nora Lindgren</p>
+              <div class="av-lines">
+                <p class="av-line" data-line="empty">No photo yet</p>
+                <p class="av-line" data-line="uploading">Uploading <span class="av-pct"><span data-pct>100</span>%</span></p>
+                <p class="av-line" data-line="done">Photo saved</p>
+              </div>
+              <div class="av-actions">
+                <button type="button" class="av-btn av-btn-dark" data-upload><svg class="av-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"/></svg>Upload photo</button>
+                <button type="button" class="av-btn av-btn-plain" data-remove>Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="av-foot">
+            <p>Or pick an avatar</p>
+            <div class="av-avatars">
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/05.png" aria-label="Use avatar 1"><img src="/avatars/05.png" alt="">1</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/08.png" aria-label="Use avatar 2"><img src="/avatars/08.png" alt="">2</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/02.png" aria-label="Use avatar 3"><img src="/avatars/02.png" alt="">3</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/16.png" aria-label="Use avatar 4"><img src="/avatars/16.png" alt="">4</button>
+            </div>
+          </div>
+
+          <input type="file" class="av-file" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true" data-file>
+        </div>
+        <p class="av-live" aria-live="polite" data-live></p>
+      </section>
+    </figure>
+
+    <figure>
+      <figcaption>Auto loop: the same card, no interaction</figcaption>
+      <section class="av" data-avatar-upload data-mode="auto" data-status="done" inert aria-label="Profile photo upload, looping example">
+        <div class="av-card">
+          <p class="av-title">Profile photo</p>
+          <p class="av-hint">PNG or JPG, up to 5 MB. Drop a file on the photo.</p>
+
+          <div class="av-row">
+            <div class="av-photo-wrap">
+              <button type="button" class="av-photo-btn" data-photo aria-label="Change profile photo" tabindex="-1">
+                <span class="av-initials" aria-hidden="true">NL</span>
+                <span class="av-overlay" aria-hidden="true"><svg class="av-icon" viewBox="0 0 24 24"><use href="#i-camera"/></svg></span>
+                <span class="av-hair" aria-hidden="true"></span>
+              </button>
+              <svg class="av-ring-svg" viewBox="0 0 84 84" aria-hidden="true">
+                <circle class="av-track" cx="42" cy="42" r="40.25" stroke-width="2.5"/>
+              </svg>
+              <span class="av-badge" aria-hidden="true">
+                <svg class="av-check" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>
+              </span>
+            </div>
+
+            <div class="av-text">
+              <p class="av-name">Nora Lindgren</p>
+              <div class="av-lines">
+                <p class="av-line" data-line="empty">No photo yet</p>
+                <p class="av-line" data-line="uploading">Uploading <span class="av-pct"><span data-pct>100</span>%</span></p>
+                <p class="av-line" data-line="done">Photo saved</p>
+              </div>
+              <div class="av-actions">
+                <button type="button" class="av-btn av-btn-dark" data-upload tabindex="-1"><svg class="av-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"/></svg>Upload photo</button>
+                <button type="button" class="av-btn av-btn-plain" data-remove tabindex="-1">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="av-foot">
+            <p>Or pick an avatar</p>
+            <div class="av-avatars">
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/05.png" aria-label="Use avatar 1" tabindex="-1"><img src="/avatars/05.png" alt="">1</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/08.png" aria-label="Use avatar 2" tabindex="-1"><img src="/avatars/08.png" alt="">2</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/02.png" aria-label="Use avatar 3" tabindex="-1"><img src="/avatars/02.png" alt="">3</button>
+              <button type="button" class="av-avatar" data-avatar data-src="/avatars/16.png" aria-label="Use avatar 4" tabindex="-1"><img src="/avatars/16.png" alt="">4</button>
+            </div>
+          </div>
+
+          <input type="file" class="av-file" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true" data-file>
+        </div>
+      </section>
+    </figure>
+  </div>
+</body>
+</html>

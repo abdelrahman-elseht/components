@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option B: Table tag</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600&family=Open+Sans:wght@400;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Option B: table tag. A tent-style table chip sits in the cart header; sent and failed use a bottom sheet.
+   Identity: only --primary and --secondary change per business; everything else is derived with color-mix(). */
+:root { --primary: #490f24; --secondary: #e7dac3; }
+body[data-palette="teal"]  { --primary: #0f3d3e; --secondary: #e8dcc2; }
+body[data-palette="navy"]  { --primary: #1e2a78; --secondary: #f2e6d8; }
+body {
+  --canvas: var(--secondary);
+  --paper: color-mix(in srgb, var(--secondary) 22%, #fffdf8);
+  --ink: color-mix(in srgb, var(--primary) 82%, #000);
+  --ink-dark: color-mix(in srgb, var(--primary) 70%, #000);
+  --muted: color-mix(in srgb, var(--ink) 60%, var(--canvas));
+  --rule: color-mix(in srgb, var(--primary) 22%, transparent);
+  --soft: color-mix(in srgb, var(--primary) 7%, var(--paper));
+  --on-primary: #fffaf1;
+  --alert: #a33a22;
+  margin: 0;
+  font-family: 'Open Sans', 'Noto Sans Arabic', system-ui, sans-serif;
+  background: #e9e7e3;
+  color: var(--ink);
+}
+
+/* ---------- Lab bar (outside the phone): palette, language, state ---------- */
+.lab { position: sticky; top: 0; z-index: 10; display: grid; gap: 10px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #ddd; font: 400 13px/1.4 'Open Sans', system-ui, sans-serif; color: #222; }
+.lab-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.lab-title { margin: 0 auto 0 0; font-weight: 600; }
+.lab [hidden] { display: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid #cfcfcf; border-radius: 999px; }
+.seg button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px; background: transparent; color: #333; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #222; color: #fff; }
+.seg button:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
+.sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.25); background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); }
+
+/* ---------- Phone canvas ---------- */
+.stage { display: flex; justify-content: center; padding: 32px 16px 48px; }
+.phone { position: relative; display: flex; flex-direction: column; width: 390px; max-width: 100%; min-height: 760px; overflow: hidden; background: var(--canvas); border-radius: 28px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 48px -20px rgba(0, 0, 0, 0.3); }
+@media (max-width: 420px) {
+  .stage { padding: 0; }
+  .phone { min-height: 100vh; border-radius: 0; box-shadow: none; }
+}
+
+/* ---------- Cart header with the table tag ---------- */
+.cart-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 22px 20px 0; }
+.title-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.back { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 12px; background: var(--paper); color: var(--primary); cursor: pointer; }
+.back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .back svg { transform: scaleX(-1); }
+.heading { margin: 0; font: 600 20px/1.2 'Poppins', 'Noto Sans Arabic', sans-serif; color: var(--primary); }
+
+/* table tag: a tent card with a fold line; the number is typed here */
+.tag { position: relative; flex: none; display: flex; flex-direction: column; width: 124px; height: 60px; padding: 0 12px; box-sizing: border-box; background: var(--paper); border-radius: 10px; box-shadow: 0 2px 6px color-mix(in srgb, var(--primary) 14%, transparent), inset 0 0 0 1px var(--rule); transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms ease; }
+.tag::after { content: ""; position: absolute; left: 10px; right: 10px; top: 24px; border-top: 1px dashed var(--rule); pointer-events: none; }
+.tag-label { height: 22px; margin: 0; font: 600 10px/22px 'Open Sans', 'Noto Sans Arabic', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.tag input { width: 100%; height: 30px; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: center; font: 600 20px/30px 'Poppins', sans-serif; letter-spacing: 0.12em; outline: none; }
+.tag input::placeholder { color: var(--muted); font: 400 13px/30px 'Open Sans', 'Noto Sans Arabic', sans-serif; letter-spacing: normal; opacity: 1; }
+.tag:focus-within { transform: translateY(-2px); box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--primary) 40%, transparent), inset 0 0 0 2px var(--primary); }
+.tag.is-invalid { box-shadow: inset 0 0 0 2px var(--alert); animation: shake 320ms ease-out; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+.msg { min-height: 18px; margin: 8px 20px 0; font: 400 12px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--alert); }
+
+/* ---------- Cart rows and summary ---------- */
+.items { display: grid; gap: 10px; margin: 14px 20px 0; padding: 0; list-style: none; }
+.row { display: flex; gap: 12px; padding: 10px; background: var(--paper); border-radius: 12px; box-shadow: 0 2px 2.5px color-mix(in srgb, var(--primary) 14%, transparent); }
+.thumb { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 10px; background: var(--soft); color: var(--primary); }
+.thumb svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.row-main { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 8px; }
+.name { margin: 0; font: 600 14px/1.3 'Open Sans', 'Noto Sans Arabic', sans-serif; }
+.desc { margin: 2px 0 0; font: 400 12px/1.3 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); }
+.qty { margin: 6px 0 0; font: 600 12px/1.3 'Open Sans', sans-serif; color: var(--primary); }
+.price { margin: 0; font: 600 14px/1.3 'Open Sans', sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sum { display: flex; justify-content: space-between; gap: 12px; margin: 14px 20px 0; padding: 12px 14px; background: var(--soft); border-radius: 12px; font: 400 13px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; }
+.sum strong { font: 600 16px/1.3 'Poppins', 'Noto Sans Arabic', sans-serif; color: var(--primary); font-variant-numeric: tabular-nums; }
+
+/* ---------- Footer action: tactile depth shared with the reference page ---------- */
+.foot { margin-top: auto; padding: 18px 20px 26px; }
+.cta { width: 100%; height: 56px; border: 0; border-radius: 12px; background: var(--primary); color: var(--on-primary); font: 600 16px/1 'Open Sans', 'Noto Sans Arabic', sans-serif; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.21), inset 0 0 0 1px rgba(255, 255, 255, 0.072), 0 1px 2px rgba(0, 0, 0, 0.108), 0 6px 16px -4px rgba(0, 0, 0, 0.119);
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), filter 150ms ease; }
+.cta:hover:not(:disabled) { filter: brightness(1.06); }
+.cta:active:not(:disabled) { transform: translateY(1px) scale(0.99); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.152), 0 1px 1px rgba(0, 0, 0, 0.072); }
+.cta:disabled { background: color-mix(in srgb, var(--primary) 38%, var(--paper)); color: var(--paper); cursor: default; }
+.btn-line { width: 100%; height: 48px; margin-top: 10px; border: 1px solid var(--primary); border-radius: 12px; background: transparent; color: var(--primary); font: 600 15px/1 'Open Sans', 'Noto Sans Arabic', sans-serif; cursor: pointer; }
+
+/* ---------- Bottom sheet: sent, rate limited, failed. Only transform and visibility animate. ---------- */
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; gap: 14px; padding: 22px 20px 26px; background: var(--paper); border-radius: 22px 22px 0 0; box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.28);
+  visibility: hidden; transform: translateY(105%); transition: transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 360ms; }
+.phone[data-state="sent"] .sheet,
+.phone[data-state="limited"] .sheet,
+.phone[data-state="failed"] .sheet { visibility: visible; transform: translateY(0); transition: transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s; }
+.part { display: none; gap: 12px; }
+.phone[data-state="sent"] .part-sent,
+.phone[data-state="limited"] .part-limited,
+.phone[data-state="failed"] .part-failed { display: grid; }
+.sheet-title { margin: 0; text-align: center; font: 600 17px/1.4 'Poppins', 'Noto Sans Arabic', sans-serif; color: var(--primary); }
+.sheet-text { margin: 0; text-align: center; font: 400 13px/1.5 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); }
+
+/* pulse ring behind the check: transform and opacity only */
+.ring { position: relative; justify-self: center; width: 60px; height: 60px; }
+.ring::before, .ring::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--primary); border-radius: 50%; opacity: 0; }
+.phone[data-state="sent"] .ring::before { animation: pulse 2.6s ease-out infinite; }
+.phone[data-state="sent"] .ring::after { animation: pulse 2.6s ease-out 1.3s infinite; }
+@keyframes pulse {
+  0%   { transform: scale(0.7); opacity: 0.5; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.ring-core { position: relative; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--primary); color: var(--on-primary); }
+.ring-core svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* failed card: the table number and the line for staff, shown large */
+.stand-card { display: grid; justify-items: center; gap: 6px; padding: 14px; border-radius: 12px; border: 1px dashed var(--rule); }
+.stand-no { margin: 0; font: 600 34px/1.1 'Poppins', sans-serif; color: var(--primary); font-variant-numeric: tabular-nums; }
+.stand-cap { margin: 0; font: 600 12px/1.3 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); }
+
+button:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.tag input:focus-visible { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .phone[data-state="sent"] .ring::before, .phone[data-state="sent"] .ring::after { animation: none; opacity: 0; }
+}
+</style>
+</head>
+<body data-palette="plum">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2M12 3v2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+</svg>
+
+<header class="lab" aria-label="Design controls (not part of the design)">
+  <div class="lab-row">
+    <p class="lab-title">Option B: Table tag</p>
+    <div class="seg" role="group" aria-label="Palette">
+      <button type="button" data-set-palette="plum" aria-pressed="true"><i class="sw" style="--a:#490f24;--b:#e7dac3"></i>Plum</button>
+      <button type="button" data-set-palette="teal" aria-pressed="false"><i class="sw" style="--a:#0f3d3e;--b:#e8dcc2"></i>Teal</button>
+      <button type="button" data-set-palette="navy" aria-pressed="false"><i class="sw" style="--a:#1e2a78;--b:#f2e6d8"></i>Navy</button>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="ar" aria-pressed="false">AR</button>
+    </div>
+  </div>
+  <div class="lab-row">
+    <div class="seg" role="group" aria-label="Guest state">
+      <button type="button" data-set-state="entry" aria-pressed="true">1 Entry</button>
+      <button type="button" data-set-state="sending" aria-pressed="false">2 Sending</button>
+      <button type="button" data-set-state="sent" aria-pressed="false">3 Sent</button>
+      <button type="button" data-set-state="limited" aria-pressed="false">4 Rate limited</button>
+      <button type="button" data-set-state="failed" aria-pressed="false">5 Failed</button>
+    </div>
+    <div class="seg" id="entry-sub" role="group" aria-label="Entry sub-state">
+      <button type="button" data-set-entry="empty">Empty</button>
+      <button type="button" data-set-entry="focused">Focused</button>
+      <button type="button" data-set-entry="invalid">Invalid</button>
+      <button type="button" data-set-entry="filled">Filled</button>
+    </div>
+  </div>
+</header>
+
+<div class="stage">
+  <main class="phone" id="phone" data-state="entry">
+    <div class="cart-head">
+      <div class="title-row">
+        <button type="button" class="back" data-al="back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <h1 class="heading" data-i="heading">Review your items</h1>
+      </div>
+      <div class="tag" id="tag">
+        <p class="tag-label" data-i="tag_label">Table</p>
+        <input id="table" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" autocomplete="off" data-al="field_label" data-ph="ph" aria-describedby="table-msg">
+      </div>
+    </div>
+    <p class="msg" id="table-msg" aria-live="polite"></p>
+
+    <ul class="items">
+      <li class="row">
+        <span class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cup"/></svg></span>
+        <div class="row-main">
+          <div><p class="name" data-i="name1">Flat white</p><p class="desc" data-i="desc1">Espresso, steamed milk</p><p class="qty">× 2</p></div>
+          <p class="price">6.50</p>
+        </div>
+      </li>
+      <li class="row">
+        <span class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cup"/></svg></span>
+        <div class="row-main">
+          <div><p class="name" data-i="name2">Croissant</p><p class="desc" data-i="desc2">Butter, baked in-house</p><p class="qty">× 1</p></div>
+          <p class="price">2.75</p>
+        </div>
+      </li>
+    </ul>
+
+    <p class="sum"><span data-i="subtotal">Subtotal</span><strong>9.25 EGP</strong></p>
+
+    <div class="foot">
+      <button type="button" class="cta" id="cta">Confirm request</button>
+    </div>
+
+    <div class="sheet" id="sheet" aria-live="polite">
+      <div class="part part-sent">
+        <div class="ring" aria-hidden="true"><span class="ring-core"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span></div>
+        <p class="sheet-title" data-i="sent_msg">Request sent. Staff will be with you soon.</p>
+        <button type="button" class="btn-line" id="sent-done" data-i="done">Done</button>
+      </div>
+      <div class="part part-limited">
+        <div class="ring" aria-hidden="true"><span class="ring-core" style="background: color-mix(in srgb, var(--primary) 70%, var(--paper));"><svg viewBox="0 0 24 24"><use href="#i-clock"/></svg></span></div>
+        <p class="sheet-title" data-i="limited_msg">Please wait a moment, then try again.</p>
+        <button type="button" class="btn-line" id="limited-ok" data-i="ok">OK</button>
+      </div>
+      <div class="part part-failed">
+        <p class="sheet-title" data-i="failed_title">We could not reach staff.</p>
+        <div class="stand-card">
+          <p class="stand-cap" data-i="field_label">Table number</p>
+          <p class="stand-no" id="stand-no">—</p>
+          <p class="stand-cap" data-i="failed_msg">If no one comes, show this screen to staff</p>
+        </div>
+        <button type="button" class="btn-line" id="failed-retry" data-i="retry">Try again</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const html = document.documentElement;
+  const body = document.body;
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const phone = $('#phone');
+  const input = $('#table');
+  const tag = $('#tag');
+  const msg = $('#table-msg');
+  const cta = $('#cta');
+  const standNo = $('#stand-no');
+  const subRow = $('#entry-sub');
+
+  const T = {
+    en: {
+      heading: 'Review your items', tag_label: 'Table', ph: 'e.g. 12', field_label: 'Table number',
+      name1: 'Flat white', desc1: 'Espresso, steamed milk', name2: 'Croissant', desc2: 'Butter, baked in-house',
+      subtotal: 'Subtotal', cta: 'Confirm request', sending: 'Sending…', sent_btn: 'Request sent', retry: 'Try again',
+      sent_msg: 'Request sent. Staff will be with you soon.', limited_msg: 'Please wait a moment, then try again.',
+      failed_title: 'We could not reach staff.', failed_msg: 'If no one comes, show this screen to staff',
+      invalid_msg: 'Enter the number on your table stand (1 to 4 digits).', done: 'Done', ok: 'OK', back: 'Back',
+    },
+    ar: {
+      heading: 'راجع أصنافك', tag_label: 'الطاولة', ph: 'مثال: 12', field_label: 'رقم الطاولة',
+      name1: 'فلات وايت', desc1: 'إسبريسو وحليب مبخّر', name2: 'كرواسون', desc2: 'زبدة، تُخبز في المحل',
+      subtotal: 'المجموع الفرعي', cta: 'تأكيد الطلب', sending: 'جارٍ الإرسال…', sent_btn: 'تم إرسال الطلب', retry: 'حاول مرة أخرى',
+      sent_msg: 'تم إرسال الطلب. سيأتيك أحد أفراد الطاقم قريبًا.', limited_msg: 'انتظر لحظة ثم حاول مرة أخرى.',
+      failed_title: 'تعذّر الوصول إلى الطاقم.', failed_msg: 'إذا لم يأتِ أحد، اعرض هذه الشاشة على الموظف',
+      invalid_msg: 'أدخل الرقم المطبوع على حامل الطاولة (من 1 إلى 4 أرقام).', done: 'تم', ok: 'حسنًا', back: 'رجوع',
+    },
+  };
+
+  // CTA label and whether input and CTA are locked, per guest state. The sheet itself is driven by CSS.
+  const STATE = {
+    entry:   { cta: 'cta',      lock: false },
+    sending: { cta: 'sending',  lock: true },
+    sent:    { cta: 'sent_btn', lock: true },
+    limited: { cta: 'cta',      lock: true },
+    failed:  { cta: 'cta',      lock: false },
+  };
+
+  let lang = 'en';
+  let state = 'entry';
+  let errKey = null;
+  let timer = 0;
+  const t = (k) => T[lang][k];
+  const valid = (v) => /^[0-9]{1,4}$/.test(v);
+
+  function refresh() {
+    html.lang = lang;
+    html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $$('[data-i]').forEach((el) => { el.textContent = t(el.dataset.i); });
+    $$('[data-ph]').forEach((el) => { el.placeholder = t(el.dataset.ph); });
+    $$('[data-al]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.al)); });
+    const s = STATE[state];
+    cta.textContent = t(s.cta);
+    cta.disabled = s.lock;
+    input.readOnly = s.lock;
+    tag.classList.toggle('is-invalid', errKey !== null);
+    input.setAttribute('aria-invalid', String(errKey !== null));
+    msg.textContent = errKey ? t(errKey) : '';
+    standNo.textContent = input.value || '—';
+  }
+
+  function setState(name) {
+    clearTimeout(timer);
+    state = name;
+    if (name !== 'entry') errKey = null;
+    phone.dataset.state = name;
+    subRow.hidden = name !== 'entry';
+    $$('[data-set-state]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setState === name)));
+    refresh();
+  }
+
+  function setEntry(mode) {
+    setState('entry');
+    errKey = mode === 'invalid' ? 'invalid_msg' : null;
+    input.value = mode === 'filled' ? '12' : '';
+    if (mode === 'focused') input.focus(); else input.blur();
+    $$('[data-set-entry]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setEntry === mode)));
+    refresh();
+  }
+
+  function send() {
+    if (state !== 'entry' && state !== 'failed') return;
+    if (!valid(input.value)) { errKey = 'invalid_msg'; refresh(); input.focus(); return; }
+    errKey = null;
+    setState('sending');
+    timer = setTimeout(() => setState('sent'), 1400);   // prototype only: stands in for the staff push result
+  }
+
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g, '');
+    errKey = null;
+    refresh();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); send(); }
+  });
+  cta.addEventListener('click', send);
+  $('#sent-done').addEventListener('click', () => setState('entry'));
+  $('#limited-ok').addEventListener('click', () => setState('entry'));
+  $('#failed-retry').addEventListener('click', send);
+
+  $$('[data-set-palette]').forEach((b) => b.addEventListener('click', () => {
+    body.dataset.palette = b.dataset.setPalette;
+    $$('[data-set-palette]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  $$('[data-set-lang]').forEach((b) => b.addEventListener('click', () => {
+    lang = b.dataset.setLang;
+    $$('[data-set-lang]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    refresh();
+  }));
+  $$('[data-set-state]').forEach((b) => b.addEventListener('click', () => setState(b.dataset.setState)));
+  $$('[data-set-entry]').forEach((b) => b.addEventListener('click', () => setEntry(b.dataset.setEntry)));
+
+  setEntry('empty');
+})();
+</script>
+</body>
+</html>

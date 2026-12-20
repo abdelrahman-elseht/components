@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Side sheet, pure CSS and JS</title>
+  <style>
+/*
+ * Side sheet: pure CSS. The root carries data-open; the sheet carries data-via ("fresh" when it
+ * opens from closed, "switch" when the customer changes while open). Rows carry data-selected and
+ * data-hot; layers carry data-active and data-dir. Motion sits inside no-preference, so reduced
+ * motion switches everything at once.
+ */
+
+.ss {
+  --ss-d-fast: var(--duration-fast, 150ms);
+  --ss-d-base: var(--duration-base, 250ms);
+  --ss-d-slow: var(--duration-slow, 450ms);
+  --ss-d-deliberate: var(--duration-deliberate, 600ms);
+  --ss-d-instant: var(--duration-instant, 60ms);
+  --ss-d-stagger: var(--duration-stagger, 60ms);
+  --ss-ease-entrance: var(--ease-entrance, cubic-bezier(0.22, 1, 0.36, 1));
+  --ss-ease-exit: var(--ease-exit, cubic-bezier(0.7, 0, 0.84, 0));
+  --ss-md: var(--travel-md, 8px);
+  --ss-lg: var(--travel-lg, 16px);
+  position: relative;
+  height: 360px;
+  width: min(480px, var(--motion-w, 480px));
+  color: var(--foreground, #111);
+}
+
+.ss-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 12px;
+  background: var(--card, #fff);
+}
+
+/* ---- the page behind the sheet ---- */
+.ss-page { position: absolute; inset: 0; padding: 16px; }
+.ss-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ss-h { margin: 0; font-size: 16px; font-weight: 600; }
+.ss-sub { margin: 4px 0 0; font-size: 12px; color: var(--text-secondary, #666); }
+
+.ss-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ss-btn-plain { background: transparent; color: var(--foreground, #111); }
+.ss-btn-plain:hover { background: var(--bg-subtle, #f5f5f5); }
+.ss-btn-dark { background: var(--dark, #171717); color: var(--dark-foreground, #fff); }
+.ss-btn:focus-visible,
+.ss-ghost:focus-visible,
+.ss-namebtn:focus-visible { outline: 2px solid var(--primary, #2563eb); outline-offset: 2px; }
+.ss-btn:disabled, .ss-ghost:disabled { opacity: 0.5; cursor: default; }
+.ss-icon { width: 16px; height: 16px; flex: none; }
+
+.ss-table {
+  margin-top: 16px;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 8px;
+  overflow: hidden;
+  text-align: left;
+}
+.ss-table col.c-plan { width: 72px; }
+.ss-table col.c-status { width: 96px; }
+.ss-table col.c-mrr { width: 72px; }
+.ss-table thead { background: var(--bg-page, #fafafa); }
+.ss-table th {
+  height: 32px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border, #e5e5e5);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary, #666);
+}
+.ss-table td {
+  height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border, #e5e5e5);
+  font-size: 14px;
+  vertical-align: middle;
+}
+.ss-table tbody tr:last-child td { border-bottom: 0; }
+.ss-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ss-muted { color: var(--text-secondary, #666); }
+tr[data-row] { cursor: pointer; }
+tr[data-row]:hover,
+tr[data-row][data-hot],
+tr[data-row][data-selected] { background: var(--bg-subtle, #f5f5f5); }
+
+.ss-namebtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-left: -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  color: var(--foreground, #111);
+  text-align: left;
+  cursor: pointer;
+}
+.ss-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+
+.ss-av {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-muted, #f4f4f4);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary, #666);
+}
+.ss-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ss-av-lg { width: 40px; height: 40px; font-size: 14px; }
+
+/* status pill, in the look of the library Badge (light style, dot) */
+.ss-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ss-badge[data-color="green"] { background: rgb(22 163 74 / 0.12); color: #15803d; }
+.ss-badge[data-color="yellow"] { background: rgb(202 138 4 / 0.14); color: #a16207; }
+.ss-badge[data-color="red"] { background: rgb(220 38 38 / 0.12); color: #b91c1c; }
+.ss-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+
+/* ---- the sheet ---- */
+.ss-sheet {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: 264px;
+  padding: 16px;
+  border-left: 1px solid var(--border, #e5e5e5);
+  background: var(--popover, #fff);
+  box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
+  outline: none;
+  translate: calc(100% + 16px) 0;
+}
+.ss[data-open] .ss-sheet { translate: 0 0; }
+
+.ss-ghost {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--foreground, #111);
+  cursor: pointer;
+}
+.ss-ghost:hover:not(:disabled) { background: var(--bg-subtle, #f5f5f5); }
+.ss-sheet-head { display: flex; align-items: center; gap: 4px; }
+.ss-ident { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ss-ident-text { min-width: 0; flex: 1; }
+.ss-ident-text p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-ident-text .ss-name { font-size: 14px; }
+.ss-ident-text .ss-muted { font-size: 12px; }
+.ss-count { margin-left: 4px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-tertiary, #888); }
+.ss-ghost-close { margin-left: auto; }
+
+.ss-stack { display: grid; flex: 1; min-height: 0; margin-top: 16px; }
+.ss-layer {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  opacity: 0;
+}
+.ss-layer[data-active] { opacity: 1; }
+
+.ss-dl { margin: 16px 0 0; padding: 0; border-top: 1px solid var(--border, #e5e5e5); border-bottom: 1px solid var(--border, #e5e5e5); font-size: 14px; }
+.ss-dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 32px; }
+.ss-dl > div + div { border-top: 1px solid var(--border, #e5e5e5); }
+.ss-dl dt { color: var(--text-secondary, #666); }
+.ss-dl dd { margin: 0; color: var(--foreground, #111); }
+.ss-dl dd.tabular { font-variant-numeric: tabular-nums; }
+.ss-owner { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ss-owner span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ss-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 16px; }
+.ss-actions button { flex: 1; }
+
+.ss-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* the sheet's content groups are hidden while it is closed; they rise in when it opens */
+.ss:not([data-open]) .ss-rise { opacity: 0; }
+
+/* ---- motion: only when the user has not asked for less ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .ss-page {
+    transition: translate var(--ss-d-slow) var(--ss-ease-exit);
+  }
+  .ss[data-open] .ss-page {
+    translate: calc(-1 * var(--ss-md)) 0;
+    transition: translate var(--ss-d-deliberate) var(--ss-ease-entrance);
+  }
+
+  .ss-sheet { transition: translate var(--ss-d-slow) var(--ss-ease-exit); }
+  .ss[data-open] .ss-sheet { transition: translate var(--ss-d-deliberate) var(--ss-ease-entrance); }
+
+  tr[data-row] { transition: background-color var(--ss-d-fast) var(--ss-ease-entrance); }
+
+  /* the groups rise in on open; with a fresh open they wait one stagger step after the one before */
+  .ss-rise {
+    translate: 0 0;
+    transition: opacity var(--ss-d-base) var(--ss-ease-entrance), translate var(--ss-d-base) var(--ss-ease-entrance);
+  }
+  .ss:not([data-open]) .ss-rise {
+    translate: 0 var(--ss-md);
+    transition: opacity var(--ss-d-instant) var(--ss-ease-exit) var(--ss-d-slow), translate var(--ss-d-instant) var(--ss-ease-exit) var(--ss-d-slow);
+  }
+  .ss[data-open] .ss-sheet[data-via="fresh"] .ss-rise {
+    transition-delay: calc(var(--ss-d-fast) + var(--ss-d-stagger) * var(--i, 0));
+  }
+
+  /* the swapped content: the old one leaves in the direction of the new row, the new one comes in */
+  .ss-layer:not([data-active]) {
+    filter: blur(2px);
+    translate: 0 0;
+  }
+  .ss-layer:not([data-active])[data-dir="up"] { translate: 0 calc(-1 * var(--ss-lg)); }
+  .ss-layer:not([data-active])[data-dir="down"] { translate: 0 var(--ss-lg); }
+  .ss-layer[data-active] { translate: 0 0; filter: none; }
+
+  .ss-sheet[data-via="switch"] .ss-layer[data-active] {
+    transition: opacity var(--ss-d-base) var(--ss-ease-entrance) var(--ss-d-fast), translate var(--ss-d-base) var(--ss-ease-entrance) var(--ss-d-fast), filter var(--ss-d-base) var(--ss-ease-entrance) var(--ss-d-fast);
+  }
+  .ss-sheet[data-via="switch"] .ss-layer:not([data-active]) {
+    transition: opacity var(--ss-d-fast) var(--ss-ease-exit), translate var(--ss-d-fast) var(--ss-ease-exit), filter var(--ss-d-fast) var(--ss-ease-exit);
+  }
+}
+
+/* reduced motion: every state changes at once, with no travel and no blur */
+@media (prefers-reduced-motion: reduce) {
+  .ss *, .ss *::before, .ss *::after { transition: none !important; }
+}
+
+/* ---- dark: the surfaces come from the page's tokens; only the sheet's shadow changes ---- */
+.dark .ss-sheet { box-shadow: -12px 0 32px rgb(0 0 0 / 0.5); }
+
+/* ---- demo page only ---- */
+.ss-demo { margin: 0; padding: 32px 16px; min-height: 100vh; background: #f6f6f5; font-family: system-ui, sans-serif; color: #171717; }
+.ss-demo h1 { margin: 0 0 4px; font-size: 20px; }
+.ss-demo .ss-lede-page { margin: 0 0 24px; font-size: 14px; color: #555; }
+.ss-demo .ss-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); justify-items: center; }
+.ss-demo figure { margin: 0; }
+.ss-demo figcaption { margin-bottom: 4px; font-size: 13px; color: #555; text-align: center; }
+</style>
+  <script>
+/*
+ * Side sheet, plain JavaScript. It builds the table rows and the sheet's customer layers from one
+ * list, keeps the open, index and via state, and writes it to the root and the sheet as attributes.
+ * The look and the motion are in side-sheet.css.
+ */
+(function () {
+  "use strict";
+
+  var CUSTOMERS = [
+    { name: "Lena Hoffmann", src: "/avatars/07.png", city: "Berlin", since: "Mar 2025", plan: "Team", seats: 12, mrr: "$480", status: { label: "Active", color: "green" }, owner: { name: "Nora Lindgren", src: "/avatars/05.png" }, invoice: "Dec 1" },
+    { name: "Marcus Webb", src: "/avatars/03.png", city: "Toronto", since: "Jul 2025", plan: "Pro", seats: 3, mrr: "$87", status: { label: "Active", color: "green" }, owner: { name: "Daniel Okafor", src: "/avatars/04.png" }, invoice: "Dec 4" },
+    { name: "Aiko Tanaka", src: "/avatars/09.png", city: "Osaka", since: "Jan 2025", plan: "Team", seats: 24, mrr: "$960", status: { label: "Active", color: "green" }, owner: { name: "Priya Raman", src: "/avatars/14.png" }, invoice: "Dec 1" },
+    { name: "Samuel Osei", src: "/avatars/11.png", city: "Accra", since: "Nov 2026", plan: "Starter", seats: 1, mrr: "$12", status: { label: "Trial", color: "yellow" }, owner: { name: "Felix Brandt", src: "/avatars/10.png" }, invoice: "Dec 12" },
+    { name: "Clara Medina", src: "/avatars/16.png", city: "Valencia", since: "May 2025", plan: "Pro", seats: 5, mrr: "$145", status: { label: "Past due", color: "red" }, owner: { name: "Tomás Ferreira", src: "/avatars/13.png" }, invoice: "Nov 28" },
+  ];
+  var LAST = CUSTOMERS.length - 1;
+
+  // The loop: the table, Aiko's row pressed, her sheet, Clara's row pressed, the sheet swaps to her, it closes.
+  // ms is how long each step stays (as in the React useAutoplay list).
+  var AUTO = [
+    { open: false, index: 2, via: "fresh", ms: 1200 },
+    { open: false, index: 2, via: "fresh", hot: 2, ms: 320 },
+    { open: true, index: 2, via: "fresh", ms: 1800 },
+    { open: true, index: 2, via: "fresh", hot: 4, ms: 320 },
+    { open: true, index: 4, via: "switch", ms: 1700 },
+    { open: false, index: 4, via: "switch", ms: 1300 },
+  ];
+
+  var counter = 0;
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  /** An avatar: the photo over the initial, so a missing photo still shows the letter. */
+  function avatar(src, name, big) {
+    var wrap = el("span", big ? "ss-av ss-av-lg" : "ss-av");
+    var img = el("img");
+    img.src = src;
+    img.alt = "";
+    wrap.appendChild(img);
+    wrap.appendChild(el("span", null, name.charAt(0)));
+    return wrap;
+  }
+
+  function badge(status) {
+    var b = el("span", "ss-badge");
+    b.setAttribute("data-color", status.color);
+    b.appendChild(el("span", "ss-dot"));
+    b.appendChild(document.createTextNode(status.label));
+    return b;
+  }
+
+  function init(root) {
+    if (!root) return null;
+    if (root.__sideSheet) return root.__sideSheet;
+
+    var auto = root.getAttribute("data-mode") === "auto";
+    var page = root.querySelector("[data-page]");
+    var tbody = root.querySelector("[data-rows]");
+    var sheet = root.querySelector("[data-sheet]");
+    var stack = root.querySelector("[data-stack]");
+    var prevBtn = root.querySelector("[data-prev]");
+    var nextBtn = root.querySelector("[data-next]");
+    var countEl = root.querySelector("[data-count]");
+    var closeBtn = root.querySelector("[data-close]");
+    var live = root.querySelector("[data-live]");
+
+    var sheetId = "ss-sheet-" + ++counter;
+    sheet.id = sheetId;
+
+    var state = { open: false, index: 2, via: "fresh" };
+    var frame = 0;
+    var timer = null;
+    var running = false;
+
+    // ---- build the rows and the customer layers from the list ----
+    var rows = [];
+    var layers = [];
+
+    CUSTOMERS.forEach(function (c, i) {
+      var tr = el("tr");
+      tr.setAttribute("data-row", "");
+      tr.setAttribute("data-i", String(i));
+
+      var td1 = el("td");
+      var btn = el("button", "ss-namebtn");
+      btn.type = "button";
+      btn.setAttribute("aria-controls", sheetId);
+      btn.appendChild(avatar(c.src, c.name, false));
+      btn.appendChild(el("span", "ss-name", c.name));
+      td1.appendChild(btn);
+
+      var td2 = el("td", "ss-muted", c.plan);
+      var td3 = el("td");
+      td3.appendChild(badge(c.status));
+      var td4 = el("td", "ss-num", c.mrr);
+
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      tr.appendChild(td4);
+      tbody.appendChild(tr);
+      rows.push({ tr: tr, btn: btn });
+
+      // the layer for this customer: the identity, the details, the two actions
+      var layer = el("div", "ss-layer");
+      layer.setAttribute("data-i", String(i));
+
+      var who = el("div", "ss-rise");
+      who.style.setProperty("--i", "1");
+      var ident = el("div", "ss-ident");
+      ident.appendChild(avatar(c.src, c.name, true));
+      var text = el("div", "ss-ident-text");
+      text.appendChild(el("p", "ss-name", c.name));
+      text.appendChild(el("p", "ss-muted", c.city + " · since " + c.since));
+      ident.appendChild(text);
+      who.appendChild(ident);
+      layer.appendChild(who);
+
+      var dl = el("dl", "ss-dl ss-rise");
+      dl.style.setProperty("--i", "2");
+      var fields = [
+        ["Status", null],
+        ["Plan", c.plan + " · " + c.seats + (c.seats === 1 ? " seat" : " seats")],
+        ["MRR", c.mrr],
+        ["Next invoice", c.invoice],
+        ["Owner", null],
+      ];
+      fields.forEach(function (f) {
+        var row = el("div");
+        row.appendChild(el("dt", null, f[0]));
+        var dd = el("dd");
+        if (f[0] === "Status") {
+          dd.appendChild(badge(c.status));
+        } else if (f[0] === "Owner") {
+          dd.className = "ss-owner";
+          dd.appendChild(avatar(c.owner.src, c.owner.name, false));
+          dd.appendChild(el("span", null, c.owner.name));
+        } else {
+          if (f[0] === "MRR" || f[0] === "Next invoice") dd.className = "tabular";
+          dd.textContent = f[1];
+        }
+        row.appendChild(dd);
+        dl.appendChild(row);
+      });
+      layer.appendChild(dl);
+
+      var actions = el("div", "ss-actions ss-rise");
+      actions.style.setProperty("--i", "3");
+      actions.appendChild(el("button", "ss-btn ss-btn-plain", "Message"));
+      actions.lastChild.type = "button";
+      actions.appendChild(el("button", "ss-btn ss-btn-dark", "Open account"));
+      actions.lastChild.type = "button";
+      layer.appendChild(actions);
+
+      stack.appendChild(layer);
+      layers.push(layer);
+    });
+
+    // ---- what the page shows for the current state ----
+    function render(v) {
+      root.toggleAttribute("data-open", v.open);
+      sheet.setAttribute("data-via", v.via);
+      sheet.toggleAttribute("inert", !v.open);
+      sheet.setAttribute("aria-label", CUSTOMERS[v.index].name + ", customer");
+
+      layers.forEach(function (layer, i) {
+        var active = i === v.index;
+        layer.toggleAttribute("data-active", active);
+        layer.setAttribute("data-dir", i < v.index ? "up" : "down");
+        layer.setAttribute("aria-hidden", String(!active));
+        layer.toggleAttribute("inert", !active);
+      });
+
+      rows.forEach(function (r, i) {
+        var selected = v.open && v.index === i;
+        r.tr.toggleAttribute("data-selected", selected);
+        r.tr.toggleAttribute("data-hot", v.hot === i);
+        r.btn.setAttribute("aria-expanded", String(selected));
+      });
+
+      prevBtn.disabled = v.index === 0;
+      nextBtn.disabled = v.index === LAST;
+      countEl.textContent = v.index + 1 + " of " + CUSTOMERS.length;
+    }
+
+    function current() {
+      return auto ? AUTO[frame] : state;
+    }
+
+    function say(text) {
+      if (!auto && live) live.textContent = text;
+    }
+
+    // ---- the interactive sheet ----
+    function show(next) {
+      if (auto) return;
+      var to = Math.max(0, Math.min(LAST, next));
+      var wasOpen = state.open;
+      state = { open: true, index: to, via: wasOpen ? "switch" : "fresh" };
+      render(state);
+      say(CUSTOMERS[to].name + ", " + (to + 1) + " of " + CUSTOMERS.length);
+      if (!wasOpen) {
+        // the sheet is no longer inert after render, so it can take focus
+        window.requestAnimationFrame(function () {
+          sheet.focus({ preventScroll: true });
+        });
+      }
+    }
+
+    function close() {
+      if (auto || !state.open) return;
+      state = { open: false, index: state.index, via: state.via };
+      render(state);
+      say("Details closed");
+      // focus returns to the row the sheet belongs to
+      rows[state.index].btn.focus({ preventScroll: true });
+    }
+
+    // ---- the auto loop ----
+    function loop() {
+      if (!running) return;
+      render(current());
+      timer = window.setTimeout(function () {
+        frame = (frame + 1) % AUTO.length;
+        loop();
+      }, AUTO[frame].ms);
+    }
+
+    function play() {
+      if (!auto || running) return;
+      running = true;
+      loop();
+    }
+
+    function pause() {
+      running = false;
+      window.clearTimeout(timer);
+      timer = null;
+    }
+
+    // ---- events ----
+    tbody.addEventListener("click", function (event) {
+      var tr = event.target.closest("[data-row]");
+      if (tr) show(Number(tr.getAttribute("data-i")));
+    });
+
+    // a click on the page beside the sheet closes it
+    page.addEventListener("click", function (event) {
+      if (auto || !state.open || event.target.closest("[data-row]")) return;
+      close();
+    });
+
+    sheet.addEventListener("keydown", function (event) {
+      if (auto) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && event.target === sheet) {
+        event.preventDefault();
+        show(state.index + (event.key === "ArrowDown" ? 1 : -1));
+      }
+    });
+
+    prevBtn.addEventListener("click", function () {
+      show(state.index - 1);
+    });
+    nextBtn.addEventListener("click", function () {
+      show(state.index + 1);
+    });
+    closeBtn.addEventListener("click", close);
+
+    // ---- start ----
+    if (auto) {
+      render(current());
+      if (!root.hasAttribute("data-paused")) play();
+    } else {
+      render(state);
+    }
+
+    var api = { play: play, pause: pause, show: show, close: close };
+    root.__sideSheet = api;
+    return api;
+  }
+
+  function initAll() {
+    var roots = document.querySelectorAll("[data-side-sheet]");
+    for (var i = 0; i < roots.length; i++) init(roots[i]);
+  }
+
+  window.SideSheet = { init: init, initAll: initAll };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAll);
+  else initAll();
+})();
+</script>
+</head>
+<body class="ss-demo">
+  <!-- icon sprite: arrows, close and download from @hugeicons/core-free-icons 4.4.0 -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none">
+      <path d="M17.9998 15C17.9998 15 13.5809 9.00001 11.9998 9C10.4187 8.99999 5.99985 15 5.99985 15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none">
+      <path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none">
+      <path d="M18.9991 19L5 5.00098" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+      <path d="M19 5L5.00092 18.999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none">
+      <path d="M16.9504 12.1817C17.1981 12.814 16.5076 13.5726 15.1267 15.0899C13.6702 16.6902 12.9201 17.4904 12 17.5C11.0799 17.4904 10.3298 16.6902 8.87331 15.0899C7.49239 13.5726 6.80193 12.814 7.04964 12.1817C7.05868 12.1586 7.06851 12.1359 7.0791 12.1135C7.34928 11.542 8.24477 11.5029 10 11.5002V4.99998C10 4.53501 10 4.30253 10.0511 4.11179C10.1898 3.59414 10.5941 3.1898 11.1118 3.05111C11.3025 3 11.535 3 12 3C12.4649 3 12.6974 3 12.8882 3.05111C13.4058 3.1898 13.8102 3.59414 13.9489 4.11179C14 4.30253 14 4.53501 14 4.99998V11.5002C15.7552 11.5029 16.6507 11.542 16.9209 12.1135C16.9315 12.1359 16.9413 12.1586 16.9504 12.1817Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+      <path d="M5.00006 21H19.0001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+  </svg>
+
+  <h1>Customer side sheet</h1>
+  <p class="ss-lede-page">Click a row to open its details. Another row swaps the content in place; Escape, the close button or a click on the page closes it. The up and down buttons move between customers.</p>
+
+  <div class="ss-grid">
+    <figure>
+      <figcaption>Interactive</figcaption>
+      <section class="ss" data-side-sheet data-mode="interactive" aria-label="Customers, with a details sheet">
+        <div class="ss-frame">
+          <div class="ss-page" data-page>
+            <div class="ss-head">
+              <div>
+                <h2 class="ss-h">Customers</h2>
+                <p class="ss-sub">5 accounts · $1,684 MRR</p>
+              </div>
+              <button type="button" class="ss-btn ss-btn-plain"><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>Export</button>
+            </div>
+            <table class="ss-table">
+              <colgroup>
+                <col>
+                <col class="c-plan">
+                <col class="c-status">
+                <col class="c-mrr">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Plan</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="ss-num">MRR</th>
+                </tr>
+              </thead>
+              <tbody data-rows></tbody>
+            </table>
+          </div>
+
+          <div class="ss-sheet" role="dialog" tabindex="-1" data-sheet data-via="fresh" aria-label="Customer" inert>
+            <div class="ss-rise" style="--i: 0">
+              <div class="ss-sheet-head">
+                <button type="button" class="ss-ghost" aria-label="Previous customer" data-prev><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg></button>
+                <button type="button" class="ss-ghost" aria-label="Next customer" data-next><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg></button>
+                <span class="ss-count" data-count>3 of 5</span>
+                <button type="button" class="ss-ghost ss-ghost-close" aria-label="Close" data-close><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+              </div>
+            </div>
+            <div class="ss-stack" data-stack></div>
+          </div>
+        </div>
+        <p class="ss-live" aria-live="polite" data-live></p>
+      </section>
+    </figure>
+
+    <figure>
+      <figcaption>Auto loop: no interaction</figcaption>
+      <section class="ss" data-side-sheet data-mode="auto" aria-label="Customers, with a details sheet, looping example" inert>
+        <div class="ss-frame">
+          <div class="ss-page" data-page>
+            <div class="ss-head">
+              <div>
+                <h2 class="ss-h">Customers</h2>
+                <p class="ss-sub">5 accounts · $1,684 MRR</p>
+              </div>
+              <button type="button" class="ss-btn ss-btn-plain" tabindex="-1"><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg>Export</button>
+            </div>
+            <table class="ss-table">
+              <colgroup>
+                <col>
+                <col class="c-plan">
+                <col class="c-status">
+                <col class="c-mrr">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Plan</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="ss-num">MRR</th>
+                </tr>
+              </thead>
+              <tbody data-rows></tbody>
+            </table>
+          </div>
+
+          <div class="ss-sheet" role="dialog" tabindex="-1" data-sheet data-via="fresh" aria-label="Customer" inert>
+            <div class="ss-rise" style="--i: 0">
+              <div class="ss-sheet-head">
+                <button type="button" class="ss-ghost" aria-label="Previous customer" data-prev tabindex="-1"><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg></button>
+                <button type="button" class="ss-ghost" aria-label="Next customer" data-next tabindex="-1"><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg></button>
+                <span class="ss-count" data-count>3 of 5</span>
+                <button type="button" class="ss-ghost ss-ghost-close" aria-label="Close" data-close tabindex="-1"><svg class="ss-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+              </div>
+            </div>
+            <div class="ss-stack" data-stack></div>
+          </div>
+        </div>
+      </section>
+    </figure>
+  </div>
+</body>
+</html>

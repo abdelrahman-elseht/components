@@ -1,0 +1,292 @@
+/*
+ * Avatar upload: pure CSS. The state lives on the root as data-status (empty | uploading | done),
+ * and every visual state follows from it. Motion sits inside no-preference, so reduced motion
+ * switches states at once, as the React version did with its motion-safe: variants.
+ */
+
+.av {
+  --av-d-fast: var(--duration-fast, 150ms);
+  --av-d-base: var(--duration-base, 250ms);
+  --av-d-slow: var(--duration-slow, 450ms);
+  --av-d-instant: var(--duration-instant, 60ms);
+  --av-ease-entrance: var(--ease-entrance, cubic-bezier(0.22, 1, 0.36, 1));
+  --av-ease-exit: var(--ease-exit, cubic-bezier(0.7, 0, 0.84, 0));
+  --av-ease-overshoot: var(--ease-overshoot, cubic-bezier(0.34, 1.56, 0.64, 1));
+  --av-hover: 1.05;
+  position: relative;
+  display: flex;
+  height: 320px;
+  width: min(400px, var(--motion-w, 400px));
+  align-items: center;
+  justify-content: center;
+  color: var(--foreground, #111);
+  font-family: inherit;
+}
+
+.av-card {
+  width: min(360px, var(--motion-w, 360px));
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 12px;
+  background: var(--card, #fff);
+  padding: 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+.av-title { margin: 0; font-size: 14px; font-weight: 600; }
+.av-hint { margin: 4px 0 0; font-size: 12px; color: var(--text-secondary, #666); }
+
+.av-row { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+
+/* the photo, the ring and the badge all sit on one 72 px square */
+.av-photo-wrap { position: relative; width: 72px; height: 72px; flex: none; }
+
+.av-photo-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  padding: 0;
+  background: var(--bg-muted, #f4f4f4);
+  cursor: pointer;
+  outline: none;
+}
+
+.av-photo-btn:focus-visible { box-shadow: 0 0 0 2px var(--background, #fff), 0 0 0 4px var(--primary, #2563eb); }
+
+.av-initials {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-secondary, #666);
+  opacity: 0;
+}
+
+.av-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 1;
+  scale: 1;
+}
+
+.av-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  opacity: 0;
+}
+
+.av-icon { width: 20px; height: 20px; }
+.av-icon-sm { width: 16px; height: 16px; }
+
+.av-hair {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  pointer-events: none;
+}
+
+.av-ring-svg {
+  position: absolute;
+  inset: -6px;
+  width: 84px;
+  height: 84px;
+  transform: rotate(-45deg);
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+}
+
+.av-track { stroke: var(--border-control, #d4d4d4); stroke-width: 2.5; opacity: 0; }
+.av-ring {
+  stroke: var(--primary, #2563eb);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100 120;
+}
+
+.av-badge {
+  position: absolute;
+  top: calc(14.645% - 10px);
+  right: calc(14.645% - 10px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--success, #16a34a);
+  color: var(--success-foreground, #fff);
+  box-shadow: 0 0 0 2px var(--card, #fff);
+  opacity: 0;
+  scale: 0.6;
+  pointer-events: none;
+}
+
+.av-check { width: 12px; height: 12px; overflow: visible; }
+.av-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+/* text */
+.av-text { min-width: 0; flex: 1; }
+.av-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.av-lines { display: grid; font-size: 12px; color: var(--text-secondary, #666); }
+.av-line { grid-area: 1 / 1; opacity: 0; filter: blur(2px); margin: 0; }
+.av-pct { font-variant-numeric: tabular-nums; }
+
+.av-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+
+.av-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.av-btn:disabled { opacity: 0.5; cursor: default; }
+.av-btn-dark { background: var(--dark, #171717); color: var(--dark-foreground, #fff); }
+.av-btn-plain { background: transparent; color: var(--foreground, #111); }
+.av-btn-plain:hover:not(:disabled) { background: var(--bg-subtle, #f5f5f5); }
+
+/* ready-made avatars */
+.av-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  border-top: 1px solid var(--border, #e5e5e5);
+  padding-top: 12px;
+}
+.av-foot p { margin: 0; font-size: 12px; color: var(--text-secondary, #666); }
+.av-avatars { display: flex; align-items: center; gap: 8px; }
+.av-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  padding: 0;
+  background: var(--bg-muted, #f4f4f4);
+  font-size: 11px;
+  color: var(--text-secondary, #666);
+  cursor: pointer;
+}
+.av-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.av-avatar:focus-visible { outline: 2px solid var(--primary, #2563eb); outline-offset: 2px; }
+
+.av-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.av-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* state: the photo layer, the initials, the ring, the badge and the lines follow data-status */
+.av[data-status="empty"] .av-initials { opacity: 1; }
+.av[data-status="empty"] .av-photo { scale: 0.5; opacity: 0; }
+.av[data-status="uploading"] .av-photo { opacity: 0.7; }
+.av[data-status="uploading"] .av-track { opacity: 1; }
+.av[data-status="done"] .av-badge { opacity: 1; scale: 1; }
+.av[data-status="done"] .av-check path { stroke-dashoffset: 0; }
+.av[data-status="empty"] [data-line="empty"],
+.av[data-status="uploading"] [data-line="uploading"],
+.av[data-status="done"] [data-line="done"] { opacity: 1; filter: none; }
+
+.av-photo-btn[data-drag] .av-overlay,
+.av-photo-btn:hover .av-overlay { opacity: 1; }
+
+.dark .av-hair { border-color: rgb(255 255 255 / 0.1); }
+.dark .av-overlay { background: rgb(0 0 0 / 0.5); }
+
+/* ---- motion: only when the user has not asked for less ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .av-photo-btn { transition: scale var(--av-d-fast) var(--av-ease-entrance); }
+  .av-photo-btn:active { scale: 0.97; }
+
+  .av-initials { transition: opacity var(--av-d-fast) var(--av-ease-exit); }
+  .av[data-status="empty"] .av-initials {
+    transition: opacity var(--av-d-base) var(--av-ease-entrance) var(--av-d-fast);
+  }
+
+  .av-photo {
+    transition: opacity var(--av-d-slow) var(--av-ease-entrance), scale var(--av-d-slow) var(--av-ease-entrance);
+  }
+  .av[data-status="empty"] .av-photo {
+    transition: opacity var(--av-d-base) var(--av-ease-exit), scale var(--av-d-base) var(--av-ease-exit);
+  }
+  /* a photo that has just been added arrives a little large and dimmed */
+  @starting-style {
+    .av-photo[data-arrive] { opacity: 0; scale: var(--av-hover); }
+  }
+
+  .av-overlay { transition: opacity var(--av-d-fast) var(--av-ease-entrance); }
+
+  .av-track { transition: opacity var(--av-d-fast) var(--av-ease-exit); }
+  .av[data-status="uploading"] .av-track { transition: opacity var(--av-d-base) var(--av-ease-entrance); }
+
+  .av-ring { transition: stroke-dashoffset var(--av-d-slow) var(--av-ease-entrance); }
+  .av[data-status="done"] .av-ring { transition-timing-function: var(--av-ease-exit); }
+
+  .av-badge { transition: opacity var(--av-d-fast) var(--av-ease-exit), scale var(--av-d-fast) var(--av-ease-exit); }
+  .av[data-status="done"] .av-badge {
+    transition:
+      opacity var(--av-d-slow) var(--av-ease-overshoot) var(--av-d-base),
+      scale var(--av-d-slow) var(--av-ease-overshoot) var(--av-d-base);
+  }
+
+  .av-check path { transition: stroke-dashoffset var(--av-d-fast) var(--av-ease-exit); }
+  .av[data-status="done"] .av-check path {
+    transition: stroke-dashoffset var(--av-d-base) var(--av-ease-entrance) calc(var(--av-d-base) + var(--av-d-fast));
+  }
+
+  .av-line { transition: opacity var(--av-d-fast) var(--av-ease-exit), filter var(--av-d-fast) var(--av-ease-exit); }
+  .av[data-status="empty"] [data-line="empty"],
+  .av[data-status="uploading"] [data-line="uploading"],
+  .av[data-status="done"] [data-line="done"] {
+    transition: opacity var(--av-d-base) var(--av-ease-entrance) var(--av-d-instant), filter var(--av-d-base) var(--av-ease-entrance) var(--av-d-instant);
+  }
+
+  .av-btn { transition: background-color var(--av-d-fast) var(--av-ease-entrance); }
+  .av-avatar { transition: scale var(--av-d-fast) var(--av-ease-entrance); }
+  .av-avatar:hover { scale: 1.05; }
+}
+
+/* reduced motion: every state changes at once, with no sweep and no scale animation */
+@media (prefers-reduced-motion: reduce) {
+  .av *, .av *::before, .av *::after { transition: none !important; }
+}
+
+/* ---- demo page only ---- */
+.av-demo { margin: 0; padding: 32px 16px; background: #f6f6f5; min-height: 100vh; font-family: system-ui, sans-serif; color: #171717; }
+.av-demo h1 { margin: 0 0 4px; font-size: 20px; }
+.av-demo .av-lede { margin: 0 0 24px; font-size: 14px; color: #555; }
+.av-demo .av-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); justify-items: center; }
+.av-demo figcaption { margin-bottom: 4px; font-size: 13px; color: #555; text-align: center; }
+.av-demo figure { margin: 0; }

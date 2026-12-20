@@ -1,0 +1,3 @@
+encoder: 407 inputs compared with uqr
+draw: 1040 frames compared, 74380 port ops matched against the vanilla draw
+PASS: encoder matches uqr; vanilla draw matches the React draw port

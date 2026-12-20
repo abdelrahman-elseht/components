@@ -1,0 +1,1168 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    "confirm-bottom-up/index.html",
+    "confirm-bottom-up-v4/final/README.md",
+    "perf-notes/ANIMATION_INVENTORY.md"
+  ],
+  "expectedDifferenceRules": [
+    {
+      "name": "item window option/details area",
+      "selector": ".item-window .item-options, .item-window .item-details"
+    },
+    {
+      "name": "on-site Table card",
+      "selector": ".cart-details"
+    },
+    {
+      "name": "receipt Table row and stamp text",
+      "selector": ".cf-paper .cf-table, .cf-stamp"
+    },
+    {
+      "name": "picture/AVIF markup",
+      "selector": "picture"
+    },
+    {
+      "name": "fonts loading",
+      "selector": ".screen"
+    }
+  ],
+  "groups": [
+    {
+      "id": "P00-preloader",
+      "screen": "home",
+      "selector": ".preloader",
+      "steps": [],
+      "checks": [
+        "all preloader phases"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "P001",
+        "P067"
+      ]
+    },
+    {
+      "id": "P01-profile",
+      "screen": "home",
+      "selector": ".profile",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "element count",
+        "bounding boxes"
+      ],
+      "samples": [],
+      "covers": [
+        "P002",
+        "P003",
+        "P004",
+        "P005",
+        "P007"
+      ]
+    },
+    {
+      "id": "P02-tape",
+      "screen": "home",
+      "selector": ".tape",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "element count",
+        "bounding boxes",
+        "animation metadata",
+        "animation count"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        1.5,
+        2
+      ],
+      "covers": [
+        "P006",
+        "P064"
+      ]
+    },
+    {
+      "id": "P03-topics-chips",
+      "screen": "home",
+      "selector": ".chips, .topics, .catalog-nav",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "element count",
+        "bounding boxes",
+        "selected pill"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "P037",
+        "P065",
+        "P066"
+      ]
+    },
+    {
+      "id": "P04-offers",
+      "screen": "home",
+      "selector": ".offers, .offer",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "item order",
+        "element count",
+        "bounding boxes"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "P012",
+        "P030",
+        "P031",
+        "P032",
+        "P033",
+        "P034",
+        "P035",
+        "P036"
+      ]
+    },
+    {
+      "id": "P05-services",
+      "screen": "home",
+      "selector": ".services, .flip",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "item order",
+        "element count",
+        "bounding boxes"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "P008",
+        "P009",
+        "P010",
+        "P011"
+      ]
+    },
+    {
+      "id": "P06-catalog",
+      "screen": "home",
+      "selector": ".catalog, .product-card",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "services/order",
+        "element count",
+        "bounding boxes"
+      ],
+      "samples": [],
+      "covers": [
+        "P028",
+        "P029",
+        "P038",
+        "P039",
+        "P040",
+        "P041",
+        "P042",
+        "P043",
+        "P044",
+        "P045",
+        "P046"
+      ]
+    },
+    {
+      "id": "P07-about",
+      "screen": "home",
+      "selector": ".about",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "bounding boxes",
+        "scroll highlight"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "P014"
+      ]
+    },
+    {
+      "id": "P08-gallery",
+      "screen": "home",
+      "selector": ".gallery, .photo-card, .carousel",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "item order",
+        "element count",
+        "bounding boxes"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "P013",
+        "P015",
+        "P018"
+      ]
+    },
+    {
+      "id": "P09-faq",
+      "screen": "home",
+      "selector": ".faq",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "FAQ order",
+        "element count",
+        "bounding boxes"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "P019",
+        "P020",
+        "P021",
+        "P022",
+        "P023",
+        "P024"
+      ]
+    },
+    {
+      "id": "P10-hours-branches",
+      "screen": "home",
+      "selector": ".hours, .branches",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "element count",
+        "bounding boxes"
+      ],
+      "samples": [],
+      "covers": [
+        "P016",
+        "P017"
+      ]
+    },
+    {
+      "id": "P11-payments",
+      "screen": "home",
+      "selector": ".payments, .payment",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "element count",
+        "bounding boxes"
+      ],
+      "samples": [],
+      "covers": [
+        "P025"
+      ]
+    },
+    {
+      "id": "P12-footer",
+      "screen": "home",
+      "selector": "footer, .footer, .wordmark",
+      "steps": [
+        "scroll to footer"
+      ],
+      "checks": [
+        "visible text order",
+        "bounding boxes",
+        "wordmark animation"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "P026",
+        "P027",
+        "P069",
+        "P068"
+      ]
+    },
+    {
+      "id": "P13-bottom-navigation",
+      "screen": "home",
+      "selector": "nav, .bottom-nav, .tab-bar",
+      "steps": [],
+      "checks": [
+        "visible text order",
+        "element count",
+        "bounding boxes",
+        "accepts tap after preloader"
+      ],
+      "samples": [],
+      "covers": [
+        "P063"
+      ]
+    },
+    {
+      "id": "P14-item-window",
+      "screen": "item",
+      "selector": ".item-window, [role=dialog]",
+      "steps": [
+        "open first product card"
+      ],
+      "checks": [
+        "visible text order",
+        "options",
+        "details",
+        "bounding boxes",
+        "WAAPI state"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "expectedDifference": "item window option/details area",
+      "covers": [
+        "P047",
+        "P048",
+        "P049"
+      ]
+    },
+    {
+      "id": "P15-cart",
+      "screen": "cart",
+      "selector": ".cart, .cart-page",
+      "steps": [
+        "add first product",
+        "open cart"
+      ],
+      "checks": [
+        "visible text order",
+        "item order",
+        "quantity",
+        "bounding boxes"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "P053",
+        "P054",
+        "P055",
+        "P056",
+        "P057",
+        "P058",
+        "P059",
+        "P060"
+      ]
+    },
+    {
+      "id": "P16-vodafone-cash",
+      "screen": "dialog",
+      "selector": ".pay-window, .dialog",
+      "steps": [
+        "open Vodafone Cash"
+      ],
+      "checks": [
+        "visible text order",
+        "inputs",
+        "copy feedback",
+        "bounding boxes"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "P050"
+      ]
+    },
+    {
+      "id": "P17-wifi",
+      "screen": "dialog",
+      "selector": ".wifi-window, .dialog",
+      "steps": [
+        "open Wi-Fi",
+        "submit valid form"
+      ],
+      "checks": [
+        "visible text order",
+        "QR",
+        "flip state",
+        "bounding boxes"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "P051",
+        "P052"
+      ]
+    },
+    {
+      "id": "P18-receipt",
+      "screen": "receipt",
+      "selector": ".cf-paper, .receipt",
+      "steps": [
+        "confirm delivery",
+        "confirm pickup",
+        "confirm on-site with table 12"
+      ],
+      "checks": [
+        "visible text order",
+        "receipt rows",
+        "stamp",
+        "countdown",
+        "bounding boxes"
+      ],
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "expectedDifference": "receipt Table row and stamp text",
+      "covers": [
+        "P061",
+        "P062"
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "A01",
+      "name": "tappable controls press",
+      "selector": "button, a[href], [role=button]",
+      "trigger": "real mouse down/up",
+      "samples": [
+        0,
+        0.5,
+        1
+      ],
+      "covers": [
+        "A01",
+        "P064"
+      ]
+    },
+    {
+      "id": "A02",
+      "name": "tactile buttons and FAQ press",
+      "selector": ".faq-q, button",
+      "trigger": "real mouse down/up",
+      "samples": [
+        0,
+        0.5,
+        1
+      ],
+      "covers": [
+        "A02"
+      ]
+    },
+    {
+      "id": "A03",
+      "name": "jelly wobble",
+      "selector": "button",
+      "trigger": "click",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A03",
+        "P065"
+      ]
+    },
+    {
+      "id": "A04",
+      "name": "keyboard focus indication",
+      "selector": "button, input, a[href]",
+      "trigger": "keyboard focus",
+      "samples": [],
+      "covers": [
+        "A04"
+      ]
+    },
+    {
+      "id": "A05",
+      "name": "service contact bob",
+      "selector": ".contacts-btn",
+      "trigger": "load and add contact",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A05"
+      ]
+    },
+    {
+      "id": "A06",
+      "name": "FAQ open close",
+      "selector": ".faq-q",
+      "trigger": "click open and close",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A06"
+      ]
+    },
+    {
+      "id": "A07",
+      "name": "FAQ row entrance",
+      "selector": ".faq-row",
+      "trigger": "open FAQ",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A07"
+      ]
+    },
+    {
+      "id": "A08",
+      "name": "catalog expand",
+      "selector": ".see-more",
+      "trigger": "click twice",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A08",
+        "P066"
+      ]
+    },
+    {
+      "id": "A09",
+      "name": "category chip selected pill",
+      "selector": ".chips button, .catalog-nav button",
+      "trigger": "click category",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A09"
+      ]
+    },
+    {
+      "id": "A10",
+      "name": "catalog switching wipe",
+      "selector": ".catalog",
+      "trigger": "switch category",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A10"
+      ]
+    },
+    {
+      "id": "A11",
+      "name": "product card press",
+      "selector": ".product-card, .product",
+      "trigger": "real mouse down/up",
+      "samples": [
+        0,
+        0.5,
+        1
+      ],
+      "covers": [
+        "A11"
+      ]
+    },
+    {
+      "id": "A12",
+      "name": "item window morph",
+      "selector": ".item-window, [role=dialog]",
+      "trigger": "open and close item",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A12"
+      ]
+    },
+    {
+      "id": "A13",
+      "name": "item photo carousel",
+      "selector": ".item-window .carousel, .item-window .photo-card",
+      "trigger": "mouse drag",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A13"
+      ]
+    },
+    {
+      "id": "A14",
+      "name": "offers and services carousel",
+      "selector": ".carousel, .offers",
+      "trigger": "mouse drag and autoplay",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A14"
+      ]
+    },
+    {
+      "id": "A15",
+      "name": "carousel drag spring",
+      "selector": ".carousel",
+      "trigger": "mouse drag and wheel",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A15"
+      ]
+    },
+    {
+      "id": "A16",
+      "name": "service flip card",
+      "selector": ".flip-card, .flip",
+      "trigger": "click flip",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A16"
+      ]
+    },
+    {
+      "id": "A17",
+      "name": "flip card CTA hover",
+      "selector": ".flip a, .flip button",
+      "trigger": "hover",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A17"
+      ]
+    },
+    {
+      "id": "A18",
+      "name": "profile/footer reveal",
+      "selector": "footer, .footer",
+      "trigger": "scroll into view",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A18"
+      ]
+    },
+    {
+      "id": "A19",
+      "name": "about paragraph highlight",
+      "selector": ".about p",
+      "trigger": "scroll through paragraph",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A19"
+      ]
+    },
+    {
+      "id": "A20",
+      "name": "infinite update tape",
+      "selector": ".tape",
+      "trigger": "load, hover, tap, in/out view",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        1.5,
+        2
+      ],
+      "covers": [
+        "A20"
+      ]
+    },
+    {
+      "id": "A21",
+      "name": "cart add ghost and dust",
+      "selector": ".cart-fly, .cart-dust",
+      "trigger": "add item",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A21"
+      ]
+    },
+    {
+      "id": "A22",
+      "name": "cart badge and count",
+      "selector": ".cart-badge, flow-number",
+      "trigger": "add/remove/change quantity",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A22"
+      ]
+    },
+    {
+      "id": "A23",
+      "name": "cart empty state",
+      "selector": ".cart-empty",
+      "trigger": "remove final item",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A23"
+      ]
+    },
+    {
+      "id": "A24",
+      "name": "cart item delete dust",
+      "selector": ".cart-item, .cart-dust",
+      "trigger": "delete item",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A24"
+      ]
+    },
+    {
+      "id": "A25",
+      "name": "quantity and price flow",
+      "selector": ".cart-qty, .cart-price, flow-number",
+      "trigger": "plus and minus",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A25"
+      ]
+    },
+    {
+      "id": "A26",
+      "name": "cart tabs/page navigation",
+      "selector": "nav, .bottom-nav, .tab-bar",
+      "trigger": "tab click and swipe",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A26"
+      ]
+    },
+    {
+      "id": "A27",
+      "name": "cart order segments/details",
+      "selector": ".cart-seg, .cart-details",
+      "trigger": "switch order type",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A27"
+      ]
+    },
+    {
+      "id": "A28",
+      "name": "scrollbar thumb",
+      "selector": ".scroll-thumb",
+      "trigger": "scroll",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A28",
+        "P066"
+      ]
+    },
+    {
+      "id": "A29",
+      "name": "preloader sequence",
+      "selector": ".preloader",
+      "trigger": "initial load",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A29",
+        "P068"
+      ]
+    },
+    {
+      "id": "A30",
+      "name": "receipt reveal and stamp",
+      "selector": ".cf-overlay, .cf-paper, .cf-stamp",
+      "trigger": "confirm order",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A30"
+      ]
+    },
+    {
+      "id": "A31",
+      "name": "Vodafone/Wi-Fi dialog",
+      "selector": ".pay-window, .wifi-window, [role=dialog]",
+      "trigger": "open quick action",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A31"
+      ]
+    },
+    {
+      "id": "A32",
+      "name": "Wi-Fi card flip QR",
+      "selector": ".wifi-card, .wifi-window",
+      "trigger": "submit valid form",
+      "samples": [
+        0,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A32"
+      ]
+    },
+    {
+      "id": "A33",
+      "name": "copy toast feedback",
+      "selector": ".toast, button",
+      "trigger": "copy",
+      "samples": [
+        0,
+        0.5,
+        1
+      ],
+      "covers": [
+        "A33"
+      ]
+    },
+    {
+      "id": "A34",
+      "name": "icon tap feedback",
+      "selector": ".see-chev, .edit-icon",
+      "trigger": "click",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A34",
+        "P066"
+      ]
+    },
+    {
+      "id": "A35",
+      "name": "FAQ keyboard navigation",
+      "selector": ".faq-q",
+      "trigger": "Arrow/Home/End keys",
+      "samples": [],
+      "covers": [
+        "A35"
+      ]
+    },
+    {
+      "id": "A36",
+      "name": "image loading/skeleton state",
+      "selector": "img",
+      "trigger": "initial image load",
+      "samples": [
+        0,
+        0.5,
+        1
+      ],
+      "covers": [
+        "A36",
+        "P068"
+      ]
+    },
+    {
+      "id": "A37",
+      "name": "item single-choice options",
+      "selector": ".item-window [role=radio], .item-window button",
+      "trigger": "select option",
+      "samples": [
+        0,
+        0.5,
+        1
+      ],
+      "covers": [
+        "A37"
+      ]
+    },
+    {
+      "id": "A38",
+      "name": "item multi-choice options",
+      "selector": ".item-window [role=checkbox], .item-window button",
+      "trigger": "select options",
+      "samples": [
+        0,
+        0.5,
+        1
+      ],
+      "covers": [
+        "A38"
+      ]
+    },
+    {
+      "id": "A39",
+      "name": "sold-out option",
+      "selector": ".item-window button:disabled",
+      "trigger": "attempt selection",
+      "samples": [
+        0,
+        0.5,
+        1
+      ],
+      "covers": [
+        "A39"
+      ]
+    },
+    {
+      "id": "A40",
+      "name": "option priced total",
+      "selector": ".item-window flow-number, .item-window [class*=price]",
+      "trigger": "change option and quantity",
+      "samples": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "covers": [
+        "A40"
+      ]
+    },
+    {
+      "id": "A41",
+      "name": "table number focus/input",
+      "selector": "input",
+      "trigger": "focus and type 12",
+      "samples": [
+        0,
+        0.5,
+        1
+      ],
+      "covers": [
+        "A41"
+      ]
+    },
+    {
+      "id": "A42",
+      "name": "invalid on-site confirmation",
+      "selector": "input, [role=alert]",
+      "trigger": "confirm with invalid table value",
+      "samples": [
+        0,
+        0.5,
+        1
+      ],
+      "covers": [
+        "A42"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add to basket (pure HTML, CSS and JS)</title>
+  <style>
+/*
+ * Add to basket: pure CSS. No framework, no per-frame JavaScript.
+ *
+ * Colours and durations read the project's tokens when they exist (for example --card or
+ * --duration-deliberate). Where a token is missing, the value after the comma is used. Those
+ * fallbacks are the values the React original falls back to, plus plausible guesses for the
+ * theme tokens it reads from Tailwind (marked "guess").
+ */
+
+/* ---------- stage and root ---------- */
+
+/* The stage is the size container. Phone layout is decided by its width, as in the original. */
+.atb-stage {
+  container: atb / inline-size;
+  width: 100%;
+}
+
+.atb {
+  position: relative;
+  width: min(680px, 100%);
+  height: 340px;
+  color: var(--foreground, #18181b);
+  font-family: inherit;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb { height: 384px; }
+}
+
+/* ---------- header ---------- */
+
+.atb-header {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  right: 24px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-header { top: 0; left: 0; right: 8px; }
+}
+
+.atb-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* placeholder for the project's LogoMark (square) */
+.atb-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--foreground, #18181b);
+}
+
+.atb-brand-name {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.atb-cart {
+  position: relative;
+  display: flex;
+}
+
+/* IconButton variant="plain" size="lg" */
+.atb-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.atb-icon-btn:hover {
+  background: var(--hover, rgb(0 0 0 / 0.05));
+}
+
+.atb-icon-btn:focus-visible,
+.atb-add:focus-visible {
+  outline: 2px solid var(--ring, #6d28d9);
+  outline-offset: 2px;
+}
+
+/* the count, on the top-right corner of the cart button */
+.atb-badge-wrap {
+  position: absolute;
+  top: -8px;
+  left: 28px;
+  display: flex;
+  pointer-events: none;
+}
+
+.atb-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--brand, #6d28d9);
+  color: var(--brand-foreground, #ffffff);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--background, #ffffff);
+}
+
+/* ---------- product grid ---------- */
+
+.atb-grid {
+  position: absolute;
+  top: 80px;
+  left: 24px;
+  right: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-grid {
+    top: 56px;
+    left: 0;
+    right: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+.atb-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-card {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+}
+
+/* tint surfaces: the picture of a card, and the flying copy */
+.atb-tint-pink   { background: var(--tint-pink, #fce7f3);   color: var(--tint-text-pink, #9d174d); }
+.atb-tint-purple { background: var(--tint-purple, #f3e8ff); color: var(--tint-text-purple, #6b21a8); }
+.atb-tint-blue   { background: var(--tint-blue, #dbeafe);   color: var(--tint-text-blue, #1e40af); }
+
+.atb-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 104px;
+  border-radius: 6px;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-thumb {
+    grid-row: span 2;
+    height: auto;
+  }
+}
+
+/* Badge color="green" badgeStyle="light" dot (colours are guesses) */
+.atb-stock {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.atb-stock::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-stock { display: none; }
+}
+
+.atb-thumb-icon {
+  display: grid;
+  place-items: center;
+}
+
+.atb-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 12px;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-row { margin-top: 0; }
+}
+
+.atb-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.atb-price {
+  flex: none;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.atb-line {
+  margin: 4px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary, #71717a);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-line { display: none; }
+}
+
+/* Button size="sm" variant="dark". A grid, so both labels share one cell and the button keeps one size. */
+.atb-add {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 32px;
+  margin-top: 16px;
+  padding: 0 12px;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dark, #18181b);
+  color: var(--dark-foreground, #fafafa);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-add {
+    grid-column: 2;
+    margin-top: 12px;
+  }
+}
+
+/* the two labels stack in one cell; the state decides which one shows */
+.atb-swap {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.atb-swap[data-shown="true"] {
+  translate: 0 0;
+  opacity: 1;
+  filter: none;
+}
+
+.atb-swap[data-shown="false"] {
+  translate: 0 4px;
+  opacity: 0;
+  filter: blur(2px);
+}
+
+/* ---------- icons ---------- */
+
+.atb-i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.atb-i-5 { width: 20px; height: 20px; }
+.atb-i-6 { width: 24px; height: 24px; }
+.atb-i-8 { width: 32px; height: 32px; }
+
+/* ---------- flying copy (the add-to-cart ghost) ---------- */
+
+.atb-ghost {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  /* left and top are set per click; --atb-dx and --atb-dy carry the distance to the cart */
+  animation: atb-fly-x var(--duration-deliberate, 450ms) var(--ease-move, ease) both;
+}
+
+.atb-ghost-inner {
+  animation: atb-fly-y var(--duration-deliberate, 450ms) var(--ease-entrance, ease-out) both;
+}
+
+.atb-tile {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+@keyframes atb-fly-x {
+  from { transform: translateX(0); }
+  to   { transform: translateX(var(--atb-dx, 0px)); }
+}
+
+@keyframes atb-fly-y {
+  0%   { transform: translateY(0) scale(1);                 opacity: 1; }
+  40%  { transform: translateY(-60px) scale(0.7);           opacity: 0.8; }
+  100% { transform: translateY(var(--atb-dy, 0px)) scale(0.4); opacity: 0.2; }
+}
+
+/* ---------- badge pop (runs when the count goes up) ---------- */
+
+.atb-badge-wrap.is-pop {
+  animation: atb-pop var(--duration-slow, 350ms) var(--ease-overshoot, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+
+@keyframes atb-pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* auto demo: paused while the loop is paused */
+.atb.is-paused .atb-ghost,
+.atb.is-paused .atb-ghost-inner {
+  animation-play-state: paused;
+}
+
+/* ---------- motion ---------- */
+
+/* The label swap moves and fades only when motion is allowed (motion-safe in the original). */
+@media (prefers-reduced-motion: no-preference) {
+  .atb-swap {
+    transition-property: opacity, filter, translate;
+    transition-duration: var(--duration-fast, 150ms);
+    transition-timing-function: var(--ease-exit, ease-in);
+  }
+
+  .atb-swap[data-shown="true"] {
+    transition-duration: var(--duration-base, 220ms);
+    transition-timing-function: var(--ease-entrance, ease-out);
+    transition-delay: var(--duration-instant, 80ms);
+  }
+}
+
+/*
+ * Reduced motion: the flying copy and the badge pop are not shown.
+ * The ghost still runs for 1 ms so that its animationend fires and the count goes up.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .atb-ghost,
+  .atb-ghost-inner {
+    animation-duration: 1ms;
+  }
+
+  .atb-badge-wrap.is-pop {
+    animation: none;
+  }
+}
+
+/* ---------- screen reader only ---------- */
+
+.atb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+</style>
+  <style>
+    /* demo page only: not part of the component */
+    body { margin: 0; padding: 24px 16px; background: #f4f4f5; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #18181b; }
+    .demo { max-width: 720px; margin: 0 auto; display: grid; gap: 32px; }
+    .demo h2 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #52525b; }
+    .demo .atb-stage { background: #fafafa; border-radius: 16px; padding: 0; }
+    @media (max-width: 480px) { .demo .atb-stage { max-width: 375px; } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-motion" viewBox="0 0 24 24" fill="none">
+    <path d="M4.51311 12C4.1118 11.9416 3.79336 11.8443 3.51321 11.6826C3.05313 11.417 2.67109 11.0349 2.40546 10.5748C2 9.87256 2 8.92972 2 7.04403C2 5.15834 2 4.21549 2.40546 3.51321C2.67109 3.05313 3.05313 2.67109 3.51321 2.40546C4.21549 2 5.15834 2 7.04403 2C8.92972 2 9.87256 2 10.5748 2.40546C11.0349 2.67109 11.417 3.05313 11.6826 3.51321C11.8443 3.79336 11.9416 4.1118 12 4.51311" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" />
+    <path d="M9.52169 17C9.11624 16.9417 8.7952 16.8443 8.51301 16.6813C8.053 16.4158 7.671 16.0338 7.40541 15.5737C7 14.8715 7 13.9288 7 12.0434C7 10.1579 7 9.2152 7.40541 8.51301C7.671 8.053 8.053 7.671 8.51301 7.40541C9.2152 7 10.1579 7 12.0434 7C13.9288 7 14.8715 7 15.5737 7.40541C16.0338 7.671 16.4158 8.053 16.6813 8.51301C16.8443 8.7952 16.9417 9.11624 17 9.52169" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" />
+    <path d="M12 17C12 15.1308 12 14.1962 12.4019 13.5C12.6652 13.0439 13.0439 12.6652 13.5 12.4019C14.1962 12 15.1308 12 17 12C18.8692 12 19.8038 12 20.5 12.4019C20.9561 12.6652 21.3348 13.0439 21.5981 13.5C22 14.1962 22 15.1308 22 17C22 18.8692 22 19.8038 21.5981 20.5C21.3348 20.9561 20.9561 21.3348 20.5 21.5981C19.8038 22 18.8692 22 17 22C15.1308 22 14.1962 22 13.5 21.5981C13.0439 21.3348 12.6652 20.9561 12.4019 20.5C12 19.8038 12 18.8692 12 17Z" stroke="currentColor" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none">
+    <path d="M9.5 14.5L2.5 21.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M10.5 14.5C10.5 15.0523 10.0523 15.5 9.5 15.5C8.94772 15.5 8.5 15.0523 8.5 14.5C8.5 13.9477 8.94772 13.5 9.5 13.5C10.0523 13.5 10.5 13.9477 10.5 14.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M18.5 12L16.7377 16.0281C15.8875 17.9715 15.4623 18.9432 14.6623 19.5664C13.8622 20.1896 12.816 20.364 10.7236 20.7127L3 22C2.44772 22 2 21.5523 2 21L3.28727 13.2764C3.636 11.184 3.81036 10.1378 4.43358 9.33773C5.0568 8.53765 6.02849 8.11254 7.97187 7.26231L12 5.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M18.3787 11.8787L12.1213 5.62132C11.7235 5.2235 11.5 4.68393 11.5 4.12132C11.5 2.94975 12.4497 2 13.6213 2C14.1839 2 14.7235 2.2235 15.1213 2.62132L21.3787 8.87868C21.7765 9.2765 22 9.81607 22 10.3787C22 11.5503 21.0503 12.5 19.8787 12.5C19.3161 12.5 18.7765 12.2765 18.3787 11.8787Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-dashboard" viewBox="0 0 24 24" fill="none">
+    <path d="M13.6903 19.4567C13.5 18.9973 13.5 18.4149 13.5 17.25C13.5 16.0851 13.5 15.5027 13.6903 15.0433C13.944 14.4307 14.4307 13.944 15.0433 13.6903C15.5027 13.5 16.0851 13.5 17.25 13.5C18.4149 13.5 18.9973 13.5 19.4567 13.6903C20.0693 13.944 20.556 14.4307 20.8097 15.0433C21 15.5027 21 16.0851 21 17.25C21 18.4149 21 18.9973 20.8097 19.4567C20.556 20.0693 20.0693 20.556 19.4567 20.8097C18.9973 21 18.4149 21 17.25 21C16.0851 21 15.5027 21 15.0433 20.8097C14.4307 20.556 13.944 20.0693 13.6903 19.4567Z" stroke="currentColor" stroke-linecap="square" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M13.6903 8.95671C13.5 8.49728 13.5 7.91485 13.5 6.75C13.5 5.58515 13.5 5.00272 13.6903 4.54329C13.944 3.93072 14.4307 3.44404 15.0433 3.1903C15.5027 3 16.0851 3 17.25 3C18.4149 3 18.9973 3 19.4567 3.1903C20.0693 3.44404 20.556 3.93072 20.8097 4.54329C21 5.00272 21 5.58515 21 6.75C21 7.91485 21 8.49728 20.8097 8.95671C20.556 9.56928 20.0693 10.056 19.4567 10.3097C18.9973 10.5 18.4149 10.5 17.25 10.5C16.0851 10.5 15.5027 10.5 15.0433 10.3097C14.4307 10.056 13.944 9.56928 13.6903 8.95671Z" stroke="currentColor" stroke-linecap="square" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M3.1903 19.4567C3 18.9973 3 18.4149 3 17.25C3 16.0851 3 15.5027 3.1903 15.0433C3.44404 14.4307 3.93072 13.944 4.54329 13.6903C5.00272 13.5 5.58515 13.5 6.75 13.5C7.91485 13.5 8.49728 13.5 8.95671 13.6903C9.56928 13.944 10.056 14.4307 10.3097 15.0433C10.5 15.5027 10.5 16.0851 10.5 17.25C10.5 18.4149 10.5 18.9973 10.3097 19.4567C10.056 20.0693 9.56928 20.556 8.95671 20.8097C8.49728 21 7.91485 21 6.75 21C5.58515 21 5.00272 21 4.54329 20.8097C3.93072 20.556 3.44404 20.0693 3.1903 19.4567Z" stroke="currentColor" stroke-linecap="square" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M3.1903 8.95671C3 8.49728 3 7.91485 3 6.75C3 5.58515 3 5.00272 3.1903 4.54329C3.44404 3.93072 3.93072 3.44404 4.54329 3.1903C5.00272 3 5.58515 3 6.75 3C7.91485 3 8.49728 3 8.95671 3.1903C9.56928 3.44404 10.056 3.93072 10.3097 4.54329C10.5 5.00272 10.5 5.58515 10.5 6.75C10.5 7.91485 10.5 8.49728 10.3097 8.95671C10.056 9.56928 9.56928 10.056 8.95671 10.3097C8.49728 10.5 7.91485 10.5 6.75 10.5C5.58515 10.5 5.00272 10.5 4.54329 10.3097C3.93072 10.056 3.44404 9.56928 3.1903 8.95671Z" stroke="currentColor" stroke-linecap="square" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24" fill="none">
+    <path d="M3.32352 13.0113C3.6739 10.009 4.18586 7.75784 4.66063 6.15851C5.04994 4.84711 5.24459 4.19141 6.04283 3.5957C6.84107 3 7.65697 3 9.28876 3H14.7113C16.3431 3 17.159 3 17.9572 3.5957C18.7554 4.19141 18.9501 4.84711 19.3394 6.15851C19.8142 7.75784 20.3261 10.009 20.6765 13.0113C21.0895 16.5497 21.2959 18.3189 20.1027 19.6594C18.9095 21 16.9758 21 13.1084 21H10.8916C7.02422 21 5.09052 21 3.89731 19.6594C2.70411 18.3189 2.91058 16.5497 3.32352 13.0113Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    <path d="M9 7C9 8.65685 10.3431 10 12 10C13.6569 10 15 8.65685 15 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24" fill="none">
+    <path d="M5 14L8.5 17.5L19 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+  </svg>
+
+  <main class="demo">
+    <section>
+      <h2>Interactive: click "Add to cart"</h2>
+      <div class="atb-stage">
+        <div class="atb" data-add-to-basket data-mode="interactive">
+          <header class="atb-header">
+            <span class="atb-brand">
+              <span class="atb-logo" aria-hidden="true"></span>
+              <span class="atb-brand-name">Store</span>
+            </span>
+            <span class="atb-cart">
+              <button type="button" class="atb-icon-btn" data-cart aria-label="Cart, 1 item"><svg class="atb-i atb-i-5" aria-hidden="true" focusable="false"><use href="#i-bag"></use></svg></button>
+              <span class="atb-badge-wrap" data-badge-wrap aria-hidden="true"><span class="atb-badge" data-badge>1</span></span>
+            </span>
+          </header>
+          <div class="atb-grid">
+          <article class="atb-card" data-card data-title="Motion kit" data-tint="pink">
+            <div class="atb-thumb atb-tint-pink">
+              <span class="atb-stock">In stock</span>
+              <span class="atb-thumb-icon" data-thumb><svg class="atb-i atb-i-8" aria-hidden="true" focusable="false"><use href="#i-motion"></use></svg></span>
+            </div>
+            <div class="atb-row">
+              <p class="atb-title">Motion kit</p>
+              <span class="atb-price">$299</span>
+            </div>
+            <p class="atb-line">Animated React components</p>
+            <button type="button" class="atb-add" data-add="0" aria-label="Add Motion kit to cart">
+              <span class="atb-swap" data-swap="idle" data-shown="true"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-bag"></use></svg>Add to cart</span>
+              <span class="atb-swap" data-swap="added" data-shown="false"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg>Added</span>
+            </button>
+          </article>
+          <article class="atb-card" data-card data-title="Figma library" data-tint="purple">
+            <div class="atb-thumb atb-tint-purple">
+              <span class="atb-stock">In stock</span>
+              <span class="atb-thumb-icon" data-thumb><svg class="atb-i atb-i-8" aria-hidden="true" focusable="false"><use href="#i-pen"></use></svg></span>
+            </div>
+            <div class="atb-row">
+              <p class="atb-title">Figma library</p>
+              <span class="atb-price">$199</span>
+            </div>
+            <p class="atb-line">One file with variables</p>
+            <button type="button" class="atb-add" data-add="1" aria-label="Add Figma library to cart">
+              <span class="atb-swap" data-swap="idle" data-shown="true"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-bag"></use></svg>Add to cart</span>
+              <span class="atb-swap" data-swap="added" data-shown="false"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg>Added</span>
+            </button>
+          </article>
+          <article class="atb-card" data-card data-title="Dashboards" data-tint="blue">
+            <div class="atb-thumb atb-tint-blue">
+              <span class="atb-stock">In stock</span>
+              <span class="atb-thumb-icon" data-thumb><svg class="atb-i atb-i-8" aria-hidden="true" focusable="false"><use href="#i-dashboard"></use></svg></span>
+            </div>
+            <div class="atb-row">
+              <p class="atb-title">Dashboards</p>
+              <span class="atb-price">$149</span>
+            </div>
+            <p class="atb-line">12 screens, light and dark</p>
+            <button type="button" class="atb-add" data-add="2" aria-label="Add Dashboards to cart">
+              <span class="atb-swap" data-swap="idle" data-shown="true"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-bag"></use></svg>Add to cart</span>
+              <span class="atb-swap" data-swap="added" data-shown="false"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg>Added</span>
+            </button>
+          </article>
+          </div>
+          <p class="atb-sr" aria-live="polite" data-announce></p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Auto loop: the same steps as the React version (playing)</h2>
+      <div class="atb-stage">
+        <div class="atb" data-add-to-basket data-mode="auto" data-playing="true" inert>
+          <header class="atb-header">
+            <span class="atb-brand">
+              <span class="atb-logo" aria-hidden="true"></span>
+              <span class="atb-brand-name">Store</span>
+            </span>
+            <span class="atb-cart">
+              <button type="button" class="atb-icon-btn" data-cart aria-label="Cart, 1 item"><svg class="atb-i atb-i-5" aria-hidden="true" focusable="false"><use href="#i-bag"></use></svg></button>
+              <span class="atb-badge-wrap" data-badge-wrap aria-hidden="true"><span class="atb-badge" data-badge>1</span></span>
+            </span>
+          </header>
+          <div class="atb-grid">
+          <article class="atb-card" data-card data-title="Motion kit" data-tint="pink">
+            <div class="atb-thumb atb-tint-pink">
+              <span class="atb-stock">In stock</span>
+              <span class="atb-thumb-icon" data-thumb><svg class="atb-i atb-i-8" aria-hidden="true" focusable="false"><use href="#i-motion"></use></svg></span>
+            </div>
+            <div class="atb-row">
+              <p class="atb-title">Motion kit</p>
+              <span class="atb-price">$299</span>
+            </div>
+            <p class="atb-line">Animated React components</p>
+            <button type="button" class="atb-add" data-add="0" aria-label="Add Motion kit to cart">
+              <span class="atb-swap" data-swap="idle" data-shown="true"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-bag"></use></svg>Add to cart</span>
+              <span class="atb-swap" data-swap="added" data-shown="false"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg>Added</span>
+            </button>
+          </article>
+          <article class="atb-card" data-card data-title="Figma library" data-tint="purple">
+            <div class="atb-thumb atb-tint-purple">
+              <span class="atb-stock">In stock</span>
+              <span class="atb-thumb-icon" data-thumb><svg class="atb-i atb-i-8" aria-hidden="true" focusable="false"><use href="#i-pen"></use></svg></span>
+            </div>
+            <div class="atb-row">
+              <p class="atb-title">Figma library</p>
+              <span class="atb-price">$199</span>
+            </div>
+            <p class="atb-line">One file with variables</p>
+            <button type="button" class="atb-add" data-add="1" aria-label="Add Figma library to cart">
+              <span class="atb-swap" data-swap="idle" data-shown="true"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-bag"></use></svg>Add to cart</span>
+              <span class="atb-swap" data-swap="added" data-shown="false"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg>Added</span>
+            </button>
+          </article>
+          <article class="atb-card" data-card data-title="Dashboards" data-tint="blue">
+            <div class="atb-thumb atb-tint-blue">
+              <span class="atb-stock">In stock</span>
+              <span class="atb-thumb-icon" data-thumb><svg class="atb-i atb-i-8" aria-hidden="true" focusable="false"><use href="#i-dashboard"></use></svg></span>
+            </div>
+            <div class="atb-row">
+              <p class="atb-title">Dashboards</p>
+              <span class="atb-price">$149</span>
+            </div>
+            <p class="atb-line">12 screens, light and dark</p>
+            <button type="button" class="atb-add" data-add="2" aria-label="Add Dashboards to cart">
+              <span class="atb-swap" data-swap="idle" data-shown="true"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-bag"></use></svg>Add to cart</span>
+              <span class="atb-swap" data-swap="added" data-shown="false"><svg class="atb-i" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg>Added</span>
+            </button>
+          </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+/*
+ * Add to basket: vanilla JavaScript, no framework.
+ *
+ * The script keeps the state (count, which card shows "Added", the auto loop's step), writes
+ * the DOM once per change, and starts the CSS animations. The animation itself runs in
+ * add-to-basket.css, not in JavaScript:
+ *   - the flying copy is a CSS animation; this script only sets its start position and the
+ *     distance to the cart (--atb-dx, --atb-dy), from two box measurements per add;
+ *   - the badge pop is a CSS animation, restarted by a class change.
+ * One click listener on the root handles every add button (event delegation).
+ *
+ * Markup: see add-to-basket.html. Attributes used:
+ *   [data-add-to-basket]   root; data-mode="interactive" (default) or "auto"; data-playing (auto only)
+ *   [data-cart]            cart button (its aria-label shows the count)
+ *   [data-badge-wrap]      wrapper that gets the .is-pop class
+ *   [data-badge]           the count text
+ *   [data-announce]        polite live region (interactive only)
+ *   [data-card]            one product: data-title, data-tint
+ *   [data-thumb]           the icon box measured as the flight's start
+ *   [data-add="i"]         add button of card i
+ *   [data-swap="idle"|"added"]  the two labels; data-shown="true" shows one
+ *
+ * Usage: the file runs on load and initialises every [data-add-to-basket].
+ * Or call window.AddToBasket.init(root) and keep the returned controller:
+ *   controller.setPlaying(false) / controller.destroy()
+ */
+(function () {
+  "use strict";
+
+  var ADDED_MS = 1400;
+  var MAX_GHOSTS = 3;
+  var GHOST_HALF = 24;                 // half of the 48 px flying copy (size-12)
+  var AUTO_DURATIONS = [1200, 1500, 900, 1500, 900];
+  var AUTO_CARD = [-1, 0, -1, 2, -1];  // card added on each auto step; -1 for none
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  function autoCount(step) {
+    return step === 0 ? 1 : (step === 1 || step === 2) ? 2 : 3;
+  }
+
+  function makeIcon(href, className) {
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", className);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    var use = document.createElementNS(SVG_NS, "use");
+    use.setAttribute("href", href);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function init(root) {
+    if (!root || root.hasAttribute("data-atb-ready")) return null;
+    root.setAttribute("data-atb-ready", "");
+
+    var auto = root.getAttribute("data-mode") === "auto";
+    var cart = root.querySelector("[data-cart]");
+    var badge = root.querySelector("[data-badge]");
+    var badgeWrap = root.querySelector("[data-badge-wrap]");
+    var announce = root.querySelector("[data-announce]");
+
+    var cards = [];
+    var cardEls = root.querySelectorAll("[data-card]");
+    for (var i = 0; i < cardEls.length; i++) {
+      var el = cardEls[i];
+      cards.push({
+        index: i,
+        title: el.getAttribute("data-title"),
+        tint: el.getAttribute("data-tint"),
+        icon: el.querySelector("[data-thumb] use").getAttribute("href"),
+        thumb: el.querySelector("[data-thumb]"),
+        button: el.querySelector("[data-add]"),
+        idle: el.querySelector('[data-swap="idle"]'),
+        added: el.querySelector('[data-swap="added"]')
+      });
+    }
+
+    var state = {
+      count: 1,           // interactive: items in the cart
+      inFlight: 0,        // flying copies on screen
+      confirmed: -1,      // interactive: card shown as "Added"
+      step: 0,            // auto: current step
+      playing: auto && root.getAttribute("data-playing") !== "false",
+      timer: 0,
+      confirmTimer: 0,
+      autoGhost: null
+    };
+
+    function currentCount() {
+      return auto ? autoCount(state.step) : state.count;
+    }
+
+    function addedIndex() {
+      return auto ? AUTO_CARD[state.step] : state.confirmed;
+    }
+
+    // writes only: called after every state change
+    function render() {
+      var n = currentCount();
+      var added = addedIndex();
+      badge.textContent = String(n);
+      cart.setAttribute("aria-label", "Cart, " + n + (n === 1 ? " item" : " items"));
+      for (var c = 0; c < cards.length; c++) {
+        var card = cards[c];
+        var isAdded = card.index === added;
+        card.button.setAttribute("aria-label", isAdded ? card.title + " added" : "Add " + card.title + " to cart");
+        card.idle.setAttribute("data-shown", String(!isAdded));
+        card.added.setAttribute("data-shown", String(isAdded));
+      }
+    }
+
+    // restarts the CSS pop; the reflow read makes the browser see the class removal
+    function popBadge() {
+      badgeWrap.classList.remove("is-pop");
+      void badgeWrap.offsetWidth;
+      badgeWrap.classList.add("is-pop");
+    }
+
+    // Reads first (three boxes), then one write block that adds the flying copy.
+    // The copy's own CSS animations take it to the cart; onDone runs when the horizontal move ends.
+    function flyGhost(card, onDone) {
+      var rootBox = root.getBoundingClientRect();
+      var thumbBox = card.thumb.getBoundingClientRect();
+      var cartBox = cart.getBoundingClientRect();
+
+      // the zoom of a scaled stage: rendered width over the layout width
+      var zoom = rootBox.width / (root.offsetWidth || 1);
+      var startX = (thumbBox.left - rootBox.left) / zoom + thumbBox.width / zoom / 2 - GHOST_HALF;
+      var startY = (thumbBox.top - rootBox.top) / zoom + thumbBox.height / zoom / 2 - GHOST_HALF;
+      var endX = (cartBox.left - rootBox.left) / zoom + cartBox.width / zoom / 2 - GHOST_HALF;
+      var endY = (cartBox.top - rootBox.top) / zoom + cartBox.height / zoom / 2 - GHOST_HALF;
+
+      var ghost = document.createElement("div");
+      ghost.className = "atb-ghost";
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.style.left = startX + "px";
+      ghost.style.top = startY + "px";
+      ghost.style.setProperty("--atb-dx", (endX - startX) + "px");
+      ghost.style.setProperty("--atb-dy", (endY - startY) + "px");
+
+      var inner = document.createElement("div");
+      inner.className = "atb-ghost-inner";
+      var tile = document.createElement("div");
+      tile.className = "atb-tile atb-tint-" + card.tint;
+      tile.appendChild(makeIcon(card.icon, "atb-i atb-i-6"));
+      inner.appendChild(tile);
+      ghost.appendChild(inner);
+
+      ghost.addEventListener("animationend", function onEnd(event) {
+        // animationend bubbles from the inner copy too: act only on the outer move
+        if (event.target !== ghost || event.animationName !== "atb-fly-x") return;
+        ghost.removeEventListener("animationend", onEnd);
+        ghost.remove();
+        onDone();
+      });
+
+      root.appendChild(ghost);
+      return ghost;
+    }
+
+    // interactive: one click on "Add to cart"
+    function add(index) {
+      if (state.inFlight >= MAX_GHOSTS) return;
+      var nextCount = state.count + state.inFlight + 1;
+      state.inFlight += 1;
+
+      flyGhost(cards[index], function () {
+        state.inFlight -= 1;
+        state.count += 1;
+        render();
+        popBadge();
+      });
+
+      state.confirmed = index;
+      if (announce) {
+        announce.textContent = cards[index].title + " added to cart, " + nextCount + " items";
+      }
+      window.clearTimeout(state.confirmTimer);
+      state.confirmTimer = window.setTimeout(function () {
+        state.confirmed = -1;
+        render();
+      }, ADDED_MS);
+      render();
+    }
+
+    function onClick(event) {
+      var button = event.target.closest ? event.target.closest("[data-add]") : null;
+      if (!button || !root.contains(button)) return;
+      add(Number(button.getAttribute("data-add")));
+    }
+
+    // auto: enter one step; the step's card flies, and the pop runs when it lands
+    function enterStep(step) {
+      state.step = step;
+      if (state.autoGhost) {
+        state.autoGhost.remove();
+        state.autoGhost = null;
+      }
+      var card = AUTO_CARD[step];
+      if (card >= 0) {
+        state.autoGhost = flyGhost(cards[card], popBadge);
+      }
+      render();
+    }
+
+    function scheduleNext() {
+      window.clearTimeout(state.timer);
+      if (!state.playing) return;
+      state.timer = window.setTimeout(function () {
+        enterStep((state.step + 1) % AUTO_DURATIONS.length);
+        scheduleNext();
+      }, AUTO_DURATIONS[state.step]);
+    }
+
+    function setPlaying(playing) {
+      if (!auto) return;
+      state.playing = !!playing;
+      root.classList.toggle("is-paused", !state.playing);
+      if (state.playing) scheduleNext();
+      else window.clearTimeout(state.timer);
+    }
+
+    function destroy() {
+      window.clearTimeout(state.timer);
+      window.clearTimeout(state.confirmTimer);
+      if (!auto) root.removeEventListener("click", onClick);
+      var ghosts = root.querySelectorAll(".atb-ghost");
+      for (var g = 0; g < ghosts.length; g++) ghosts[g].remove();
+      root.removeAttribute("data-atb-ready");
+    }
+
+    if (auto) {
+      enterStep(0);
+      root.classList.toggle("is-paused", !state.playing);
+      scheduleNext();
+    } else {
+      render();
+      root.addEventListener("click", onClick);
+    }
+
+    return { setPlaying: setPlaying, destroy: destroy };
+  }
+
+  function initAll(scope) {
+    var roots = (scope || document).querySelectorAll("[data-add-to-basket]");
+    var controllers = [];
+    for (var i = 0; i < roots.length; i++) {
+      var controller = init(roots[i]);
+      if (controller) controllers.push(controller);
+    }
+    return controllers;
+  }
+
+  window.AddToBasket = { init: init, initAll: initAll };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { initAll(); });
+  } else {
+    initAll();
+  }
+})();
+</script>
+</body>
+</html>

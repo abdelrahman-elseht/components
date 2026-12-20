@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pull to refresh, exact (hand removed)</title>
+  <link rel="stylesheet" href="pull-to-refresh.css">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      font-family: "Samsung Sharp Sans", "Outfit", ui-sans-serif, system-ui, sans-serif;
+      color: oklch(14.5% 0 0);
+    }
+    .phone {
+      position: relative;
+      height: 620px;
+      width: 306px;
+      border-radius: 52px;
+      background: #171717;
+      padding: 10px;
+      box-shadow: 0 30px 60px -30px rgba(15, 23, 42, .5);
+    }
+    .screen {
+      position: relative;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 42px;
+    }
+    .notch {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      z-index: 10;
+      height: 26px;
+      width: 92px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: #171717;
+      pointer-events: none;
+    }
+    /* Demo feed only. Not part of the component. */
+    .feed { padding: 48px 16px 32px; }
+    .eyebrow { margin: 0; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .14em; color: oklch(55.6% 0 0); }
+    .feed h1 { margin: 2px 0 14px; font-size: 24px; font-weight: 600; }
+    .hero { border-radius: 20px; background: #0a0a0a; color: #fff; padding: 14px; }
+    .hero strong { display: block; font-size: 14px; font-weight: 600; }
+    .hero span { font-size: 12px; color: oklch(70% 0 0); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .card { border: 1px solid oklch(92% 0 0); border-radius: 18px; background: #fff; padding: 8px; }
+    .tile { aspect-ratio: 1; border-radius: 14px; display: grid; place-items: center; font-size: 34px; }
+    .card b { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; }
+    .card small { font-size: 11px; color: oklch(55.6% 0 0); }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen">
+      <div class="hpr-root" data-ptr>
+        <div class="hpr-shade" aria-hidden="true"></div>
+        <div class="hpr-move">
+          <div class="hpr-scroll">
+            <div class="hpr-content"><div class="feed" data-feed></div></div>
+          </div>
+        </div>
+        <div class="hpr-origin" aria-hidden="true"></div>
+      </div>
+      <span class="notch"></span>
+    </div>
+  </div>
+
+  <script src="pull-to-refresh.js"></script>
+  <script>
+    // Real refresh: fetch feed.json (no cache). Needs the folder served over http
+    // (for example `python -m http.server 8080`); from file:// the fetch is blocked and nothing changes.
+    var feedEl = document.querySelector('[data-feed]');
+    var shown = '';
+
+    function render(data) {
+      feedEl.innerHTML =
+        '<p class="eyebrow">' + data.eyebrow + '</p>' +
+        '<h1>' + data.title + '</h1>' +
+        '<div class="hero"><strong>' + data.hero.title + '</strong><span>' + data.hero.subtitle + '</span></div>' +
+        '<div class="grid">' + data.items.map(function (p) {
+          return '<div class="card"><div class="tile" style="background:' + p.tint + '">' + p.emoji +
+            '</div><b>' + p.title + '</b><small>' + p.meta + '</small></div>';
+        }).join('') + '</div>';
+    }
+
+    function load() {
+      return fetch('feed.json', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      });
+    }
+
+    load().then(function (text) { shown = text; render(JSON.parse(text)); }).catch(function () {});
+
+    PullToRefresh.create(document.querySelector('[data-ptr]'), {
+      onRefresh: function () {
+        return load().then(function (text) {
+          if (text === shown) return;
+          // Swap only after the page has returned, so nothing changes mid-motion.
+          return new Promise(function (done) { setTimeout(done, 520); }).then(function () {
+            shown = text;
+            render(JSON.parse(text));
+          });
+        }).catch(function () { /* offline or blocked: the page still returns */ });
+      }
+    });
+  </script>
+</body>
+</html>

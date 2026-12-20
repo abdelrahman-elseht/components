@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wizard (pure HTML, CSS and JS)</title>
+  <style>
+/*
+ * Wizard (expandable panels): pure CSS. No framework, no per-frame JavaScript.
+ *
+ * The state is on data attributes that the script writes:
+ *   .wz[data-step="0..3"]    the step on show (3 = done)
+ *   .wz[data-done]           present when done (the footer collapses)
+ *   .wz[data-mode="auto"]    the auto loop (no "Start over")
+ *   .wz-panel[data-pos]      current | before | after (the panel and its slide)
+ *   .wz-dot[data-state]      done | current | todo
+ *   .wz-fill[data-filled]    the track fill between two dots
+ *   .wz-label[data-current]  the step name in bold
+ *
+ * Colours and durations read the project's tokens when they exist. Where a token is missing,
+ * the value after the comma is used (the values the React code falls back to, or guesses for the
+ * theme). Motion is inside the no-preference block; reduced motion switches every change to instant.
+ */
+
+.wz {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: min(380px, 100%);
+  height: 360px;
+  color: var(--foreground, #18181b);
+  font-family: inherit;
+}
+
+.wz-card {
+  box-sizing: border-box;
+  width: min(320px, 100%);
+  padding: 16px;
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+/* ---------- trail: dots joined by two tracks ---------- */
+
+.wz-trail {
+  display: flex;
+  align-items: center;
+}
+
+.wz-track {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  margin: 0 8px;
+  border-radius: 999px;
+  background: var(--border-control, #d4d4d8);
+}
+
+.wz-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--foreground, #18181b);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.wz-fill[data-filled="true"] {
+  transform: scaleX(1);
+}
+
+.wz-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-control, #d4d4d8);
+  border-radius: 999px;
+  color: var(--text-tertiary, #a1a1aa);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.wz-dot[data-state="current"] {
+  border: 2px solid var(--foreground, #18181b);
+  background: var(--card, #ffffff);
+  color: var(--foreground, #18181b);
+}
+
+.wz-dot[data-state="done"] {
+  border-color: var(--foreground, #18181b);
+  background: var(--foreground, #18181b);
+  color: var(--background, #ffffff);
+}
+
+.wz-dot .wz-tick {
+  display: none;
+}
+
+.wz-dot[data-state="done"] .wz-tick {
+  display: block;
+}
+
+.wz-dot[data-state="done"] .wz-num {
+  display: none;
+}
+
+.wz-labels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.wz-label {
+  color: var(--text-tertiary, #a1a1aa);
+  transition: color 220ms ease;
+}
+
+.wz-label[data-current="true"] {
+  font-weight: 500;
+  color: var(--foreground, #18181b);
+}
+
+.wz-label--center { text-align: center; }
+.wz-label--end    { text-align: right; }
+
+/* ---------- panels: each one expands while current and collapses otherwise ---------- */
+
+.wz-panels {
+  margin-top: 16px;
+}
+
+.wz-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.wz-panel[data-pos="current"] {
+  grid-template-rows: 1fr;
+}
+
+/* clipped only above and below, so a focus ring at the edge is never cut off; sideways content can slide into the padding */
+.wz-clip {
+  min-height: 0;
+  margin-block: -2px;
+  padding-block: 2px;
+  overflow-y: clip;
+}
+
+/* the slide: the current panel sits in place, a panel behind slides left, one ahead slides right */
+.wz-slide {
+  translate: 16px 0;
+  opacity: 0;
+  filter: blur(2px);
+}
+
+.wz-panel[data-pos="current"] .wz-slide {
+  translate: 0 0;
+  opacity: 1;
+  filter: none;
+}
+
+.wz-panel[data-pos="before"] .wz-slide {
+  translate: -16px 0;
+  opacity: 0;
+  filter: blur(2px);
+}
+
+.wz-heading {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--foreground, #18181b);
+}
+
+.wz-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+/* ---------- step 1: workspace name ---------- */
+
+.wz-field {
+  display: block;
+}
+
+.wz-field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.wz-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-control, #d4d4d8);
+  border-radius: 8px;
+  background: var(--card, #ffffff);
+  color: var(--foreground, #18181b);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.wz-input:focus-visible {
+  border-color: var(--foreground, #18181b);
+  box-shadow: 0 0 0 2px rgb(252 76 1 / 0.6);
+}
+
+.wz-helper {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+/* ---------- step 2: team ---------- */
+
+.wz-team {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.wz-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* AvatarLabel placeholder: initials under the picture */
+.wz-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-muted, #e4e4e7);
+  color: var(--text-secondary, #71717a);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.wz-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wz-member-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.wz-member-name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.wz-member-mail {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+/* Badge color="grey" badgeStyle="light" shape="pill" (colours are guesses) */
+.wz-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--bg-subtle, #f4f4f5);
+  color: #52525b;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------- step 3: plan (a choice of two, shown as buttons with aria-pressed) ---------- */
+
+.wz-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.wz-plan {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 56px;
+  padding: 0 12px;
+  border: 1px solid var(--border-control, #d4d4d8);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.wz-plan:hover {
+  background: var(--bg-subtle, #f4f4f5);
+}
+
+.wz-plan[aria-pressed="true"] {
+  border-color: var(--foreground, #18181b);
+  background: var(--bg-subtle, #f4f4f5);
+}
+
+.wz-plan:focus-visible {
+  box-shadow: 0 0 0 2px rgb(252 76 1 / 0.6);
+}
+
+.wz-radio {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-control, #d4d4d8);
+  border-radius: 999px;
+  background: var(--card, #ffffff);
+}
+
+.wz-plan[aria-pressed="true"] .wz-radio {
+  border-color: var(--foreground, #18181b);
+}
+
+.wz-radio-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--foreground, #18181b);
+  transform: scale(0.6);
+  opacity: 0;
+}
+
+.wz-plan[aria-pressed="true"] .wz-radio-dot {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.wz-plan-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.wz-plan-name {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.wz-plan-note {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+.wz-price {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.wz-price-amount {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wz-price-unit {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary, #a1a1aa);
+}
+
+/* ---------- done ---------- */
+
+.wz-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* a white check on a 36 px green circle */
+.wz-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--success, #16a34a);
+  color: var(--success-foreground, #ffffff);
+}
+
+.wz-done-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.wz-done-title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.wz-done-note {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+/* ---------- footer: Back, and Continue (its label swaps on the last step) ---------- */
+
+.wz-footer {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.wz[data-done] .wz-footer {
+  grid-template-rows: 0fr;
+}
+
+.wz-footer-row {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 16px;
+}
+
+.wz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--foreground, #18181b);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+.wz-btn:hover {
+  background: var(--bg-subtle, #f4f4f5);
+}
+
+.wz-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgb(252 76 1 / 0.6);
+}
+
+.wz-btn--dark {
+  background: var(--dark, #18181b);
+  color: var(--dark-foreground, #fafafa);
+}
+
+.wz-btn--dark:hover {
+  background: var(--dark, #18181b);
+  opacity: 0.9;
+}
+
+.wz-back {
+  opacity: 1;
+}
+
+.wz[data-step="0"] .wz-back {
+  opacity: 0;
+}
+
+.wz-cta {
+  position: relative;
+  display: inline-grid;
+}
+
+.wz-cta-a,
+.wz-cta-b {
+  grid-area: 1 / 1;
+}
+
+/* the label is "Continue" on steps 1 and 2, and "Create workspace" on the last one */
+.wz-cta-a {
+  opacity: 1;
+  filter: none;
+  translate: 0 0;
+}
+
+.wz-cta-b {
+  opacity: 0;
+  filter: blur(2px);
+  translate: 0 2px;
+}
+
+.wz[data-step="2"] .wz-cta-a {
+  opacity: 0;
+  filter: blur(2px);
+  translate: 0 2px;
+}
+
+.wz[data-step="2"] .wz-cta-b {
+  opacity: 1;
+  filter: none;
+  translate: 0 0;
+}
+
+/* Start over is a button of the done panel; the auto loop has no buttons to press */
+.wz[data-mode="auto"] .wz-restart {
+  display: none;
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .wz-fill {
+    transition: transform 350ms ease;
+  }
+
+  .wz-panel {
+    transition: grid-template-rows 350ms ease;
+  }
+
+  .wz-panel[data-pos="current"] .wz-slide {
+    transition: opacity 220ms ease 150ms, filter 220ms ease 150ms, translate 220ms ease 150ms;
+  }
+
+  .wz-panel[data-pos="before"] .wz-slide,
+  .wz-panel[data-pos="after"] .wz-slide {
+    transition: opacity 150ms ease, filter 150ms ease, translate 150ms ease;
+  }
+
+  .wz-footer {
+    transition: grid-template-rows 350ms ease;
+  }
+
+  .wz-cta-a,
+  .wz-cta-b,
+  .wz-back {
+    transition: opacity 150ms ease, filter 150ms ease, translate 150ms ease;
+  }
+
+  .wz[data-step="2"] .wz-cta-b {
+    transition: opacity 220ms ease 150ms, filter 220ms ease 150ms, translate 220ms ease 150ms;
+  }
+
+  .wz[data-step="2"] .wz-cta-a {
+    transition: opacity 150ms ease, filter 150ms ease, translate 150ms ease;
+  }
+
+  .wz[data-step="0"] .wz-back,
+  .wz-back {
+    transition: opacity 150ms ease;
+  }
+
+  .wz-radio-dot {
+    transition: transform 80ms ease, opacity 80ms ease;
+  }
+
+  .wz-plan[aria-pressed="true"] .wz-radio-dot {
+    transition: transform 150ms ease, opacity 150ms ease;
+  }
+}
+
+/* ---------- reduced motion: no transitions at all (the states still change) ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .wz *,
+  .wz *::before,
+  .wz *::after {
+    transition: none !important;
+  }
+}
+
+/* ---------- screen reader only ---------- */
+
+.wz-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* icons: the hugeicons symbols are drawn with currentColor strokes */
+.wz-icon {
+  flex: none;
+  fill: none;
+}
+</style>
+  <style>
+    /* demo page only: not part of the component */
+    body { margin: 0; padding: 24px 16px; background: #f4f4f5; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #18181b; }
+    .demo { max-width: 420px; margin: 0 auto; display: grid; gap: 32px; }
+    .demo h2 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #52525b; }
+    .demo .wz { background: #fafafa; border-radius: 16px; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-tick" viewBox="0 0 24 24" fill="none">
+    <path d="M5 14L8.5 17.5L19 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+    </symbol>
+  </svg>
+
+  <main class="demo">
+    <section>
+      <h2>Interactive: go through the steps</h2>
+    <div class="wz" data-wizard data-mode="interactive">
+      <div class="wz-card">
+        <div class="wz-trail">
+          <span class="wz-dot" data-dot="0" data-state="current"><span class="wz-num">1</span><svg class="wz-icon wz-tick" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg></span>
+          <span class="wz-track"><span class="wz-fill" data-fill="1" data-filled="false"></span></span>
+          <span class="wz-dot" data-dot="1" data-state="todo"><span class="wz-num">2</span><svg class="wz-icon wz-tick" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg></span>
+          <span class="wz-track"><span class="wz-fill" data-fill="2" data-filled="false"></span></span>
+          <span class="wz-dot" data-dot="2" data-state="todo"><span class="wz-num">3</span><svg class="wz-icon wz-tick" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg></span>
+        </div>
+
+        <div class="wz-labels">
+          <span class="wz-label" data-label="0" data-current="true">Workspace</span>
+          <span class="wz-label wz-label--center" data-label="1" data-current="false">Team</span>
+          <span class="wz-label wz-label--end" data-label="2" data-current="false">Plan</span>
+        </div>
+
+        <div class="wz-panels">
+          <section class="wz-panel" data-panel="0" data-pos="current">
+            <div class="wz-clip">
+              <div class="wz-slide">
+                <label class="wz-field">
+                  <span class="wz-field-label">Workspace name</span>
+                  <input class="wz-input" type="text" value="WunderUI" maxlength="24" autocomplete="off" data-name>
+                </label>
+                <p class="wz-helper" data-helper>wunderui.com/wunderui</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="wz-panel" data-panel="1" data-pos="after">
+            <div class="wz-clip">
+              <div class="wz-slide">
+                <p class="wz-heading">Invite your team</p>
+                <p class="wz-note">3 people get an invite by email.</p>
+                <div class="wz-team">
+              <div class="wz-member">
+                <span class="wz-avatar" aria-hidden="true">NL<img src="/avatars/05.png" alt="" loading="lazy"></span>
+                <div class="wz-member-text">
+                  <p class="wz-member-name">Nora Lindgren</p>
+                  <p class="wz-member-mail">nora@wunderui.com</p>
+                </div>
+                <span class="wz-badge">Admin</span>
+              </div>
+              <div class="wz-member">
+                <span class="wz-avatar" aria-hidden="true">DO<img src="/avatars/04.png" alt="" loading="lazy"></span>
+                <div class="wz-member-text">
+                  <p class="wz-member-name">Daniel Okafor</p>
+                  <p class="wz-member-mail">daniel@wunderui.com</p>
+                </div>
+                <span class="wz-badge">Editor</span>
+              </div>
+              <div class="wz-member">
+                <span class="wz-avatar" aria-hidden="true">PR<img src="/avatars/14.png" alt="" loading="lazy"></span>
+                <div class="wz-member-text">
+                  <p class="wz-member-name">Priya Raman</p>
+                  <p class="wz-member-mail">priya@wunderui.com</p>
+                </div>
+                <span class="wz-badge">Editor</span>
+              </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="wz-panel" data-panel="2" data-pos="after">
+            <div class="wz-clip">
+              <div class="wz-slide">
+                <p class="wz-heading">Choose a plan</p>
+                <p class="wz-note">Billed once a year.</p>
+                <div class="wz-plans">
+              <button type="button" class="wz-plan" data-plan="core" aria-pressed="false">
+                <span class="wz-radio" aria-hidden="true"><span class="wz-radio-dot"></span></span>
+                <span class="wz-plan-text">
+                  <span class="wz-plan-name">Core</span>
+                  <span class="wz-plan-note">Components and tokens</span>
+                </span>
+                <span class="wz-price"><span class="wz-price-amount">$199</span><span class="wz-price-unit">/ year</span></span>
+              </button>
+              <button type="button" class="wz-plan" data-plan="pro" aria-pressed="true">
+                <span class="wz-radio" aria-hidden="true"><span class="wz-radio-dot"></span></span>
+                <span class="wz-plan-text">
+                  <span class="wz-plan-name">Pro</span>
+                  <span class="wz-plan-note">Blocks and templates</span>
+                </span>
+                <span class="wz-price"><span class="wz-price-amount">$299</span><span class="wz-price-unit">/ year</span></span>
+              </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="wz-panel" data-panel="3" data-pos="after">
+            <div class="wz-clip">
+              <div class="wz-slide">
+                <div class="wz-done">
+                  <span class="wz-check" aria-hidden="true"><svg class="wz-icon wz-icon-18" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg></span>
+                  <div class="wz-done-text">
+                    <p class="wz-done-title" data-done-title>WunderUI is ready</p>
+                    <p class="wz-done-note" data-done-note>3 invites sent · Pro plan</p>
+                  </div>
+                  <button type="button" class="wz-btn wz-restart" data-restart>Start over</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="wz-footer" data-footer>
+          <div class="wz-clip">
+            <div class="wz-footer-row">
+              <button type="button" class="wz-btn wz-back" data-back>Back</button>
+              <button type="button" class="wz-btn wz-btn--dark" data-continue>
+                <span class="wz-cta">
+                  <span class="wz-cta-a">Continue</span>
+                  <span class="wz-cta-b">Create workspace</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="wz-sr" aria-live="polite" data-announce></p>
+    </div>
+    </section>
+
+    <section>
+      <h2>Auto loop (playing)</h2>
+    <div class="wz" data-wizard data-mode="auto" data-playing="true" inert>
+      <div class="wz-card">
+        <div class="wz-trail">
+          <span class="wz-dot" data-dot="0" data-state="current"><span class="wz-num">1</span><svg class="wz-icon wz-tick" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg></span>
+          <span class="wz-track"><span class="wz-fill" data-fill="1" data-filled="false"></span></span>
+          <span class="wz-dot" data-dot="1" data-state="todo"><span class="wz-num">2</span><svg class="wz-icon wz-tick" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg></span>
+          <span class="wz-track"><span class="wz-fill" data-fill="2" data-filled="false"></span></span>
+          <span class="wz-dot" data-dot="2" data-state="todo"><span class="wz-num">3</span><svg class="wz-icon wz-tick" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg></span>
+        </div>
+
+        <div class="wz-labels">
+          <span class="wz-label" data-label="0" data-current="true">Workspace</span>
+          <span class="wz-label wz-label--center" data-label="1" data-current="false">Team</span>
+          <span class="wz-label wz-label--end" data-label="2" data-current="false">Plan</span>
+        </div>
+
+        <div class="wz-panels">
+          <section class="wz-panel" data-panel="0" data-pos="current">
+            <div class="wz-clip">
+              <div class="wz-slide">
+                <label class="wz-field">
+                  <span class="wz-field-label">Workspace name</span>
+                  <input class="wz-input" type="text" value="WunderUI" maxlength="24" autocomplete="off" data-name>
+                </label>
+                <p class="wz-helper" data-helper>wunderui.com/wunderui</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="wz-panel" data-panel="1" data-pos="after">
+            <div class="wz-clip">
+              <div class="wz-slide">
+                <p class="wz-heading">Invite your team</p>
+                <p class="wz-note">3 people get an invite by email.</p>
+                <div class="wz-team">
+              <div class="wz-member">
+                <span class="wz-avatar" aria-hidden="true">NL<img src="/avatars/05.png" alt="" loading="lazy"></span>
+                <div class="wz-member-text">
+                  <p class="wz-member-name">Nora Lindgren</p>
+                  <p class="wz-member-mail">nora@wunderui.com</p>
+                </div>
+                <span class="wz-badge">Admin</span>
+              </div>
+              <div class="wz-member">
+                <span class="wz-avatar" aria-hidden="true">DO<img src="/avatars/04.png" alt="" loading="lazy"></span>
+                <div class="wz-member-text">
+                  <p class="wz-member-name">Daniel Okafor</p>
+                  <p class="wz-member-mail">daniel@wunderui.com</p>
+                </div>
+                <span class="wz-badge">Editor</span>
+              </div>
+              <div class="wz-member">
+                <span class="wz-avatar" aria-hidden="true">PR<img src="/avatars/14.png" alt="" loading="lazy"></span>
+                <div class="wz-member-text">
+                  <p class="wz-member-name">Priya Raman</p>
+                  <p class="wz-member-mail">priya@wunderui.com</p>
+                </div>
+                <span class="wz-badge">Editor</span>
+              </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="wz-panel" data-panel="2" data-pos="after">
+            <div class="wz-clip">
+              <div class="wz-slide">
+                <p class="wz-heading">Choose a plan</p>
+                <p class="wz-note">Billed once a year.</p>
+                <div class="wz-plans">
+              <button type="button" class="wz-plan" data-plan="core" aria-pressed="false">
+                <span class="wz-radio" aria-hidden="true"><span class="wz-radio-dot"></span></span>
+                <span class="wz-plan-text">
+                  <span class="wz-plan-name">Core</span>
+                  <span class="wz-plan-note">Components and tokens</span>
+                </span>
+                <span class="wz-price"><span class="wz-price-amount">$199</span><span class="wz-price-unit">/ year</span></span>
+              </button>
+              <button type="button" class="wz-plan" data-plan="pro" aria-pressed="true">
+                <span class="wz-radio" aria-hidden="true"><span class="wz-radio-dot"></span></span>
+                <span class="wz-plan-text">
+                  <span class="wz-plan-name">Pro</span>
+                  <span class="wz-plan-note">Blocks and templates</span>
+                </span>
+                <span class="wz-price"><span class="wz-price-amount">$299</span><span class="wz-price-unit">/ year</span></span>
+              </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="wz-panel" data-panel="3" data-pos="after">
+            <div class="wz-clip">
+              <div class="wz-slide">
+                <div class="wz-done">
+                  <span class="wz-check" aria-hidden="true"><svg class="wz-icon wz-icon-18" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg></span>
+                  <div class="wz-done-text">
+                    <p class="wz-done-title" data-done-title>WunderUI is ready</p>
+                    <p class="wz-done-note" data-done-note>3 invites sent · Pro plan</p>
+                  </div>
+                  <button type="button" class="wz-btn wz-restart" data-restart>Start over</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="wz-footer" data-footer>
+          <div class="wz-clip">
+            <div class="wz-footer-row">
+              <button type="button" class="wz-btn wz-back" data-back>Back</button>
+              <button type="button" class="wz-btn wz-btn--dark" data-continue>
+                <span class="wz-cta">
+                  <span class="wz-cta-a">Continue</span>
+                  <span class="wz-cta-b">Create workspace</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </section>
+  </main>
+
+  <script>
+/*
+ * Wizard (expandable panels): vanilla JavaScript, no framework.
+ *
+ * The script keeps the step, the name and the plan, and writes the state attributes that
+ * wizard-expandable.css turns into the motion. Writes happen once per change in render().
+ *
+ * Markup: see wizard-expandable.html. Attributes used:
+ *   [data-wizard]              root; data-mode="interactive" (default) or "auto"; data-playing (auto only)
+ *   [data-panel="0..3"]        panels: 0 workspace, 1 team, 2 plan, 3 done (written: data-pos, inert)
+ *   [data-dot="0..2"]          trail dots (written: data-state)
+ *   [data-fill="1..2"]         track fills between dots (written: data-filled)
+ *   [data-label="0..2"]        step names (written: data-current)
+ *   [data-name]                workspace name input; [data-helper] its slug line
+ *   [data-plan="core|pro"]     plan buttons (written: aria-pressed)
+ *   [data-footer]              Back and Continue row (written: inert when done)
+ *   [data-back] [data-continue] [data-restart]
+ *   [data-done-title] [data-done-note]
+ *   [data-announce]            polite live region (interactive only)
+ *
+ * Usage: the file runs on load and initialises every [data-wizard].
+ * Or call window.WizardExpandable.init(root) and keep the returned controller:
+ *   controller.setPlaying(false) / controller.destroy()
+ */
+(function () {
+  "use strict";
+
+  var STEPS = ["Workspace", "Team", "Plan"];
+  var PLAN_NAMES = { core: "Core", pro: "Pro" };
+  var AUTO_PANEL = [0, 1, 2, 3, 0];
+  var AUTO_DURATIONS = [1400, 1600, 1600, 1800, 900];
+
+  function slug(name) {
+    return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "workspace";
+  }
+
+  function init(root) {
+    if (!root || root.hasAttribute("data-wz-ready")) return null;
+    root.setAttribute("data-wz-ready", "");
+
+    var auto = root.getAttribute("data-mode") === "auto";
+    var panels = root.querySelectorAll("[data-panel]");
+    var dots = root.querySelectorAll("[data-dot]");
+    var fills = root.querySelectorAll("[data-fill]");
+    var labels = root.querySelectorAll("[data-label]");
+    var input = root.querySelector("[data-name]");
+    var helper = root.querySelector("[data-helper]");
+    var plans = root.querySelectorAll("[data-plan]");
+    var footer = root.querySelector("[data-footer]");
+    var back = root.querySelector("[data-back]");
+    var cont = root.querySelector("[data-continue]");
+    var restart = root.querySelector("[data-restart]");
+    var doneTitle = root.querySelector("[data-done-title]");
+    var doneNote = root.querySelector("[data-done-note]");
+    var announce = root.querySelector("[data-announce]");
+
+    var state = {
+      active: 0,           // interactive: current panel
+      name: input ? input.value : "WunderUI",
+      plan: "pro",
+      step: 0,             // auto: index into AUTO_PANEL
+      playing: auto && root.getAttribute("data-playing") !== "false",
+      timer: 0
+    };
+
+    function current() {
+      return auto ? AUTO_PANEL[state.step] : state.active;
+    }
+
+    // writes only
+    function render() {
+      var cur = current();
+      var done = cur === 3;
+      var workspace = state.name.trim() || "Workspace";
+
+      root.setAttribute("data-step", String(cur));
+      root.toggleAttribute("data-done", done);
+
+      for (var p = 0; p < panels.length; p++) {
+        var index = Number(panels[p].getAttribute("data-panel"));
+        var pos = index === cur ? "current" : index < cur ? "before" : "after";
+        panels[p].setAttribute("data-pos", pos);
+        panels[p].toggleAttribute("inert", index !== cur);
+      }
+
+      for (var d = 0; d < dots.length; d++) {
+        var i = Number(dots[d].getAttribute("data-dot"));
+        var dotState = i < cur || done ? "done" : i === cur ? "current" : "todo";
+        dots[d].setAttribute("data-state", dotState);
+      }
+
+      for (var f = 0; f < fills.length; f++) {
+        var seg = Number(fills[f].getAttribute("data-fill"));
+        fills[f].setAttribute("data-filled", String(seg <= cur));
+      }
+
+      for (var l = 0; l < labels.length; l++) {
+        var li = Number(labels[l].getAttribute("data-label"));
+        labels[l].setAttribute("data-current", String(li === cur));
+      }
+
+      if (helper) helper.textContent = "wunderui.com/" + slug(state.name);
+
+      for (var k = 0; k < plans.length; k++) {
+        plans[k].setAttribute("aria-pressed", String(plans[k].getAttribute("data-plan") === state.plan));
+      }
+
+      if (footer) footer.toggleAttribute("inert", done);
+      if (back) back.toggleAttribute("inert", cur === 0);
+
+      if (doneTitle) doneTitle.textContent = workspace + " is ready";
+      if (doneNote) doneNote.textContent = "3 invites sent · " + PLAN_NAMES[state.plan] + " plan";
+
+      if (announce) {
+        announce.textContent = done
+          ? workspace + " workspace created"
+          : "Step " + (cur + 1) + " of 3, " + STEPS[cur];
+      }
+    }
+
+    function next() {
+      if (auto || current() === 3) return;
+      state.active = state.active < 2 ? state.active + 1 : 3;
+      render();
+    }
+
+    function previous() {
+      if (auto || current() === 3) return;
+      state.active = Math.max(0, state.active - 1);
+      render();
+    }
+
+    function onClick(event) {
+      var target = event.target;
+      var plan = target.closest ? target.closest("[data-plan]") : null;
+      if (plan && root.contains(plan)) {
+        state.plan = plan.getAttribute("data-plan");
+        render();
+        return;
+      }
+      if (target.closest && target.closest("[data-continue]")) return next();
+      if (target.closest && target.closest("[data-back]")) return previous();
+      if (target.closest && target.closest("[data-restart]")) {
+        state.active = 0;
+        render();
+      }
+    }
+
+    function onInput() {
+      state.name = input.value;
+      render();
+    }
+
+    // auto: the same five steps and durations, one panel per step
+    function scheduleNext() {
+      window.clearTimeout(state.timer);
+      if (!state.playing) return;
+      state.timer = window.setTimeout(function () {
+        state.step = (state.step + 1) % AUTO_PANEL.length;
+        render();
+        scheduleNext();
+      }, AUTO_DURATIONS[state.step]);
+    }
+
+    function setPlaying(playing) {
+      if (!auto) return;
+      state.playing = !!playing;
+      root.classList.toggle("is-paused", !state.playing);
+      if (state.playing) scheduleNext();
+      else window.clearTimeout(state.timer);
+    }
+
+    function destroy() {
+      window.clearTimeout(state.timer);
+      if (!auto) {
+        root.removeEventListener("click", onClick);
+        if (input) input.removeEventListener("input", onInput);
+      }
+      root.removeAttribute("data-wz-ready");
+    }
+
+    if (auto) {
+      render();
+      root.classList.toggle("is-paused", !state.playing);
+      scheduleNext();
+    } else {
+      render();
+      root.addEventListener("click", onClick);
+      if (input) input.addEventListener("input", onInput);
+    }
+
+    return { setPlaying: setPlaying, destroy: destroy };
+  }
+
+  function initAll(scope) {
+    var roots = (scope || document).querySelectorAll("[data-wizard]");
+    var controllers = [];
+    for (var i = 0; i < roots.length; i++) {
+      var controller = init(roots[i]);
+      if (controller) controllers.push(controller);
+    }
+    return controllers;
+  }
+
+  window.WizardExpandable = { init: init, initAll: initAll };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { initAll(); });
+  } else {
+    initAll();
+  }
+})();
+</script>
+</body>
+</html>

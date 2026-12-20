@@ -1,0 +1,10 @@
+/* The canvas look of the React component: a square, rounded, with a 1px ring.
+   Pass className="animated-qr-code" to mountAnimatedQrCode, or add the class yourself.
+   The ring uses --border when your theme defines it. */
+.animated-qr-code {
+  aspect-ratio: 1 / 1;
+  height: auto;
+  max-width: 100%;
+  border-radius: 1rem;
+  box-shadow: 0 0 0 1px var(--border, #e5e5e5);
+}

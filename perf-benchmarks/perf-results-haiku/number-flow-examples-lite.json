@@ -1,0 +1,412 @@
+{
+  "plan": {
+    "serveRoot": "C:/Users/elseh/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/d207510e-3f47-4503-ae9b-e1b3471fbbb6/d11d8b32-aa9d-4882-a1a6-84b908ad0b36/scratch-2026-12-07-63d215",
+    "runs": 5,
+    "warmupRuns": 1,
+    "compression": "gzip",
+    "viewport": {
+      "width": 412,
+      "height": 860
+    },
+    "pages": [
+      {
+        "name": "number-flow-examples-lite.html",
+        "path": "number-flow-examples-lite.html"
+      }
+    ],
+    "cpuRates": [
+      1,
+      4
+    ],
+    "networks": [
+      "none",
+      "fast3g",
+      "slow3g"
+    ],
+    "motion": [
+      "normal"
+    ],
+    "cache": [
+      "cold"
+    ],
+    "ready": {
+      "selector": "#total"
+    },
+    "steps": [
+      {
+        "type": "wait",
+        "ms": 300
+      },
+      {
+        "type": "click",
+        "selector": "#qPlus",
+        "label": "cart plus"
+      },
+      {
+        "type": "wait",
+        "ms": 800
+      },
+      {
+        "type": "eval",
+        "label": "total after plus",
+        "expression": "document.getElementById('total').getAttribute('value')"
+      },
+      {
+        "type": "click",
+        "selector": "#qMinus",
+        "label": "cart minus"
+      },
+      {
+        "type": "wait",
+        "ms": 800
+      },
+      {
+        "type": "eval",
+        "label": "total after minus",
+        "expression": "document.getElementById('total').getAttribute('value')"
+      },
+      {
+        "type": "click",
+        "selector": ".step[data-d='1']",
+        "label": "stepper up",
+        "input": "mouse"
+      },
+      {
+        "type": "wait",
+        "ms": 800
+      },
+      {
+        "type": "eval",
+        "label": "input after stepper up",
+        "expression": "document.getElementById('inp').value"
+      }
+    ],
+    "serveRootAbs": "C:\\Users\\elseh\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\d207510e-3f47-4503-ae9b-e1b3471fbbb6\\d11d8b32-aa9d-4882-a1a6-84b908ad0b36\\scratch-2026-12-07-63d215"
+  },
+  "only": null,
+  "browser": {
+    "label": "Chrome (channel chrome)",
+    "version": "158.0.8127.108"
+  },
+  "results": [
+    {
+      "page": "number-flow-examples-lite.html",
+      "network": "none",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 50.9,
+        "fcpMs": 68,
+        "readyMs": 9.8,
+        "transferBytes": 6614,
+        "domNodes": 148,
+        "longTasks": 0,
+        "taskMs": 96.3,
+        "scriptMs": 15.6,
+        "layoutMs": 24.7
+      },
+      "clicks": [
+        {
+          "label": "cart plus",
+          "handlerMs": 0.3,
+          "commitMs": 0.3,
+          "frameMs": 19
+        },
+        {
+          "label": "cart minus",
+          "handlerMs": 0,
+          "commitMs": 0.1,
+          "frameMs": 25.5
+        },
+        {
+          "label": "stepper up",
+          "handlerMs": null,
+          "commitMs": null,
+          "frameMs": 28.9
+        }
+      ],
+      "evals": {
+        "total after plus": [
+          "\"4.5\""
+        ],
+        "total after minus": [
+          "\"2.25\""
+        ],
+        "input after stepper up": [
+          "\"1\""
+        ]
+      }
+    },
+    {
+      "page": "number-flow-examples-lite.html",
+      "network": "none",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 245,
+        "fcpMs": 268,
+        "readyMs": 29.6,
+        "transferBytes": 6614,
+        "domNodes": 148,
+        "longTasks": 1,
+        "taskMs": 441.2,
+        "scriptMs": 76.1,
+        "layoutMs": 127.8
+      },
+      "clicks": [
+        {
+          "label": "cart plus",
+          "handlerMs": 1.3,
+          "commitMs": 1.3,
+          "frameMs": 10.4
+        },
+        {
+          "label": "cart minus",
+          "handlerMs": 0.2,
+          "commitMs": 0.4,
+          "frameMs": 22.9
+        },
+        {
+          "label": "stepper up",
+          "handlerMs": null,
+          "commitMs": null,
+          "frameMs": 49.9
+        }
+      ],
+      "evals": {
+        "total after plus": [
+          "\"4.5\""
+        ],
+        "total after minus": [
+          "\"2.25\""
+        ],
+        "input after stepper up": [
+          "\"1\""
+        ]
+      }
+    },
+    {
+      "page": "number-flow-examples-lite.html",
+      "network": "fast3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 225.3,
+        "fcpMs": 212,
+        "readyMs": 179.2,
+        "transferBytes": 6614,
+        "domNodes": 148,
+        "longTasks": 0,
+        "taskMs": 92.6,
+        "scriptMs": 14.7,
+        "layoutMs": 24.5
+      },
+      "clicks": [
+        {
+          "label": "cart plus",
+          "handlerMs": 0.3,
+          "commitMs": 0.3,
+          "frameMs": 18.2
+        },
+        {
+          "label": "cart minus",
+          "handlerMs": 0.2,
+          "commitMs": 0.2,
+          "frameMs": 22.4
+        },
+        {
+          "label": "stepper up",
+          "handlerMs": null,
+          "commitMs": null,
+          "frameMs": 29.4
+        }
+      ],
+      "evals": {
+        "total after plus": [
+          "\"4.5\""
+        ],
+        "total after minus": [
+          "\"2.25\""
+        ],
+        "input after stepper up": [
+          "\"1\""
+        ]
+      }
+    },
+    {
+      "page": "number-flow-examples-lite.html",
+      "network": "fast3g",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 412.6,
+        "fcpMs": 324,
+        "readyMs": 205.6,
+        "transferBytes": 6614,
+        "domNodes": 148,
+        "longTasks": 2,
+        "taskMs": 426.1,
+        "scriptMs": 72.6,
+        "layoutMs": 120.7
+      },
+      "clicks": [
+        {
+          "label": "cart plus",
+          "handlerMs": 1.3,
+          "commitMs": 1.3,
+          "frameMs": 8
+        },
+        {
+          "label": "cart minus",
+          "handlerMs": 0.4,
+          "commitMs": 0.4,
+          "frameMs": 21.5
+        },
+        {
+          "label": "stepper up",
+          "handlerMs": null,
+          "commitMs": null,
+          "frameMs": 47.6
+        }
+      ],
+      "evals": {
+        "total after plus": [
+          "\"4.5\""
+        ],
+        "total after minus": [
+          "\"2.25\""
+        ],
+        "input after stepper up": [
+          "\"1\""
+        ]
+      }
+    },
+    {
+      "page": "number-flow-examples-lite.html",
+      "network": "slow3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 556.6,
+        "fcpMs": 484,
+        "readyMs": 486.5,
+        "transferBytes": 6614,
+        "domNodes": 148,
+        "longTasks": 0,
+        "taskMs": 93.5,
+        "scriptMs": 15,
+        "layoutMs": 24.5
+      },
+      "clicks": [
+        {
+          "label": "cart plus",
+          "handlerMs": 0.3,
+          "commitMs": 0.3,
+          "frameMs": 18.6
+        },
+        {
+          "label": "cart minus",
+          "handlerMs": 0,
+          "commitMs": 0,
+          "frameMs": 23
+        },
+        {
+          "label": "stepper up",
+          "handlerMs": null,
+          "commitMs": null,
+          "frameMs": 29.4
+        }
+      ],
+      "evals": {
+        "total after plus": [
+          "\"4.5\""
+        ],
+        "total after minus": [
+          "\"2.25\""
+        ],
+        "input after stepper up": [
+          "\"1\""
+        ]
+      }
+    },
+    {
+      "page": "number-flow-examples-lite.html",
+      "network": "slow3g",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 693,
+        "fcpMs": 524,
+        "readyMs": 502,
+        "transferBytes": 6614,
+        "domNodes": 148,
+        "longTasks": 1,
+        "taskMs": 415.3,
+        "scriptMs": 70,
+        "layoutMs": 118.7
+      },
+      "clicks": [
+        {
+          "label": "cart plus",
+          "handlerMs": 1.2,
+          "commitMs": 1.4,
+          "frameMs": 5.8
+        },
+        {
+          "label": "cart minus",
+          "handlerMs": 0.3,
+          "commitMs": 0.3,
+          "frameMs": 21.1
+        },
+        {
+          "label": "stepper up",
+          "handlerMs": null,
+          "commitMs": null,
+          "frameMs": 45.5
+        }
+      ],
+      "evals": {
+        "total after plus": [
+          "\"4.5\""
+        ],
+        "total after minus": [
+          "\"2.25\""
+        ],
+        "input after stepper up": [
+          "\"1\""
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T12:58:57.753Z"
+}

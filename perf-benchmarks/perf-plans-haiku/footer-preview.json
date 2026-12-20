@@ -1,0 +1,24 @@
+{
+  "serveRoot": "F:/projects/Components/footer-wordmark-rise",
+  "runs": 5,
+  "warmupRuns": 1,
+  "compression": "gzip",
+  "viewport": { "width": 412, "height": 860 },
+  "pages": [ { "name": "footer-preview", "path": "preview.html" } ],
+  "cpuRates": [1, 4],
+  "networks": ["none", "fast3g", "slow3g"],
+  "motion": ["normal"],
+  "cache": ["cold"],
+  "ready": { "selector": "footer.root" },
+  "domScope": "footer.root",
+  "steps": [
+    { "type": "wait", "ms": 300 },
+    { "type": "eval", "label": "reveal before scroll", "expression": "document.querySelectorAll('[data-reveal][data-in]').length" },
+    { "type": "eval", "label": "scroll to bottom", "expression": "window.scrollTo(0, document.body.scrollHeight), window.scrollY" },
+    { "type": "wait", "ms": 1500 },
+    { "type": "eval", "label": "reveal after scroll", "expression": "document.querySelectorAll('[data-reveal][data-in]').length" },
+    { "type": "eval", "label": "scroll to top", "expression": "window.scrollTo(0, 0), window.scrollY" },
+    { "type": "wait", "ms": 1000 },
+    { "type": "eval", "label": "reveal after leaving", "expression": "document.querySelectorAll('[data-reveal][data-in]').length" }
+  ]
+}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Printed receipt</title>
+  <link rel="stylesheet" href="receipt.css">
+  <style>
+    html, body { margin: 0; background: #151515; }
+    body { min-height: 100vh; display: grid; place-items: center; padding: 48px 16px; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <main class="rcpt" data-receipt aria-label="Receipt HP-20481">
+    <div class="rcpt__slot" aria-hidden="true"></div>
+
+    <div class="rcpt__window">
+      <article class="rcpt__paper" data-anim>
+        <header class="rcpt__head">
+          <h2 class="rcpt__merchant">Harbor &amp; Pine</h2>
+          <p class="rcpt__addr">48 Harbor Street, Portland</p>
+          <p class="rcpt__when">Oct 19, 2026 · 4:12 PM</p>
+          <p class="rcpt__no">#HP-20481</p>
+        </header>
+
+        <hr class="rcpt__rule">
+
+        <ul class="rcpt__items">
+          <li class="rcpt__item">
+            <div>
+              <p class="rcpt__name">Studio headphones</p>
+              <p class="rcpt__sub">1 × $129.00 · Graphite</p>
+            </div>
+            <p class="rcpt__amt">$129.00</p>
+          </li>
+          <li class="rcpt__item">
+            <div>
+              <p class="rcpt__name">Focus desk lamp</p>
+              <p class="rcpt__sub">2 × $79.00 · Sand</p>
+            </div>
+            <p class="rcpt__amt">$158.00</p>
+          </li>
+          <li class="rcpt__item">
+            <div>
+              <p class="rcpt__name">Linen cable wrap</p>
+              <p class="rcpt__sub">3 × $9.00</p>
+            </div>
+            <p class="rcpt__amt">$27.00</p>
+          </li>
+        </ul>
+
+        <hr class="rcpt__rule">
+
+        <dl class="rcpt__sums">
+          <div><dt>Subtotal</dt><dd>$314.00</dd></div>
+          <div><dt>WELCOME10</dt><dd class="rcpt__disc">−$31.40</dd></div>
+          <div><dt>Express delivery</dt><dd>$12.00</dd></div>
+          <div><dt>Tax (8%)</dt><dd>$22.61</dd></div>
+        </dl>
+
+        <hr class="rcpt__rule">
+
+        <div class="rcpt__total">
+          <span>Total</span>
+          <span class="rcpt__stamp" data-anim>Paid</span>
+          <strong>$317.21</strong>
+        </div>
+
+        <hr class="rcpt__rule">
+
+        <dl class="rcpt__meta">
+          <div><dt>Paid with</dt><dd>Visa •••• 4242</dd></div>
+          <div><dt>Arrives by</dt><dd>Thu, Oct 22</dd></div>
+          <div><dt>Ship to</dt><dd>Ava Lindqvist, Portland 97201</dd></div>
+        </dl>
+
+        <hr class="rcpt__rule">
+
+        <svg class="rcpt__bars" width="224" height="36" viewBox="0 0 224 36" aria-hidden="true" fill="currentColor"><rect x="0" y="0" width="2" height="36"/><rect x="5" y="0" width="4" height="36"/><rect x="12" y="0" width="3" height="36"/><rect x="17" y="0" width="1" height="36"/><rect x="20" y="0" width="2" height="36"/><rect x="23" y="0" width="1" height="36"/><rect x="26" y="0" width="3" height="36"/><rect x="32" y="0" width="1" height="36"/><rect x="36" y="0" width="2" height="36"/><rect x="39" y="0" width="3" height="36"/><rect x="44" y="0" width="1" height="36"/><rect x="47" y="0" width="1" height="36"/><rect x="50" y="0" width="1" height="36"/><rect x="53" y="0" width="3" height="36"/><rect x="58" y="0" width="3" height="36"/><rect x="64" y="0" width="4" height="36"/><rect x="70" y="0" width="1" height="36"/><rect x="72" y="0" width="1" height="36"/><rect x="76" y="0" width="1" height="36"/><rect x="79" y="0" width="1" height="36"/><rect x="81" y="0" width="1" height="36"/><rect x="84" y="0" width="4" height="36"/><rect x="91" y="0" width="2" height="36"/><rect x="95" y="0" width="1" height="36"/><rect x="98" y="0" width="4" height="36"/><rect x="104" y="0" width="1" height="36"/><rect x="107" y="0" width="3" height="36"/><rect x="113" y="0" width="1" height="36"/><rect x="116" y="0" width="3" height="36"/><rect x="122" y="0" width="4" height="36"/><rect x="127" y="0" width="1" height="36"/><rect x="131" y="0" width="1" height="36"/><rect x="133" y="0" width="3" height="36"/><rect x="137" y="0" width="3" height="36"/><rect x="141" y="0" width="4" height="36"/><rect x="148" y="0" width="1" height="36"/><rect x="151" y="0" width="1" height="36"/><rect x="154" y="0" width="2" height="36"/><rect x="158" y="0" width="1" height="36"/><rect x="160" y="0" width="1" height="36"/><rect x="163" y="0" width="3" height="36"/><rect x="168" y="0" width="1" height="36"/><rect x="170" y="0" width="4" height="36"/><rect x="175" y="0" width="1" height="36"/><rect x="178" y="0" width="2" height="36"/><rect x="182" y="0" width="1" height="36"/><rect x="185" y="0" width="3" height="36"/><rect x="190" y="0" width="1" height="36"/><rect x="194" y="0" width="4" height="36"/><rect x="201" y="0" width="4" height="36"/><rect x="207" y="0" width="1" height="36"/><rect x="210" y="0" width="2" height="36"/><rect x="215" y="0" width="3" height="36"/><rect x="219" y="0" width="3" height="36"/></svg>
+        <p class="rcpt__code">HP-20481</p>
+        <p class="rcpt__thanks">Thank you for your order</p>
+      </article>
+    </div>
+
+    <button class="rcpt__again" type="button" data-print-again>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      Print again
+    </button>
+  </main>
+
+  <script src="receipt.js" defer></script>
+</body>
+</html>

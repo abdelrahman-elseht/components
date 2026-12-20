@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Location Picker (real map, pure HTML, CSS and JS)</title>
+<style>
+  /* Component. Colours are the Tailwind v3 zinc, emerald and sky values the KokonutUI source uses. */
+  .location-picker {
+    --c-card: #ffffff;
+    --c-border: #e4e4e7;
+    --c-text: #18181b;
+    --c-ready-text: #18181b;
+    --c-text-muted: #71717a;
+    --c-walk-text: #71717a;
+    --c-map: #f4f4f5;
+    --c-pin: #18181b;
+    --c-pin-dot: #ffffff;
+    --c-locate: #ffffff;
+    --c-locate-fg: #3f3f46;
+    --c-locate-hover: #09090b;
+    --c-confirm: #18181b;
+    --c-confirm-fg: #ffffff;
+    --c-confirm-hover: #27272a;
+    --c-done: #059669;
+    --c-done-fg: #ffffff;
+    --c-ring: #a1a1aa;
+    --c-walk: #0ea5e9;
+    --c-attr: rgb(255 255 255 / 0.8);
+    --c-attr-fg: #52525b;
+    /* Pin spring: motion { type: "spring", duration: 0.42, bounce: 0.35 }, sampled. */
+    --pin-dur: 0.54s;
+    --pin-ease: linear(0 0%, 0.013 2.5%, 0.049 5%, 0.102 7.5%, 0.167 10%, 0.24 12.5%, 0.319 15%, 0.399 17.5%, 0.479 20%, 0.556 22.5%, 0.629 25%, 0.698 27.5%, 0.76 30%, 0.817 32.5%, 0.867 35%, 0.91 37.5%, 0.947 40%, 0.979 42.5%, 1.004 45%, 1.025 47.5%, 1.041 50%, 1.052 52.5%, 1.06 55%, 1.065 57.5%, 1.068 60%, 1.068 62.5%, 1.066 65%, 1.063 67.5%, 1.059 70%, 1.055 72.5%, 1.049 75%, 1.044 77.5%, 1.039 80%, 1.033 82.5%, 1.028 85%, 1.023 87.5%, 1.019 90%, 1.015 92.5%, 1.011 95%, 1.008 97.5%, 1 100%);
+
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 24rem;
+    padding: 0.5rem;
+    border: 1px solid var(--c-border);
+    border-radius: 1.5rem;
+    background: var(--c-card);
+    color: var(--c-text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  @media (prefers-color-scheme: dark) {
+    .location-picker {
+      --c-card: #09090b;
+      --c-border: #27272a;
+      --c-text: #fafafa;
+      --c-ready-text: #f4f4f5;
+      --c-text-muted: #a1a1aa;
+      --c-walk-text: #a1a1aa;
+      --c-map: #18181b;
+      --c-pin: #fafafa;
+      --c-pin-dot: #18181b;
+      --c-locate: #27272a;
+      --c-locate-fg: #e4e4e7;
+      --c-locate-hover: #ffffff;
+      --c-confirm: #f4f4f5;
+      --c-confirm-fg: #18181b;
+      --c-confirm-hover: #ffffff;
+      --c-done: #10b981;
+      --c-done-fg: #022c22;
+      --c-attr: rgb(9 9 11 / 0.7);
+      --c-attr-fg: #d4d4d8;
+    }
+  }
+  .location-picker *,
+  .location-picker *::before,
+  .location-picker *::after {
+    box-sizing: border-box;
+  }
+  .location-picker p,
+  .location-picker span,
+  .location-picker button {
+    margin: 0;
+    font: inherit;
+  }
+  .location-picker [hidden] {
+    display: none !important;
+  }
+
+  /* Map */
+  .lp-stage {
+    position: relative;
+  }
+  .lp-map {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 18rem;
+    padding: 0;
+    border: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--c-map);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+  }
+  .lp-map:active {
+    cursor: grabbing;
+  }
+  .lp-map:focus-visible {
+    box-shadow: 0 0 0 2px var(--c-ring);
+  }
+  .lp-tiles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .lp-tile {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 256px;
+    height: 256px;
+    max-width: none;
+    display: block;
+    will-change: transform;
+  }
+  @media (prefers-color-scheme: dark) {
+    .lp-tile {
+      filter: invert(0.9) hue-rotate(180deg);
+    }
+  }
+  .lp-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .lp-walk {
+    stroke: var(--c-walk);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 0 7;
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+  }
+  .location-picker[data-status="ready"] .lp-walk {
+    opacity: 1;
+  }
+  .lp-you {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .lp-you-halo {
+    position: absolute;
+    left: -22px;
+    top: -22px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgb(14 165 233 / 0.15);
+  }
+  .lp-you-dot {
+    position: absolute;
+    left: -7px;
+    top: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--c-walk);
+    border: 3px solid var(--c-pin-dot);
+    box-sizing: border-box;
+  }
+
+  /* Attribution (required by OpenStreetMap) */
+  .lp-attr {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 1.25rem;
+    padding: 0 0.375rem;
+    border-radius: 0.25rem;
+    background: var(--c-attr);
+    color: var(--c-attr-fg);
+    font-size: 0.625rem;
+    line-height: 1rem;
+    pointer-events: auto;
+  }
+  .lp-attr a {
+    color: inherit;
+  }
+
+  /* Pin */
+  .lp-pin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .lp-pin-shadow {
+    position: absolute;
+    top: -3px;
+    left: -8px;
+    display: block;
+    width: 16px;
+    height: 6px;
+    border-radius: 50%;
+    background: #000;
+    filter: blur(1px);
+    opacity: 0.38;
+    transform: scaleX(1);
+    transition: opacity var(--pin-dur) var(--pin-ease), transform var(--pin-dur) var(--pin-ease);
+  }
+  .location-picker.is-lifted .lp-pin-shadow {
+    opacity: 0.18;
+    transform: scaleX(0.6);
+  }
+  .lp-pin-body {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: block;
+    transform: translate(-50%, 0);
+    transition: transform var(--pin-dur) var(--pin-ease);
+  }
+  .location-picker.is-lifted .lp-pin-body {
+    transform: translate(-50%, -14px);
+  }
+  .lp-pin-svg {
+    display: block;
+    width: 28px;
+    height: 38px;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.25));
+  }
+  .lp-pin-svg .pin-body { fill: var(--c-pin); }
+  .lp-pin-svg .pin-dot { fill: var(--c-pin-dot); }
+
+  /* Locate (recentre) button */
+  .lp-locate {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--c-locate);
+    color: var(--c-locate-fg);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.15), 0 0 0 1px rgb(0 0 0 / 0.04);
+    cursor: pointer;
+    outline: none;
+    transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .lp-locate:hover {
+    color: var(--c-locate-hover);
+  }
+  .lp-locate:focus-visible {
+    box-shadow: 0 0 0 2px var(--c-ring);
+  }
+
+  /* Icons (lucide paths, inline) */
+  .lp-icon {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .lp-icon-xs {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  .lp-check {
+    stroke-width: 2.5;
+  }
+
+  /* Address line and swapping items */
+  .lp-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.75rem 0.25rem;
+  }
+  .lp-host {
+    display: grid;
+    grid-template-rows: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .lp-host-line {
+    flex: 1 1 0%;
+    height: 2.5rem;
+  }
+  .lp-item {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .lp-item-line {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    line-height: 1.25;
+  }
+  .lp-line-text {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--c-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lp-line-text.is-ready {
+    font-weight: 500;
+    color: var(--c-ready-text);
+  }
+  .lp-line-walk {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--c-walk-text);
+    font-variant-numeric: tabular-nums;
+  }
+  @keyframes lp-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes lp-exit {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(-8px); }
+  }
+  .lp-item.lp-in {
+    animation: lp-enter 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .lp-item.lp-out {
+    animation: lp-exit 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    pointer-events: none;
+  }
+
+  /* Confirm */
+  .lp-confirm-row {
+    padding: 0.25rem;
+  }
+  .lp-confirm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 2.75rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: var(--c-confirm);
+    color: var(--c-confirm-fg);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    transition: background-color 200ms, color 200ms;
+  }
+  .lp-confirm:hover:not(:disabled):not(.is-done) {
+    background: var(--c-confirm-hover);
+  }
+  .lp-confirm.is-done {
+    background: var(--c-done);
+    color: var(--c-done-fg);
+  }
+  .lp-confirm:disabled {
+    opacity: 0.4;
+  }
+  .lp-confirm:focus-visible {
+    box-shadow: 0 0 0 2px var(--c-card), 0 0 0 4px var(--c-ring);
+  }
+  .lp-host-btn {
+    display: grid;
+    grid-template-rows: auto;
+    overflow: visible;
+  }
+  .lp-item-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  /* Reduced motion: same end states, no movement */
+  @media (prefers-reduced-motion: reduce) {
+    .location-picker,
+    .location-picker * {
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+    }
+  }
+
+  /* Demo page only */
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    box-sizing: border-box;
+    background: #fafafa;
+    color: #18181b;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .demo {
+    width: 100%;
+    max-width: 24rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .demo-output {
+    font-size: 0.8125rem;
+  }
+  .demo-output pre {
+    margin: 0.5rem 0 0;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    background: rgb(0 0 0 / 0.05);
+    white-space: pre-wrap;
+  }
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #09090b;
+      color: #fafafa;
+    }
+    .demo-output pre {
+      background: rgb(255 255 255 / 0.08);
+    }
+  }
+</style>
+</head>
+<body>
+<main class="demo">
+  <div class="location-picker" data-location-picker data-status="finding">
+    <div class="lp-stage">
+      <button type="button" class="lp-map" data-map aria-label="Pickup map. Drag or use arrow keys to move it.">
+        <div class="lp-tiles" data-tiles></div>
+        <svg class="lp-overlay" data-overlay aria-hidden="true" focusable="false">
+          <line class="lp-walk" data-walk x1="0" y1="0" x2="0" y2="0"/>
+        </svg>
+        <span class="lp-you" data-you hidden aria-hidden="true">
+          <span class="lp-you-halo"></span>
+          <span class="lp-you-dot"></span>
+        </span>
+        <!-- Fixed centre pin -->
+        <span class="lp-pin" aria-hidden="true">
+          <span class="lp-pin-shadow"></span>
+          <span class="lp-pin-body">
+            <svg class="lp-pin-svg" viewBox="0 0 28 38" aria-hidden="true" focusable="false">
+              <path class="pin-body" d="M14 37 L8.5 23.5 A12.5 12.5 0 1 1 19.5 23.5 Z"/>
+              <circle class="pin-dot" cx="14" cy="13" r="4.5"/>
+            </svg>
+          </span>
+        </span>
+      </button>
+
+      <button type="button" class="lp-locate" data-locate aria-label="Back to my location">
+        <svg class="lp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+
+      <div class="lp-attr">&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div>
+    </div>
+
+    <div class="lp-info">
+      <div class="lp-host lp-host-line" data-line></div>
+    </div>
+
+    <div class="lp-confirm-row">
+      <button type="button" class="lp-confirm" data-confirm disabled>
+        <span class="lp-host lp-host-btn" data-confirm-label></span>
+      </button>
+    </div>
+  </div>
+
+  <section class="demo-output" aria-live="polite">
+    <strong>Last confirmed pickup</strong>
+    <pre data-output>Nothing confirmed yet.</pre>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var TILE = 256;
+  var ZOOM = 18;
+  // OpenStreetMap-based raster tiles from Wikimedia Maps: no API key. The OSM tile servers block this app,
+  // and CARTO now asks for a key.
+  var TILE_URL = "https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png";
+  var REVERSE_URL = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=";
+  var WALK_M_PER_MIN = 80;   // about 4.8 km/h
+  var HERE_M = 40;           // closer than this reads as "Right where you are"
+  var GLIDE_MS = 560;
+  var LAND_MS = 260;         // pin lands, then the address is looked up
+  var EXIT_MS = 180;
+  var TAP_PX = 4;
+  var KEY_STEP = 64;
+  var GEO_TIMEOUT_MS = 10000;
+
+  // Web Mercator, in world pixels at ZOOM.
+  function worldSize() { return TILE * Math.pow(2, ZOOM); }
+  function lngToX(lng) { return (lng + 180) / 360 * worldSize(); }
+  function latToY(lat) {
+    var s = Math.min(Math.max(Math.sin(lat * Math.PI / 180), -0.9999), 0.9999);
+    return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * worldSize();
+  }
+  function xToLng(x) { return x / worldSize() * 360 - 180; }
+  function yToLat(y) {
+    var n = Math.PI - 2 * Math.PI * y / worldSize();
+    return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  }
+
+  function distanceM(a, b) {
+    var R = 6371000, r = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function formatAddress(json, lat, lng) {
+    var a = json.address || {};
+    var road = a.road || a.pedestrian || a.footway || a.path || a.neighbourhood || a.suburb;
+    if (road) {
+      return (a.house_number ? a.house_number + " " : "") + road;
+    }
+    var first = String(json.display_name || "").split(",")[0];
+    return first || lat.toFixed(5) + ", " + lng.toFixed(5);
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  var CHECK_SVG = '<svg class="lp-icon lp-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>';
+  var FOOT_SVG = '<svg class="lp-icon lp-icon-xs" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>';
+
+  function mount(root, options) {
+    options = options || {};
+    var map = root.querySelector("[data-map]");
+    var tilesEl = root.querySelector("[data-tiles]");
+    var walkLine = root.querySelector("[data-walk]");
+    var youEl = root.querySelector("[data-you]");
+    var lineHost = root.querySelector("[data-line]");
+    var confirmBtn = root.querySelector("[data-confirm]");
+    var confirmHost = root.querySelector("[data-confirm-label]");
+    var locateBtn = root.querySelector("[data-locate]");
+    var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    var view = { w: map.clientWidth, h: map.clientHeight };
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        view = { w: map.clientWidth, h: map.clientHeight };
+        scheduleRender();
+      }).observe(map);
+    }
+
+    var cX = 0, cY = 0;          // map centre, in world pixels (this is the pin)
+    var user = null;             // { lat, lng } from the browser, never stored
+    var status = "finding";      // finding | denied | moving | locating | ready
+    var errorText = "";
+    var pick = null;             // { address, lat, lng } once a lookup has finished
+    var confirmed = false;
+    var drag = null;
+    var raf = 0, anim = 0, timer = 0, lookupSeq = 0, ctrl = null;
+    var tiles = {};              // "wx/ty" -> <img>
+    var cache = {};              // "lat,lng" -> address
+
+    function setStatus(s) {
+      status = s;
+      root.dataset.status = s;
+    }
+
+    function wrapX(x) {
+      var ws = worldSize();
+      return ((x % ws) + ws) % ws;
+    }
+    function clampY(y) {
+      return Math.min(worldSize(), Math.max(0, y));
+    }
+
+    // Tiles: only the ones under the viewport exist; each is moved with a transform.
+    function renderTiles() {
+      var w = view.w, h = view.h;
+      var left = cX - w / 2, top = cY - h / 2;
+      var n = Math.pow(2, ZOOM);
+      var tx0 = Math.floor(left / TILE), tx1 = Math.floor((left + w) / TILE);
+      var ty0 = Math.floor(top / TILE), ty1 = Math.floor((top + h) / TILE);
+      var keep = {};
+      for (var ty = ty0; ty <= ty1; ty++) {
+        if (ty < 0 || ty >= n) continue;
+        for (var tx = tx0; tx <= tx1; tx++) {
+          var wx = ((tx % n) + n) % n;
+          var key = wx + "/" + ty;
+          keep[key] = true;
+          var img = tiles[key];
+          if (!img) {
+            img = document.createElement("img");
+            img.className = "lp-tile";
+            img.alt = "";
+            img.decoding = "async";
+            img.draggable = false;
+            img.src = TILE_URL.replace("{z}", ZOOM).replace("{x}", wx).replace("{y}", ty);
+            img.onerror = (function (el) {
+              return function () { el.style.visibility = "hidden"; };
+            })(img);
+            tilesEl.appendChild(img);
+            tiles[key] = img;
+          }
+          img.style.transform = "translate3d(" + (tx * TILE - left) + "px, " + (ty * TILE - top) + "px, 0)";
+        }
+      }
+      Object.keys(tiles).forEach(function (k) {
+        if (!keep[k]) {
+          tiles[k].remove();
+          delete tiles[k];
+        }
+      });
+    }
+
+    // The "you" dot and the dotted walk line, in screen pixels.
+    function renderOverlay() {
+      var left = cX - view.w / 2, top = cY - view.h / 2;
+      if (user) {
+        youEl.hidden = false;
+        youEl.style.transform = "translate3d(" + (lngToX(user.lng) - left) + "px, " + (latToY(user.lat) - top) + "px, 0)";
+      } else {
+        youEl.hidden = true;
+      }
+      if (user) {
+        walkLine.setAttribute("x1", lngToX(user.lng) - left);
+        walkLine.setAttribute("y1", latToY(user.lat) - top);
+        walkLine.setAttribute("x2", view.w / 2);
+        walkLine.setAttribute("y2", view.h / 2);
+      }
+    }
+
+    function scheduleRender() {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        renderTiles();
+        renderOverlay();
+      });
+    }
+
+    function centreLatLng() {
+      return { lat: yToLat(cY), lng: xToLng(cX) };
+    }
+
+    // Swap one item in a host, in place (same mechanics as the earlier version).
+    function swap(host, key, html, itemClass) {
+      if (host.dataset.key === key) {
+        var same = host.querySelector(".lp-item:not(.lp-out)");
+        if (same) same.innerHTML = html;
+        return;
+      }
+      host.dataset.key = key;
+      var item = document.createElement("div");
+      item.className = "lp-item " + itemClass;
+      item.innerHTML = html;
+      var current = host.querySelectorAll(".lp-item:not(.lp-out)");
+      if (current.length === 0 || reduced) {
+        host.innerHTML = "";
+        host.appendChild(item);
+        return;
+      }
+      for (var i = 0; i < current.length; i++) {
+        current[i].classList.add("lp-out");
+        setTimeout(removeNode(current[i]), EXIT_MS);
+      }
+      item.classList.add("lp-in");
+      host.appendChild(item);
+    }
+
+    function removeNode(node) {
+      return function () {
+        if (node.parentNode) node.parentNode.removeChild(node);
+      };
+    }
+
+    function lineHTML() {
+      if (status === "finding") {
+        return '<p class="lp-line-text">Finding your location…</p>';
+      }
+      if (status === "denied") {
+        return '<p class="lp-line-text">' + esc(errorText) + '</p>';
+      }
+      if (status === "moving") {
+        return '<p class="lp-line-text">Move the map to set your pickup</p>';
+      }
+      if (status === "locating") {
+        return '<p class="lp-line-text">Finding the address…</p>';
+      }
+      var sub = "";
+      if (user) {
+        var d = distanceM(pick, user);
+        sub = d < HERE_M ? "Right where you are" : Math.max(1, Math.round(d / WALK_M_PER_MIN)) + " min walk";
+      }
+      return '<p class="lp-line-text is-ready">' + esc(pick.address) + '</p>' +
+        (sub ? '<p class="lp-line-walk">' + FOOT_SVG + '<span>' + esc(sub) + '</span></p>' : "");
+    }
+
+    function renderLine() {
+      var key = status === "ready" ? "ready:" + pick.address + ":" + (user ? "u" : "n") : status + ":" + errorText;
+      swap(lineHost, key, lineHTML(), "lp-item-line");
+    }
+
+    function renderConfirm() {
+      var key = confirmed ? "done" : "confirm";
+      var html = confirmed
+        ? '<span class="lp-item-btn">' + CHECK_SVG + '<span>Driver on the way</span></span>'
+        : '<span class="lp-item-btn"><span>Confirm pickup</span></span>';
+      swap(confirmHost, key, html, "lp-item-btn-wrap");
+      confirmBtn.classList.toggle("is-done", confirmed);
+      confirmBtn.disabled = status !== "ready" || !pick;
+    }
+
+    function renderAll() {
+      root.classList.toggle("is-lifted", status === "moving");
+      renderLine();
+      renderConfirm();
+      renderOverlay();
+      map.setAttribute(
+        "aria-label",
+        "Pickup map. " + (status === "ready" && pick ? "Pickup at " + pick.address + "." : "") +
+          " Drag or use arrow keys to move it."
+      );
+    }
+
+    function setConfirmed(v) {
+      confirmed = v;
+      renderConfirm();
+    }
+
+    // The pin has been put down at the centre: look up the street there.
+    function settle() {
+      cancelAnimationFrame(anim);
+      clearTimeout(timer);
+      confirmed = false;
+      setStatus("locating");
+      renderAll();
+      var c = centreLatLng();
+      timer = setTimeout(function () { lookup(c.lat, c.lng); }, reduced ? 0 : LAND_MS);
+    }
+
+    function lookup(lat, lng) {
+      var seq = ++lookupSeq;
+      var key = lat.toFixed(5) + "," + lng.toFixed(5);
+      if (ctrl) ctrl.abort();
+      if (cache[key]) {
+        return finish(seq, { address: cache[key], lat: lat, lng: lng });
+      }
+      ctrl = window.AbortController ? new AbortController() : null;
+      fetch(REVERSE_URL + lat + "&lon=" + lng, {
+        signal: ctrl ? ctrl.signal : undefined,
+        headers: { Accept: "application/json" },
+        referrerPolicy: "strict-origin-when-cross-origin"
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (json) {
+          var address = formatAddress(json, lat, lng);
+          cache[key] = address;
+          finish(seq, { address: address, lat: lat, lng: lng });
+        })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          // No address available: show the coordinates instead.
+          finish(seq, { address: lat.toFixed(5) + ", " + lng.toFixed(5), lat: lat, lng: lng });
+        });
+    }
+
+    function finish(seq, p) {
+      if (seq !== lookupSeq) return;
+      pick = p;
+      setStatus("ready");
+      renderAll();
+    }
+
+    // Ask the browser for the user's location once.
+    function locate() {
+      if (!navigator.geolocation) {
+        errorText = "Location isn't available in this browser.";
+        setStatus("denied");
+        renderAll();
+        return;
+      }
+      setStatus("finding");
+      renderAll();
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          user = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          cX = lngToX(user.lng);
+          cY = latToY(user.lat);
+          scheduleRender();
+          settle();
+        },
+        function (err) {
+          errorText = err && err.code === 1
+            ? "Allow location access to see your area."
+            : "Couldn't get your location. Tap the map to try again.";
+          setStatus("denied");
+          renderAll();
+        },
+        { enableHighAccuracy: true, timeout: GEO_TIMEOUT_MS, maximumAge: 60000 }
+      );
+    }
+
+    // Glide the map centre to a point (the pin stays put).
+    function animateTo(tx, ty, done) {
+      cancelAnimationFrame(anim);
+      var sx = cX, sy = cY, t0 = performance.now();
+      if (reduced) {
+        cX = tx; cY = ty;
+        scheduleRender();
+        if (done) done();
+        return;
+      }
+      (function tick(now) {
+        var t = Math.min(1, (now - t0) / GLIDE_MS);
+        var e = 1 - Math.pow(1 - t, 3);
+        cX = sx + (tx - sx) * e;
+        cY = sy + (ty - sy) * e;
+        scheduleRender();
+        if (t < 1) {
+          anim = requestAnimationFrame(tick);
+        } else if (done) {
+          done();
+        }
+      })(t0);
+    }
+
+    function onDown(e) {
+      if (e.button !== 0 || drag) return;
+      cancelAnimationFrame(anim);
+      clearTimeout(timer);
+      // Any address lookup still running is stale once the user touches the map again.
+      lookupSeq++;
+      if (ctrl) ctrl.abort();
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, bx: cX, by: cY, moved: false };
+      map.setPointerCapture(e.pointerId);
+    }
+
+    function onMove(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.moved) {
+        if (Math.hypot(dx, dy) <= TAP_PX) return;
+        drag.moved = true;
+        setStatus("moving");
+        confirmed = false;
+        renderAll();
+      }
+      cX = wrapX(drag.bx - dx);
+      cY = clampY(drag.by - dy);
+      scheduleRender();
+    }
+
+    function onUp(e, cancelled) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag;
+      drag = null;
+      if (!user && status === "denied") {
+        locate();
+        return;
+      }
+      if (d.moved || cancelled) {
+        if (!d.moved && !user) return;
+        settle();
+        return;
+      }
+      // A tap moves the pin to the tapped spot, gliding there.
+      var rect = map.getBoundingClientRect();
+      var tx = wrapX(cX + (e.clientX - rect.left - view.w / 2));
+      var ty = clampY(cY + (e.clientY - rect.top - view.h / 2));
+      setStatus("moving");
+      confirmed = false;
+      renderAll();
+      root.classList.add("is-lifted");
+      animateTo(tx, ty, function () {
+        root.classList.remove("is-lifted");
+        settle();
+      });
+    }
+
+    function onKey(e) {
+      var moves = {
+        ArrowUp: [0, -KEY_STEP], ArrowDown: [0, KEY_STEP],
+        ArrowLeft: [-KEY_STEP, 0], ArrowRight: [KEY_STEP, 0]
+      };
+      var m = moves[e.key];
+      if (!m) return;
+      e.preventDefault();
+      cX = wrapX(cX + m[0]);
+      cY = clampY(cY + m[1]);
+      scheduleRender();
+      settle();
+    }
+
+    map.addEventListener("pointerdown", onDown);
+    map.addEventListener("pointermove", onMove);
+    map.addEventListener("pointerup", function (e) { onUp(e, false); });
+    map.addEventListener("pointercancel", function (e) { onUp(e, true); });
+    map.addEventListener("keydown", onKey);
+
+    locateBtn.addEventListener("click", function () {
+      if (!user) {
+        locate();
+        return;
+      }
+      setStatus("moving");
+      confirmed = false;
+      renderAll();
+      root.classList.add("is-lifted");
+      animateTo(lngToX(user.lng), latToY(user.lat), function () {
+        root.classList.remove("is-lifted");
+        settle();
+      });
+    });
+
+    confirmBtn.addEventListener("click", function () {
+      if (!pick) return;
+      var out = { address: pick.address, lat: pick.lat, lng: pick.lng };
+      if (typeof options.onConfirm === "function") options.onConfirm(out);
+      root.dispatchEvent(new CustomEvent("pickupconfirm", { bubbles: true, detail: out }));
+      setConfirmed(true);
+    });
+
+    renderAll();
+    locate();
+
+    return {
+      getPickup: function () {
+        return pick ? { address: pick.address, lat: pick.lat, lng: pick.lng } : null;
+      }
+    };
+  }
+
+  function mountAll(scope) {
+    var roots = (scope || document).querySelectorAll("[data-location-picker]");
+    for (var i = 0; i < roots.length; i++) {
+      if (roots[i].dataset.lpReady) continue;
+      roots[i].dataset.lpReady = "1";
+      mount(roots[i]);
+    }
+  }
+
+  window.LocationPicker = { mount: mount, mountAll: mountAll };
+  mountAll();
+
+  // Demo page only: show the last confirmed pickup.
+  var output = document.querySelector("[data-output]");
+  document.addEventListener("pickupconfirm", function (e) {
+    output.textContent = JSON.stringify(e.detail, null, 2);
+  });
+})();
+</script>
+</body>
+</html>

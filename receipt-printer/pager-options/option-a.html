@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option A: Receipt pager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600&family=Open+Sans:wght@400;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Option A: receipt pager. The table field and the sent status live on the receipt that rises from the slot.
+   Identity: only --primary and --secondary change per business; everything else is derived with color-mix(). */
+:root { --primary: #490f24; --secondary: #e7dac3; }
+body[data-palette="teal"]  { --primary: #0f3d3e; --secondary: #e8dcc2; }
+body[data-palette="navy"]  { --primary: #1e2a78; --secondary: #f2e6d8; }
+body {
+  --canvas: var(--secondary);
+  --paper: color-mix(in srgb, var(--secondary) 22%, #fffdf8);
+  --ink: color-mix(in srgb, var(--primary) 82%, #000);
+  --ink-dark: color-mix(in srgb, var(--primary) 70%, #000);
+  --muted: color-mix(in srgb, var(--ink) 60%, var(--canvas));
+  --rule: color-mix(in srgb, var(--primary) 22%, transparent);
+  --soft: color-mix(in srgb, var(--primary) 7%, var(--paper));
+  --on-primary: #fffaf1;
+  --alert: #a33a22;
+  margin: 0;
+  font-family: 'Open Sans', 'Noto Sans Arabic', system-ui, sans-serif;
+  background: #e9e7e3;
+  color: var(--ink);
+}
+
+/* ---------- Lab bar (outside the phone): palette, language, state ---------- */
+.lab { position: sticky; top: 0; z-index: 10; display: grid; gap: 10px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #ddd; font: 400 13px/1.4 'Open Sans', system-ui, sans-serif; color: #222; }
+.lab-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.lab-title { margin: 0 auto 0 0; font-weight: 600; }
+.lab-note { margin: 0; color: #555; font-size: 12px; }
+.lab [hidden] { display: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid #cfcfcf; border-radius: 999px; }
+.seg button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px; background: transparent; color: #333; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #222; color: #fff; }
+.seg button:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
+.sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.25); background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); }
+
+/* ---------- Phone canvas ---------- */
+.stage { display: flex; justify-content: center; padding: 32px 16px 48px; }
+.phone { position: relative; display: flex; flex-direction: column; width: 390px; max-width: 100%; min-height: 760px; overflow: hidden; background: var(--canvas); border-radius: 28px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 48px -20px rgba(0, 0, 0, 0.3); }
+@media (max-width: 420px) {
+  .stage { padding: 0; }
+  .phone { min-height: 100vh; border-radius: 0; box-shadow: none; }
+}
+
+/* cart screen behind the receipt */
+.screen { padding: 22px 20px 0; }
+.top { display: flex; align-items: center; gap: 12px; }
+.back { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 12px; background: var(--paper); color: var(--primary); cursor: pointer; }
+.back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .back svg { transform: scaleX(-1); }
+.heading { margin: 0; font: 600 20px/1.2 'Poppins', 'Noto Sans Arabic', sans-serif; color: var(--primary); }
+.screen-sub { margin: 10px 0 0; font: 400 12px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); }
+
+/* the receipt window: the paper rises out of the slot at the bottom */
+.receipt-win { position: relative; margin-top: auto; overflow: hidden; padding: 0 14px; }
+.slot { position: absolute; left: 6px; right: 6px; bottom: 0; z-index: 1; height: 12px; border-radius: 999px; background: var(--ink-dark); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.paper { position: relative; padding: 24px 20px 34px; background: var(--paper); color: var(--ink); border-radius: 6px 6px 0 0; will-change: transform; }
+.phone[data-state="entry"] .paper { animation: feed-up 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes feed-up {
+  0%   { transform: translateY(100%); }
+  15%  { transform: translateY(74%); }
+  50%  { transform: translateY(50%); }
+  70%  { transform: translateY(28%); }
+  85%  { transform: translateY(12%); }
+  100% { transform: translateY(0); }
+}
+
+.merchant { margin: 0; text-align: center; font: 600 20px/1.2 'Poppins', 'Noto Sans Arabic', sans-serif; color: var(--primary); }
+.meta { margin: 4px 0 0; text-align: center; font: 400 12px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); }
+.rule { margin: 14px 0; border: 0; border-top: 1px dashed var(--rule); }
+.items { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.item { display: flex; justify-content: space-between; gap: 12px; }
+.name { margin: 0; font: 600 14px/1.3 'Open Sans', 'Noto Sans Arabic', sans-serif; }
+.sub { margin: 2px 0 0; font: 400 12px/1.3 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); }
+.amt { margin: 0; font: 600 14px/1.3 'Open Sans', sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.total span { font: 600 16px/1 'Poppins', 'Noto Sans Arabic', sans-serif; }
+.total strong { font: 600 18px/1 'Poppins', sans-serif; font-variant-numeric: tabular-nums; }
+
+/* table number: a printed field on the receipt */
+.field { margin-top: 2px; }
+.field-label { display: block; margin-bottom: 6px; font: 600 12px/1.2 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); }
+.field-box { display: flex; align-items: center; justify-content: center; height: 56px; border: 1.5px dashed color-mix(in srgb, var(--primary) 45%, transparent); border-radius: 10px; background: var(--paper); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.field-box:focus-within { border: 1.5px solid var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent); }
+.field.is-invalid .field-box { border: 1.5px solid var(--alert); }
+.field input { width: 100%; height: 100%; padding: 0 12px; border: 0; background: transparent; color: var(--ink); text-align: center; font: 600 24px/1 'Poppins', sans-serif; letter-spacing: 0.14em; outline: none; }
+.field input::placeholder { color: var(--muted); font: 400 16px/1 'Open Sans', 'Noto Sans Arabic', sans-serif; letter-spacing: normal; opacity: 1; }
+.field input:read-only { color: var(--primary); }
+.field-msg { min-height: 18px; margin: 6px 0 0; font: 400 12px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--alert); }
+
+/* status strip on the receipt */
+.strip { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--soft); }
+.strip[hidden], .strip-msg[hidden] { display: none; }
+.strip-body { flex: 1; min-width: 0; }
+.strip-title { margin: 0; font: 600 13px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--ink); }
+.strip-msg { margin: 2px 0 0; font: 400 12px/1.4 'Open Sans', 'Noto Sans Arabic', sans-serif; color: var(--muted); }
+.phone[data-state="limited"] .strip,
+.phone[data-state="failed"] .strip { border-inline-start: 3px solid var(--alert); }
+.bar { display: none; position: relative; height: 3px; margin-top: 8px; overflow: hidden; border-radius: 2px; background: var(--rule); }
+.bar::after { content: ""; position: absolute; inset: 0; width: 35%; background: var(--primary); transform: translateX(-100%); animation: sweep 1.2s ease-in-out infinite; }
+.phone[data-state="sending"] .bar { display: block; }
+@keyframes sweep { to { transform: translateX(300%); } }
+.stamp { display: none; flex: none; padding: 4px 10px; border: 2px solid var(--primary); border-radius: 6px; color: var(--primary); font: 600 13px/1 'Poppins', 'Noto Sans Arabic', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; transform: rotate(-10deg); }
+.phone[data-state="sent"] .stamp { display: inline-block; animation: stamp 0.43s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.15s both; }
+@keyframes stamp {
+  from { opacity: 0; transform: translateY(-24px) rotate(-10deg) scale(1.2); }
+  to   { opacity: 1; transform: rotate(-10deg); }
+}
+
+/* primary action: tactile depth shared with the reference page; only transform and filter animate */
+.cta { width: 100%; height: 52px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--primary); color: var(--on-primary); font: 600 16px/1 'Open Sans', 'Noto Sans Arabic', sans-serif; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.21), inset 0 0 0 1px rgba(255, 255, 255, 0.072), 0 1px 2px rgba(0, 0, 0, 0.108), 0 6px 16px -4px rgba(0, 0, 0, 0.119);
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), filter 150ms ease; }
+.cta:hover:not(:disabled) { filter: brightness(1.06); }
+.cta:active:not(:disabled) { transform: translateY(1px) scale(0.99); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.152), 0 1px 1px rgba(0, 0, 0, 0.072); }
+.cta:disabled { background: color-mix(in srgb, var(--primary) 38%, var(--paper)); color: var(--paper); cursor: default; }
+
+button:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.field input:focus-visible { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .bar::after { animation: none; transform: none; width: 35%; }
+}
+</style>
+</head>
+<body data-palette="plum">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+</svg>
+
+<header class="lab" aria-label="Design controls (not part of the design)">
+  <div class="lab-row">
+    <p class="lab-title">Option A: Receipt pager</p>
+    <div class="seg" role="group" aria-label="Palette">
+      <button type="button" data-set-palette="plum" aria-pressed="true"><i class="sw" style="--a:#490f24;--b:#e7dac3"></i>Plum</button>
+      <button type="button" data-set-palette="teal" aria-pressed="false"><i class="sw" style="--a:#0f3d3e;--b:#e8dcc2"></i>Teal</button>
+      <button type="button" data-set-palette="navy" aria-pressed="false"><i class="sw" style="--a:#1e2a78;--b:#f2e6d8"></i>Navy</button>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="ar" aria-pressed="false">AR</button>
+    </div>
+  </div>
+  <div class="lab-row">
+    <div class="seg" role="group" aria-label="Guest state">
+      <button type="button" data-set-state="entry" aria-pressed="true">1 Entry</button>
+      <button type="button" data-set-state="sending" aria-pressed="false">2 Sending</button>
+      <button type="button" data-set-state="sent" aria-pressed="false">3 Sent</button>
+      <button type="button" data-set-state="limited" aria-pressed="false">4 Rate limited</button>
+      <button type="button" data-set-state="failed" aria-pressed="false">5 Failed</button>
+    </div>
+    <div class="seg" id="entry-sub" role="group" aria-label="Entry sub-state">
+      <button type="button" data-set-entry="empty">Empty</button>
+      <button type="button" data-set-entry="focused">Focused</button>
+      <button type="button" data-set-entry="invalid">Invalid</button>
+      <button type="button" data-set-entry="filled">Filled</button>
+    </div>
+  </div>
+</header>
+
+<div class="stage">
+  <main class="phone" id="phone" data-state="entry">
+    <div class="screen">
+      <div class="top">
+        <button type="button" class="back" data-al="back"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <h1 class="heading" data-i="heading">Review your items</h1>
+      </div>
+      <p class="screen-sub" data-i="screen_sub">Dine in. Your order stays on this screen.</p>
+    </div>
+
+    <div class="receipt-win">
+      <section class="paper" aria-labelledby="rc-merchant">
+        <p class="merchant" id="rc-merchant">Northside Coffee</p>
+        <p class="meta" data-i="meta">Served at your table</p>
+        <hr class="rule">
+        <ul class="items">
+          <li class="item">
+            <div><p class="name" data-i="name1">Flat white</p><p class="sub">2 × 3.25 EGP</p></div>
+            <p class="amt">6.50</p>
+          </li>
+          <li class="item">
+            <div><p class="name" data-i="name2">Croissant</p><p class="sub">1 × 2.75 EGP</p></div>
+            <p class="amt">2.75</p>
+          </li>
+        </ul>
+        <hr class="rule">
+        <p class="total"><span data-i="total">Total</span><strong>9.25 EGP</strong></p>
+        <hr class="rule">
+
+        <div class="field" id="field">
+          <label class="field-label" for="table" data-i="field_label">Table number</label>
+          <div class="field-box">
+            <input id="table" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" autocomplete="off" data-ph="ph" aria-describedby="table-msg">
+          </div>
+          <p class="field-msg" id="table-msg" aria-live="polite"></p>
+        </div>
+
+        <div class="strip" id="strip" role="status">
+          <div class="strip-body">
+            <p class="strip-title" id="strip-title"></p>
+            <p class="strip-msg" id="strip-msg" hidden></p>
+            <div class="bar" aria-hidden="true"></div>
+          </div>
+          <span class="stamp" data-i="stamp">Sent</span>
+        </div>
+
+        <button type="button" class="cta" id="cta">Confirm request</button>
+      </section>
+      <span class="slot" aria-hidden="true"></span>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const html = document.documentElement;
+  const body = document.body;
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const phone = $('#phone');
+  const input = $('#table');
+  const field = $('#field');
+  const fieldMsg = $('#table-msg');
+  const cta = $('#cta');
+  const strip = $('#strip');
+  const stripTitle = $('#strip-title');
+  const stripMsg = $('#strip-msg');
+  const subRow = $('#entry-sub');
+
+  const T = {
+    en: {
+      heading: 'Review your items', screen_sub: 'Dine in. Your order stays on this screen.', meta: 'Served at your table',
+      name1: 'Flat white', name2: 'Croissant', total: 'Total', field_label: 'Table number', ph: 'e.g. 12',
+      cta: 'Confirm request', sending: 'Sending…', sent_btn: 'Request sent', retry: 'Try again',
+      strip_sending: 'Sending to staff…', sent_msg: 'Request sent. Staff will be with you soon.',
+      limited_msg: 'Please wait a moment, then try again.', failed_title: 'We could not reach staff.',
+      failed_msg: 'If no one comes, show this screen to staff', invalid_msg: 'Enter the number on your table stand (1 to 4 digits).',
+      stamp: 'Sent', back: 'Back',
+    },
+    ar: {
+      heading: 'راجع أصنافك', screen_sub: 'تناول الطعام في المكان. يبقى طلبك على هذه الشاشة.', meta: 'يُقدَّم على طاولتك',
+      name1: 'فلات وايت', name2: 'كرواسون', total: 'الإجمالي', field_label: 'رقم الطاولة', ph: 'مثال: 12',
+      cta: 'تأكيد الطلب', sending: 'جارٍ الإرسال…', sent_btn: 'تم إرسال الطلب', retry: 'حاول مرة أخرى',
+      strip_sending: 'جارٍ إرسال الطلب إلى الطاقم…', sent_msg: 'تم إرسال الطلب. سيأتيك أحد أفراد الطاقم قريبًا.',
+      limited_msg: 'انتظر لحظة ثم حاول مرة أخرى.', failed_title: 'تعذّر الوصول إلى الطاقم.',
+      failed_msg: 'إذا لم يأتِ أحد، اعرض هذه الشاشة على الموظف', invalid_msg: 'أدخل الرقم المطبوع على حامل الطاولة (من 1 إلى 4 أرقام).',
+      stamp: 'تم', back: 'رجوع',
+    },
+  };
+
+  // Each guest state: CTA label, strip title key, optional strip message key, and whether input and CTA are locked.
+  const STATE = {
+    entry:   { cta: 'cta',     strip: null },
+    sending: { cta: 'sending', strip: 'strip_sending', lock: true },
+    sent:    { cta: 'sent_btn', strip: 'sent_msg', lock: true },
+    limited: { cta: 'cta',     strip: 'limited_msg', lock: true },
+    failed:  { cta: 'retry',   strip: 'failed_title', msg: 'failed_msg' },
+  };
+
+  let lang = 'en';
+  let state = 'entry';
+  let errKey = null;
+  let timer = 0;
+  const t = (k) => T[lang][k];
+  const valid = (v) => /^[0-9]{1,4}$/.test(v);
+
+  function refresh() {
+    html.lang = lang;
+    html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $$('[data-i]').forEach((el) => { el.textContent = t(el.dataset.i); });
+    $$('[data-ph]').forEach((el) => { el.placeholder = t(el.dataset.ph); });
+    $$('[data-al]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.al)); });
+    const s = STATE[state];
+    cta.textContent = t(s.cta);
+    cta.disabled = !!s.lock;
+    input.readOnly = !!s.lock;
+    strip.hidden = !s.strip;
+    if (s.strip) {
+      stripTitle.textContent = t(s.strip);
+      stripMsg.hidden = !s.msg;
+      stripMsg.textContent = s.msg ? t(s.msg) : '';
+    }
+    field.classList.toggle('is-invalid', errKey !== null);
+    input.setAttribute('aria-invalid', String(errKey !== null));
+    fieldMsg.textContent = errKey ? t(errKey) : '';
+  }
+
+  function setState(name) {
+    clearTimeout(timer);
+    state = name;
+    if (name !== 'entry') errKey = null;
+    phone.dataset.state = name;
+    subRow.hidden = name !== 'entry';
+    $$('[data-set-state]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setState === name)));
+    refresh();
+  }
+
+  function setEntry(mode) {
+    setState('entry');
+    errKey = mode === 'invalid' ? 'invalid_msg' : null;
+    input.value = mode === 'filled' ? '12' : '';
+    if (mode === 'focused') input.focus(); else input.blur();
+    $$('[data-set-entry]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setEntry === mode)));
+    refresh();
+  }
+
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g, '');
+    errKey = null;
+    refresh();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); cta.click(); }
+  });
+  cta.addEventListener('click', () => {
+    if (state !== 'entry' && state !== 'failed') return;
+    if (!valid(input.value)) { errKey = 'invalid_msg'; refresh(); input.focus(); return; }
+    errKey = null;
+    setState('sending');
+    timer = setTimeout(() => setState('sent'), 1400);   // prototype only: stands in for the staff push result
+  });
+
+  $$('[data-set-palette]').forEach((b) => b.addEventListener('click', () => {
+    body.dataset.palette = b.dataset.setPalette;
+    $$('[data-set-palette]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  $$('[data-set-lang]').forEach((b) => b.addEventListener('click', () => {
+    lang = b.dataset.setLang;
+    $$('[data-set-lang]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    refresh();
+  }));
+  $$('[data-set-state]').forEach((b) => b.addEventListener('click', () => setState(b.dataset.setState)));
+  $$('[data-set-entry]').forEach((b) => b.addEventListener('click', () => setEntry(b.dataset.setEntry)));
+
+  setEntry('empty');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "serveRoot": "F:/projects/Components/number-flow",
+  "runs": 5,
+  "warmupRuns": 1,
+  "compression": "gzip",
+  "viewport": { "width": 412, "height": 860 },
+  "pages": [ { "name": "number-flow-examples.html", "path": "number-flow-examples.html" } ],
+  "cpuRates": [1, 4],
+  "networks": ["none", "fast3g", "slow3g"],
+  "reducedMotion": true,
+  "cache": ["cold"],
+  "ready": { "selector": "#total" },
+  "steps": [
+    { "type": "wait", "ms": 300 },
+    { "type": "click", "selector": "#qPlus", "label": "cart plus" },
+    { "type": "wait", "ms": 800 },
+    { "type": "eval", "label": "total after plus", "expression": "document.getElementById('total').getAttribute('value')" },
+    { "type": "click", "selector": "#qMinus", "label": "cart minus" },
+    { "type": "wait", "ms": 800 },
+    { "type": "eval", "label": "total after minus", "expression": "document.getElementById('total').getAttribute('value')" },
+    { "type": "click", "selector": ".step[data-d='1']", "label": "stepper up", "input": "mouse" },
+    { "type": "wait", "ms": 800 },
+    { "type": "eval", "label": "input after stepper up", "expression": "document.getElementById('inp').value" }
+  ]
+}

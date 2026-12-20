@@ -1,0 +1,423 @@
+/*
+ * Add to basket: pure CSS. No framework, no per-frame JavaScript.
+ *
+ * Colours and durations read the project's tokens when they exist (for example --card or
+ * --duration-deliberate). Where a token is missing, the value after the comma is used. Those
+ * fallbacks are the values the React original falls back to, plus plausible guesses for the
+ * theme tokens it reads from Tailwind (marked "guess").
+ */
+
+/* ---------- stage and root ---------- */
+
+/* The stage is the size container. Phone layout is decided by its width, as in the original. */
+.atb-stage {
+  container: atb / inline-size;
+  width: 100%;
+}
+
+.atb {
+  position: relative;
+  width: min(680px, 100%);
+  height: 340px;
+  color: var(--foreground, #18181b);
+  font-family: inherit;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb { height: 384px; }
+}
+
+/* ---------- header ---------- */
+
+.atb-header {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  right: 24px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-header { top: 0; left: 0; right: 8px; }
+}
+
+.atb-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* placeholder for the project's LogoMark (square) */
+.atb-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--foreground, #18181b);
+}
+
+.atb-brand-name {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.atb-cart {
+  position: relative;
+  display: flex;
+}
+
+/* IconButton variant="plain" size="lg" */
+.atb-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.atb-icon-btn:hover {
+  background: var(--hover, rgb(0 0 0 / 0.05));
+}
+
+.atb-icon-btn:focus-visible,
+.atb-add:focus-visible {
+  outline: 2px solid var(--ring, #6d28d9);
+  outline-offset: 2px;
+}
+
+/* the count, on the top-right corner of the cart button */
+.atb-badge-wrap {
+  position: absolute;
+  top: -8px;
+  left: 28px;
+  display: flex;
+  pointer-events: none;
+}
+
+.atb-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--brand, #6d28d9);
+  color: var(--brand-foreground, #ffffff);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--background, #ffffff);
+}
+
+/* ---------- product grid ---------- */
+
+.atb-grid {
+  position: absolute;
+  top: 80px;
+  left: 24px;
+  right: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-grid {
+    top: 56px;
+    left: 0;
+    right: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+.atb-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-card {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+}
+
+/* tint surfaces: the picture of a card, and the flying copy */
+.atb-tint-pink   { background: var(--tint-pink, #fce7f3);   color: var(--tint-text-pink, #9d174d); }
+.atb-tint-purple { background: var(--tint-purple, #f3e8ff); color: var(--tint-text-purple, #6b21a8); }
+.atb-tint-blue   { background: var(--tint-blue, #dbeafe);   color: var(--tint-text-blue, #1e40af); }
+
+.atb-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 104px;
+  border-radius: 6px;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-thumb {
+    grid-row: span 2;
+    height: auto;
+  }
+}
+
+/* Badge color="green" badgeStyle="light" dot (colours are guesses) */
+.atb-stock {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.atb-stock::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-stock { display: none; }
+}
+
+.atb-thumb-icon {
+  display: grid;
+  place-items: center;
+}
+
+.atb-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 12px;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-row { margin-top: 0; }
+}
+
+.atb-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.atb-price {
+  flex: none;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.atb-line {
+  margin: 4px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary, #71717a);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-line { display: none; }
+}
+
+/* Button size="sm" variant="dark". A grid, so both labels share one cell and the button keeps one size. */
+.atb-add {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 32px;
+  margin-top: 16px;
+  padding: 0 12px;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dark, #18181b);
+  color: var(--dark-foreground, #fafafa);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@container atb (max-width: 639.98px) {
+  .atb-add {
+    grid-column: 2;
+    margin-top: 12px;
+  }
+}
+
+/* the two labels stack in one cell; the state decides which one shows */
+.atb-swap {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.atb-swap[data-shown="true"] {
+  translate: 0 0;
+  opacity: 1;
+  filter: none;
+}
+
+.atb-swap[data-shown="false"] {
+  translate: 0 4px;
+  opacity: 0;
+  filter: blur(2px);
+}
+
+/* ---------- icons ---------- */
+
+.atb-i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.atb-i-5 { width: 20px; height: 20px; }
+.atb-i-6 { width: 24px; height: 24px; }
+.atb-i-8 { width: 32px; height: 32px; }
+
+/* ---------- flying copy (the add-to-cart ghost) ---------- */
+
+.atb-ghost {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  /* left and top are set per click; --atb-dx and --atb-dy carry the distance to the cart */
+  animation: atb-fly-x var(--duration-deliberate, 450ms) var(--ease-move, ease) both;
+}
+
+.atb-ghost-inner {
+  animation: atb-fly-y var(--duration-deliberate, 450ms) var(--ease-entrance, ease-out) both;
+}
+
+.atb-tile {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+@keyframes atb-fly-x {
+  from { transform: translateX(0); }
+  to   { transform: translateX(var(--atb-dx, 0px)); }
+}
+
+@keyframes atb-fly-y {
+  0%   { transform: translateY(0) scale(1);                 opacity: 1; }
+  40%  { transform: translateY(-60px) scale(0.7);           opacity: 0.8; }
+  100% { transform: translateY(var(--atb-dy, 0px)) scale(0.4); opacity: 0.2; }
+}
+
+/* ---------- badge pop (runs when the count goes up) ---------- */
+
+.atb-badge-wrap.is-pop {
+  animation: atb-pop var(--duration-slow, 350ms) var(--ease-overshoot, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+
+@keyframes atb-pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* auto demo: paused while the loop is paused */
+.atb.is-paused .atb-ghost,
+.atb.is-paused .atb-ghost-inner {
+  animation-play-state: paused;
+}
+
+/* ---------- motion ---------- */
+
+/* The label swap moves and fades only when motion is allowed (motion-safe in the original). */
+@media (prefers-reduced-motion: no-preference) {
+  .atb-swap {
+    transition-property: opacity, filter, translate;
+    transition-duration: var(--duration-fast, 150ms);
+    transition-timing-function: var(--ease-exit, ease-in);
+  }
+
+  .atb-swap[data-shown="true"] {
+    transition-duration: var(--duration-base, 220ms);
+    transition-timing-function: var(--ease-entrance, ease-out);
+    transition-delay: var(--duration-instant, 80ms);
+  }
+}
+
+/*
+ * Reduced motion: the flying copy and the badge pop are not shown.
+ * The ghost still runs for 1 ms so that its animationend fires and the count goes up.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .atb-ghost,
+  .atb-ghost-inner {
+    animation-duration: 1ms;
+  }
+
+  .atb-badge-wrap.is-pop {
+    animation: none;
+  }
+}
+
+/* ---------- screen reader only ---------- */
+
+.atb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

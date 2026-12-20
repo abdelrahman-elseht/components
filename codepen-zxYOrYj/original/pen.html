@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&display=block" rel="stylesheet" />
+<title>preloader loading animation percentage welcome smooth transition website no gsap (original CodePen zxYOrYj by aosceola56)</title>
+<style>
+body {
+    margin: 0;
+}
+
+#preloader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    height: 100vh;
+    overflow: none;
+    background-color: black;
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
+#preloader p {
+    font-family: "JetBrains Mono", serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-style: normal;
+    font-size: 15vh;
+    display: flex;
+    justify-content: center;
+    flex-direction: row;
+    height: 2ch;
+    line-height: 2ch;
+    overflow: clip;
+    color: white;
+    transition: 1.6s cubic-bezier(.65,.05,0,1) transform;
+}
+
+#preloader .number-track {
+    width: 1ch;
+    transition: 1.8s cubic-bezier(.65,.05,0,1) transform;
+    pointer-events: none;
+    user-select: none;
+}
+
+img {
+    height: 20%;
+    width: 20%;
+}
+
+@keyframes trackClip {
+  0% {
+    clip-path: polygon(0% 200%, 100% 200%, 100% 100%, 0% 100%);
+  }
+  100% {
+    clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%);
+  }
+}
+
+@keyframes track100Clip {
+  0% {
+    clip-path: polygon(0% 300%, 100% 300%, 100% 100%, 0% 100%);
+  }
+  100% {
+    clip-path: polygon(0% 200%, 100% 200%, 100% 100%, 0% 100%);
+  }
+}
+
+@keyframes track10Clip {
+  0% {
+    clip-path: polygon(0% 1200%, 100% 1200%, 100% 100%, 0% 100%);
+  }
+  100% {
+    clip-path: polygon(0% 1100%, 100% 1100%, 100% 100%, 0% 100%);
+  }
+}
+
+@keyframes track1Clip {
+  0% {
+    clip-path: polygon(0% 10200%, 100% 10200%, 100% 100%, 0% 100%);
+  }
+  100% {
+    clip-path: polygon(0% 10075%, 100% 10075%, 100% 100%, 0% 100%);
+  }
+}
+
+:root {
+    --left: calc(50% - (15vh) * 2.5);
+    --right: calc(50% + (15vh) * 2.5);
+    --top: 47%;
+    --bottom: 60%;
+}
+
+@keyframes preloaderClip {
+  0% {
+    clip-path: polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, var(--left) var(--bottom), var(--left) var(--top), var(--right) var(--top), var(--right) var(--bottom), var(--left) var(--bottom), 0% 100%);
+  }
+  100% {
+    clip-path: polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 100%, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 100%);
+  }
+}
+</style>
+</head>
+<body>
+<!-- i absolutely love this one -->
+<div id="preloader">
+    <p>
+        <!-- the dots are zero-width empty space unicode characters; U+200B -->
+        <span class="number-track">​ w █</span>
+        <span class="number-track">​ e █</span>
+
+        <!-- all possible numbers in the 100's space + the "l" in "welcome" -->
+        <span class="number-track" id='number-track-100'>
+            0 1 l █
+        </span>
+        <!-- all possible numbers in the 10's space + the "c" in "welcome" -->
+        <span class="number-track" id='number-track-10'>
+            0 1 2 3 4 5 6 7 8 9 0 c █
+        </span>
+        <!-- all possible numbers in the 1's space + the "o" in "welcome" -->
+        <span class="number-track" id='number-track-1'>
+            0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 o █
+        </span>
+        <span class="number-track">​ m █</span>
+        <span class="number-track">​ e █</span>
+    </p>
+</div>
+
+<h1>Here would go the rest of the site</h1>
+
+<p>Here are some 4k pictures so that the page takes time to load:</p>
+
+<img src="https://picsum.photos/3840/2160?random=1" alt="">
+<img src="https://picsum.photos/3840/2160?random=2" alt="">
+<img src="https://picsum.photos/3840/2160?random=3" alt="">
+<img src="https://picsum.photos/3840/2160?random=4" alt="">
+<img src="https://picsum.photos/3840/2160?random=5" alt="">
+
+<script>
+// Gets percent that document has loaded
+(function () {
+    let loadedImages = 0;
+    let totalImages = document.images.length;
+    let checkInterval;
+
+    // Calculates document load progress based on performance.getEntriesByType("resource")
+    function getResourceProgress() {
+        const resources = performance.getEntriesByType("resource");
+        const total = resources.length;
+        let loaded = 0;
+
+        if (total === 0) return 100; // Assume full load if no resources are tracked
+
+        resources.forEach((resource) => {
+            if (resource.responseEnd) loaded++;
+        });
+
+        return Math.round((loaded / total) * 100);
+    }
+
+    // Calculates document load progress based on document.readyState
+    function getDocumentProgress() {
+        if (document.readyState === "loading") return 25;
+        if (document.readyState === "interactive") return 75;
+        if (document.readyState === "complete") return 100;
+        return 0;
+    }
+
+    // Calculates document load progress based on amount of images that have loaded
+    function getImageProgress() {
+        if (totalImages === 0) return 100; // No images, assume fully loaded
+        return Math.round((loadedImages / totalImages) * 100);
+    }
+
+    // Averages the percentages and calculates weight of each percentage
+    function calculateOverallProgress() {
+        let docProgress = getDocumentProgress();
+        let resProgress = getResourceProgress();
+        let imgProgress = getImageProgress();
+
+        // Weighted average (adjust weights as needed)
+        let overallProgress = Math.round(
+            docProgress * 0.4 + resProgress * 0.4 + imgProgress * 0.2
+        );
+
+        updatePreloader(overallProgress);
+        return overallProgress;
+    }
+
+    // Update loadedImages based on, well, how many images have loaded
+    function trackImageLoading() {
+        if (totalImages === 0) return;
+
+        Array.from(document.images).forEach((img) => {
+            if (img.complete) {
+                loadedImages++;
+            } else {
+                img.addEventListener("load", () => {
+                    loadedImages++;
+                });
+                img.addEventListener("error", () => {
+                    loadedImages++; // Still count as loaded to avoid infinite wait
+                });
+            }
+        });
+    }
+
+    // Recalculate document load progress on ready state change
+    document.onreadystatechange = function () {
+        calculateOverallProgress();
+    };
+
+    // Recalculate document load progress on DOMContentLoaded
+    window.addEventListener("DOMContentLoaded", () => {
+        trackImageLoading();
+        calculateOverallProgress();
+    });
+
+    // Recalculate document load progress on window.load
+    window.addEventListener("load", () => {
+        calculateOverallProgress();
+        clearInterval(checkInterval);
+        removePreloader(); // Ensure preloader is removed on full page load
+    });
+
+    // Run calculations every 1000ms
+    checkInterval = setInterval(() => {
+        let progress = calculateOverallProgress();
+        if (progress >= 100) {
+            removePreloader();
+            clearInterval(checkInterval);
+        }
+    }, 100);
+})();
+
+// Updates preloader counter
+function updatePreloader(value) {
+    // Checks if number is an integer between 0-100
+    if (typeof value !== "number" || value < 0 || value > 100) {
+        console.error("Value must be an integer between 0 and 100.");
+        return;
+    }
+
+    // Compute cumulative translations
+    let onesTranslation = value * -2; // Ones place moves -2ch per percent
+    let tensTranslation = Math.floor(value / 10) * -2; // Tens place moves -2ch per 10%
+    let hundredsTranslation = Math.floor(value / 100) * -2; // Hundreds place moves -2ch per 100%
+
+    // Apply translations
+    document.querySelector(
+        "#number-track-100"
+    ).style.transform = `translateY(${hundredsTranslation}ch)`;
+    document.querySelector(
+        "#number-track-10"
+    ).style.transform = `translateY(${tensTranslation}ch)`;
+    document.querySelector(
+        "#number-track-1"
+    ).style.transform = `translateY(${onesTranslation}ch)`;
+}
+
+// Activates welcome animation
+function removePreloader() {
+    console.log("Page 100% loaded.");
+    setTimeout(() => {
+        // Scales everything by 1.2
+        document.querySelector("p").style.transform = "scale(1.2)";
+        setTimeout(() => {
+            // Moves 'welcome' text up
+            const tracks = document.querySelectorAll("#preloader > p > span");
+
+            // Due to the fact that each number track moves a different distance, we cannot apply the same clip path because of the transformations. This table maps each track to a custom fitting clip path.
+            const animations = {
+                0: "trackClip",
+                1: "trackClip",
+                2: "track100Clip",
+                3: "track10Clip",
+                4: "track1Clip",
+                5: "trackClip",
+                6: "trackClip"
+            };
+
+            tracks.forEach((track, index) => {
+                setTimeout(() => {
+                    let currentTransform = track.style.transform || "translateY(0ch)";
+                    let currentY = parseFloat(currentTransform.match(/-?\d+/)) || 0;
+                    track.style.transform = `translateY(${currentY - 2}ch)`;
+
+                    setTimeout(() => {
+                        // track.style.animation = `${animations[index % 7]} 1.8s cubic-bezier(.65,.05,0,1) forwards`;
+                        let currentTransform = track.style.transform || "translateY(0ch)";
+                        let currentY = parseFloat(currentTransform.match(/-?\d+/)) || 0;
+                        track.style.transform = `translateY(${currentY - 2}ch)`;
+
+                        setTimeout(() => {
+                            const preloader = document.querySelector('#preloader');
+                            preloader.style.animation = 'preloaderClip 1.5s cubic-bezier(.65,.05,0,1.36) forwards';
+                        }, 1100/*300*/);
+                    }, 1200);
+                }, index * 50);
+            });
+        }, 700);
+    }, 1000);
+}
+</script>
+</body>
+</html>

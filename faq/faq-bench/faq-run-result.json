@@ -1,0 +1,620 @@
+{
+  "plan": {
+    "serveRoot": ".",
+    "runs": 5,
+    "warmupRuns": 1,
+    "viewport": {
+      "width": 412,
+      "height": 860
+    },
+    "compression": "gzip",
+    "pages": [
+      {
+        "name": "original",
+        "path": "bench-original.html"
+      },
+      {
+        "name": "optimised",
+        "path": "bench-optimized.html"
+      }
+    ],
+    "cpuRates": [
+      1,
+      4
+    ],
+    "networks": [
+      "none",
+      "fast3g",
+      "slow3g"
+    ],
+    "motion": [
+      "normal"
+    ],
+    "cache": [
+      "cold"
+    ],
+    "ready": {
+      "selector": "[data-slot=faq-question]"
+    },
+    "domScope": "[data-slot=faq]",
+    "screenshot": true,
+    "screenshotDir": "bench-screenshots",
+    "steps": [
+      {
+        "type": "wait",
+        "ms": 300
+      },
+      {
+        "type": "click",
+        "selector": "[data-slot=faq-question]",
+        "label": "open first"
+      },
+      {
+        "type": "wait",
+        "ms": 700
+      },
+      {
+        "type": "eval",
+        "label": "open count",
+        "expression": "document.querySelectorAll('[aria-expanded=true]').length",
+        "expect": 1
+      },
+      {
+        "type": "screenshot",
+        "label": "open"
+      },
+      {
+        "type": "click",
+        "selector": "[data-slot=faq-question]",
+        "label": "close first"
+      },
+      {
+        "type": "wait",
+        "ms": 800
+      },
+      {
+        "type": "eval",
+        "label": "open count after close",
+        "expression": "document.querySelectorAll('[aria-expanded=true]').length",
+        "expect": 0
+      }
+    ],
+    "serveRootAbs": "C:\\Users\\elseh\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\d207510e-3f47-4503-ae9b-e1b3471fbbb6\\d11d8b32-aa9d-4882-a1a6-84b908ad0b36\\scratch-2026-12-07-63d215\\faq-bench"
+  },
+  "only": null,
+  "browser": {
+    "label": "Chrome (channel chrome)",
+    "version": "158.0.8127.108"
+  },
+  "results": [
+    {
+      "page": "original",
+      "network": "none",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 81.8,
+        "fcpMs": 96,
+        "readyMs": 73.6,
+        "transferBytes": 133559,
+        "domNodes": 6,
+        "longTasks": 0,
+        "taskMs": 166.6,
+        "scriptMs": 87.3,
+        "layoutMs": 6.8
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 1.1,
+          "commitMs": 8.5,
+          "frameMs": 20.6
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.1,
+          "commitMs": 2,
+          "frameMs": 19
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "original",
+      "network": "none",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 365,
+        "fcpMs": 376,
+        "readyMs": 316.6,
+        "transferBytes": 133559,
+        "domNodes": 6,
+        "longTasks": 2,
+        "taskMs": 850.2,
+        "scriptMs": 467.3,
+        "layoutMs": 35
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 5.2,
+          "commitMs": 46.4,
+          "frameMs": 85.8
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.7,
+          "commitMs": 13.5,
+          "frameMs": 38.7
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "original",
+      "network": "fast3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 1085.9,
+        "fcpMs": 1104,
+        "readyMs": 1075.4,
+        "transferBytes": 133559,
+        "domNodes": 6,
+        "longTasks": 0,
+        "taskMs": 186.5,
+        "scriptMs": 90.6,
+        "layoutMs": 6.9
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 1.1,
+          "commitMs": 8.7,
+          "frameMs": 17.2
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.1,
+          "commitMs": 2.2,
+          "frameMs": 25.7
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "original",
+      "network": "fast3g",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 1371.7,
+        "fcpMs": 1372,
+        "readyMs": 1320.7,
+        "transferBytes": 133559,
+        "domNodes": 6,
+        "longTasks": 3,
+        "taskMs": 857,
+        "scriptMs": 481.7,
+        "layoutMs": 34.2
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 5.2,
+          "commitMs": 44.9,
+          "frameMs": 77.1
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.6,
+          "commitMs": 11.7,
+          "frameMs": 31.6
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "original",
+      "network": "slow3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 3064.1,
+        "fcpMs": 3084,
+        "readyMs": 3055.7,
+        "transferBytes": 133559,
+        "domNodes": 6,
+        "longTasks": 0,
+        "taskMs": 198.8,
+        "scriptMs": 93.5,
+        "layoutMs": 7.1
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 1.1,
+          "commitMs": 9.5,
+          "frameMs": 20.4
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.1,
+          "commitMs": 2.1,
+          "frameMs": 22.7
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "original",
+      "network": "slow3g",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 3322.5,
+        "fcpMs": 3328,
+        "readyMs": 3283.8,
+        "transferBytes": 133559,
+        "domNodes": 6,
+        "longTasks": 2,
+        "taskMs": 927.1,
+        "scriptMs": 472.5,
+        "layoutMs": 37.1
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 4.9,
+          "commitMs": 42.7,
+          "frameMs": 72.5
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.6,
+          "commitMs": 11.2,
+          "frameMs": 31.1
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "optimised",
+      "network": "none",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 64,
+        "fcpMs": 80,
+        "readyMs": 54.5,
+        "transferBytes": 77073,
+        "domNodes": 66,
+        "longTasks": 0,
+        "taskMs": 115.5,
+        "scriptMs": 35.8,
+        "layoutMs": 13.6
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 0.6,
+          "commitMs": 1.5,
+          "frameMs": 23.4
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.1,
+          "commitMs": 0.4,
+          "frameMs": 12.2
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "optimised",
+      "network": "none",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 179,
+        "fcpMs": 256,
+        "readyMs": 202.3,
+        "transferBytes": 77073,
+        "domNodes": 66,
+        "longTasks": 1,
+        "taskMs": 480.7,
+        "scriptMs": 173.5,
+        "layoutMs": 59.4
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 5.1,
+          "commitMs": 9.3,
+          "frameMs": 16
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.6,
+          "commitMs": 1.5,
+          "frameMs": 6.4
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "optimised",
+      "network": "fast3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 767.3,
+        "fcpMs": 784,
+        "readyMs": 757.9,
+        "transferBytes": 77073,
+        "domNodes": 66,
+        "longTasks": 0,
+        "taskMs": 108.4,
+        "scriptMs": 34.3,
+        "layoutMs": 12.9
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 0.6,
+          "commitMs": 1.5,
+          "frameMs": 19.3
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.1,
+          "commitMs": 0.3,
+          "frameMs": 2.7
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "optimised",
+      "network": "fast3g",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 983.3,
+        "fcpMs": 992,
+        "readyMs": 931.6,
+        "transferBytes": 77073,
+        "domNodes": 66,
+        "longTasks": 1,
+        "taskMs": 542.8,
+        "scriptMs": 190.5,
+        "layoutMs": 67.3
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 2.7,
+          "commitMs": 7.3,
+          "frameMs": 14.8
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.4,
+          "commitMs": 1.4,
+          "frameMs": 7.3
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "optimised",
+      "network": "slow3g",
+      "cpuRate": 1,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 2133.1,
+        "fcpMs": 2140,
+        "readyMs": 2123.5,
+        "transferBytes": 77073,
+        "domNodes": 66,
+        "longTasks": 0,
+        "taskMs": 120.2,
+        "scriptMs": 36,
+        "layoutMs": 13.1
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 0.7,
+          "commitMs": 1.6,
+          "frameMs": 18.6
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.1,
+          "commitMs": 0.4,
+          "frameMs": 10.2
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    },
+    {
+      "page": "optimised",
+      "network": "slow3g",
+      "cpuRate": 4,
+      "motion": "normal",
+      "cache": "cold",
+      "runs": 5,
+      "errors": [],
+      "consoleErrors": [],
+      "failedChecks": [],
+      "median": {
+        "loadMs": 2332.1,
+        "fcpMs": 2344,
+        "readyMs": 2268.9,
+        "transferBytes": 77073,
+        "domNodes": 66,
+        "longTasks": 1,
+        "taskMs": 549.9,
+        "scriptMs": 197.8,
+        "layoutMs": 62.3
+      },
+      "clicks": [
+        {
+          "label": "open first",
+          "handlerMs": 2.8,
+          "commitMs": 7.1,
+          "frameMs": 16
+        },
+        {
+          "label": "close first",
+          "handlerMs": 0.5,
+          "commitMs": 1.6,
+          "frameMs": 12.9
+        }
+      ],
+      "evals": {
+        "open count": [
+          "1"
+        ],
+        "open count after close": [
+          "0"
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T12:47:50.889Z"
+}

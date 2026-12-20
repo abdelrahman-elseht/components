@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northside Coffee – Discount options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Same tokens as index.html, so each option looks like it belongs to the page */
+  :root {
+    --primary: #490f24;
+    --secondary: #e7dac3;
+    --white: #f8f4ec;
+    --accent: #d7ad58;
+    --line: #52473d;
+    --black: #211b1c;
+    --small-txt: #6b635c;
+    --radius-card: 12px;
+    --radius-button: 12px;
+    --glass-blur: 13px;
+    --glass-mask: linear-gradient(180deg, transparent 0%, transparent 25%, rgba(0, 0, 0, 0.5) 48%, #000 65%, #000 100%);
+    --glass-gradient:
+      linear-gradient(180deg, rgba(58, 18, 30, 0) 0%, rgba(58, 18, 30, 0) 25%, rgba(58, 18, 30, 0.035) 35%, rgba(58, 18, 30, 0.3) 49%, rgba(74, 25, 43, 0.7) 63%, rgba(53, 16, 31, 0.92) 82%, rgba(34, 8, 16, 0.98) 100%),
+      linear-gradient(180deg, rgba(147, 72, 99, 0) 0%, rgba(147, 72, 99, 0) 39%, rgba(147, 72, 99, 0.065) 54%, rgba(147, 72, 99, 0.025) 66%, rgba(147, 72, 99, 0) 81%, rgba(147, 72, 99, 0) 100%);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #cbbda0; }
+  body { font-family: 'Open Sans', sans-serif; color: var(--primary); padding: 32px 16px 64px; display: flex; flex-direction: column; align-items: center; gap: 40px; }
+  img { display: block; }
+  button { font: inherit; border: 0; background: none; cursor: pointer; }
+
+  /* ---------- labels around each option (not part of the design) ---------- */
+  .opt-wrap { width: 390px; }
+  .opt-label { font: 600 14px/1.3 'Poppins', sans-serif; color: var(--primary); margin-bottom: 4px; }
+  .opt-note { font: 400 12px/1.4 'Open Sans', sans-serif; color: var(--small-txt); margin-bottom: 10px; }
+
+  /* ---------- the canvas: 390px, the page's cream, 16px padding ---------- */
+  .opt { width: 390px; background: var(--secondary); padding: 16px; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .row { display: flex; gap: 8px; width: 358px; }
+
+  /* ---------- shared product card (175 x 220, as in the "Recommended" rows) ---------- */
+  .product { position: relative; width: 175px; height: 220px; flex: 0 0 175px; border-radius: 14px; overflow: hidden; color: var(--white); }
+  .product-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+  .glass {
+    position: absolute; left: -8px; width: calc(100% + 16px); top: 38px; bottom: -4px;
+    -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+    -webkit-mask-image: var(--glass-mask); mask-image: var(--glass-mask);
+    background-image: var(--glass-gradient); pointer-events: none;
+  }
+  .product-info { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 3px; }
+  .p-name { font: 600 14px/1.2 'Open Sans', sans-serif; color: var(--white); }
+  .p-desc { font: 400 10px/1.2 'Open Sans', sans-serif; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-plain { font: 400 14px/1.2 'Open Sans', sans-serif; color: var(--white); }
+  .p-plain .cur { font-size: 10px; }
+
+  /* ---------- shared offer card (323 x 226, as on the home page) ---------- */
+  .offer { position: relative; width: 323px; height: 226px; flex: 0 0 auto; border-radius: var(--radius-card); overflow: hidden; color: var(--white); }
+  .offer-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .offer .glass { top: 10px; }
+  .offer-body { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .offer-title { font: 600 16px/1.2 'Open Sans', sans-serif; color: var(--white); }
+  .offer-detail { font: 400 10px/1.2 'Open Sans', sans-serif; color: var(--white); }
+  .offer-cta { align-self: flex-start; width: 122px; height: 30px; border-radius: var(--radius-button); background: var(--accent); color: var(--primary); font: 600 14px/1 'Open Sans', sans-serif; margin-top: 2px; }
+
+  /* =====================================================
+     OPTION 1 — Slashed price + gold corner badge
+     ===================================================== */
+  .o1-badge { position: absolute; left: 10px; top: 10px; padding: 4px 9px; border-radius: 999px; background: var(--accent); color: var(--primary); font: 600 11px/1 'Poppins', sans-serif; z-index: 1; }
+  .o1-price { display: flex; align-items: baseline; gap: 6px; font: 400 12px/1.2 'Open Sans', sans-serif; }
+  .o1-price s { color: rgba(248, 244, 236, 0.6); text-decoration-thickness: 1.5px; }
+  .o1-price b { color: var(--accent); font: 600 15px/1.2 'Poppins', sans-serif; }
+
+  /* =====================================================
+     OPTION 2 — Corner ribbon + stacked prices
+     ===================================================== */
+  .o2-ribbon {
+    position: absolute; top: 22px; right: -38px; width: 150px; padding: 5px 0; text-align: center;
+    transform: rotate(45deg); background: var(--primary); color: var(--accent);
+    font: 600 10px/1 'Open Sans', sans-serif; letter-spacing: 0.08em;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); z-index: 1;
+  }
+  .o2-stack { display: flex; flex-direction: column; gap: 1px; }
+  .o2-was { font: 400 11px/1.2 'Open Sans', sans-serif; color: rgba(248, 244, 236, 0.6); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .o2-now { font: 600 18px/1.1 'Poppins', sans-serif; color: var(--white); }
+  .o2-offer-row { display: flex; align-items: baseline; gap: 8px; }
+  .o2-offer-row .o2-now { font-size: 18px; }
+  .o2-offer-row .o2-was { font-size: 12px; }
+
+  /* =====================================================
+     OPTION 3 — Round sticker + now-then-was
+     ===================================================== */
+  .o3-sticker {
+    position: absolute; left: 10px; top: 10px; width: 52px; height: 52px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    background: var(--accent); color: var(--primary); transform: rotate(-12deg);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35); outline: 1.5px dashed var(--primary); outline-offset: -6px;
+    font: 600 9px/1 'Poppins', sans-serif; letter-spacing: 0.05em; z-index: 1;
+  }
+  .o3-sticker b { font: 600 17px/1 'Poppins', sans-serif; letter-spacing: 0; }
+  .o3-price { display: flex; align-items: baseline; gap: 6px; }
+  .o3-price b { font: 600 15px/1.2 'Poppins', sans-serif; color: var(--white); }
+  .o3-price s { font: 400 12px/1.2 'Open Sans', sans-serif; color: rgba(248, 244, 236, 0.6); text-decoration-thickness: 1.5px; }
+  .o3-offer-sticker { left: auto; right: 14px; top: 14px; width: 64px; height: 64px; }
+  .o3-offer-sticker b { font-size: 20px; }
+
+  /* =====================================================
+     OPTION 4 — Disabled old price chip + NOW tag
+     ===================================================== */
+  .o4-badge { position: absolute; left: 10px; top: 10px; padding: 4px 8px; border-radius: 6px; background: var(--white); color: var(--primary); font: 600 10px/1 'Open Sans', sans-serif; letter-spacing: 0.04em; z-index: 1; }
+  .o4-row { display: flex; align-items: center; gap: 6px; }
+  .o4-was {
+    padding: 2px 6px; border-radius: 6px; background: rgba(33, 27, 28, 0.55);
+    color: rgba(248, 244, 236, 0.5); font: 400 11px/1.2 'Open Sans', sans-serif;
+    text-decoration: line-through; text-decoration-thickness: 1px;
+  }
+  .o4-tag { font: 700 9px/1 'Open Sans', sans-serif; letter-spacing: 0.12em; color: var(--accent); }
+  .o4-now { font: 600 15px/1.2 'Poppins', sans-serif; color: var(--white); }
+  .o4-row.big .o4-was { font-size: 12px; }
+  .o4-row.big .o4-now { font-size: 18px; }
+
+  /* =====================================================
+     OPTION 5 — Top strip + savings line
+     ===================================================== */
+  .o5-strip {
+    position: absolute; left: 0; right: 0; top: 0; height: 24px; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent); color: var(--primary);
+    font: 600 10px/1 'Open Sans', sans-serif; letter-spacing: 0.06em;
+  }
+  .o5-price { display: flex; align-items: baseline; gap: 6px; }
+  .o5-price s { font: 400 12px/1.2 'Open Sans', sans-serif; color: rgba(248, 244, 236, 0.6); text-decoration-thickness: 1.5px; }
+  .o5-price b { font: 600 15px/1.2 'Poppins', sans-serif; color: var(--white); }
+  .o5-save { font: 600 10px/1.2 'Open Sans', sans-serif; color: var(--accent); }
+  .o5-offer-save { font-size: 11px; }
+</style>
+</head>
+<body>
+
+<!-- ============ OPTION 1 ============ -->
+<div class="opt-wrap">
+  <p class="opt-label">1 · Slashed price + gold corner badge</p>
+  <p class="opt-note">Old price struck through in cream, new price in gold, a gold pill badge in the top-left corner.</p>
+  <section class="opt o1">
+    <div class="row">
+      <article class="product">
+        <img class="product-photo" src="assets/offer-1.png" alt="">
+        <div class="glass"></div>
+        <span class="o1-badge">−20%</span>
+        <div class="product-info">
+          <p class="p-name">Iced caramel latte</p>
+          <p class="o1-price"><s>5.40</s><b>4.32 EGP</b></p>
+          <p class="p-desc">Espresso · milk · caramel</p>
+        </div>
+      </article>
+      <article class="product">
+        <img class="product-photo" src="assets/flat-white.png" alt="">
+        <div class="glass"></div>
+        <div class="product-info">
+          <p class="p-name">Northside Flat White</p>
+          <p class="p-plain">5.50 <span class="cur">EGP</span></p>
+          <p class="p-desc">Double espresso, silky oat milk</p>
+        </div>
+      </article>
+    </div>
+    <article class="offer">
+      <img class="offer-img" src="assets/offer-2.png" alt="">
+      <div class="glass"></div>
+      <span class="o1-badge">−20%</span>
+      <div class="offer-body">
+        <p class="offer-title">A better morning</p>
+        <p class="o1-price"><s>10.00</s><b>8.00 EGP</b></p>
+        <p class="offer-detail">Coffee and pastry</p>
+        <button class="offer-cta" type="button">GET OFFER</button>
+      </div>
+    </article>
+  </section>
+</div>
+
+<!-- ============ OPTION 2 ============ -->
+<div class="opt-wrap">
+  <p class="opt-label">2 · Corner ribbon + stacked prices</p>
+  <p class="opt-note">A diagonal burgundy ribbon in the top-right corner reads “SAVE 20%”. The old price sits small above the new one, which is larger.</p>
+  <section class="opt o2">
+    <div class="row">
+      <article class="product">
+        <img class="product-photo" src="assets/offer-1.png" alt="">
+        <div class="glass"></div>
+        <span class="o2-ribbon">SAVE 20%</span>
+        <div class="product-info">
+          <p class="p-name">Iced caramel latte</p>
+          <div class="o2-stack">
+            <s class="o2-was">5.40 EGP</s>
+            <b class="o2-now">4.32 EGP</b>
+          </div>
+          <p class="p-desc">Espresso · milk · caramel</p>
+        </div>
+      </article>
+      <article class="product">
+        <img class="product-photo" src="assets/flat-white.png" alt="">
+        <div class="glass"></div>
+        <div class="product-info">
+          <p class="p-name">Northside Flat White</p>
+          <p class="p-plain">5.50 <span class="cur">EGP</span></p>
+          <p class="p-desc">Double espresso, silky oat milk</p>
+        </div>
+      </article>
+    </div>
+    <article class="offer">
+      <img class="offer-img" src="assets/offer-2.png" alt="">
+      <div class="glass"></div>
+      <span class="o2-ribbon">SAVE 20%</span>
+      <div class="offer-body">
+        <p class="offer-title">A better morning</p>
+        <div class="o2-offer-row">
+          <s class="o2-was">10.00 EGP</s>
+          <b class="o2-now">8.00 EGP</b>
+        </div>
+        <p class="offer-detail">Coffee and pastry</p>
+        <button class="offer-cta" type="button">GET OFFER</button>
+      </div>
+    </article>
+  </section>
+</div>
+
+<!-- ============ OPTION 3 ============ -->
+<div class="opt-wrap">
+  <p class="opt-label">3 · Round sticker + now, then was</p>
+  <p class="opt-note">A tilted gold sticker with a dashed inner ring says “20% OFF”. The new price leads, and the old one follows, struck through.</p>
+  <section class="opt o3">
+    <div class="row">
+      <article class="product">
+        <img class="product-photo" src="assets/offer-1.png" alt="">
+        <div class="glass"></div>
+        <div class="o3-sticker"><span>OFF</span><b>20%</b></div>
+        <div class="product-info">
+          <p class="p-name">Iced caramel latte</p>
+          <p class="o3-price"><b>4.32 EGP</b><s>5.40</s></p>
+          <p class="p-desc">Espresso · milk · caramel</p>
+        </div>
+      </article>
+      <article class="product">
+        <img class="product-photo" src="assets/flat-white.png" alt="">
+        <div class="glass"></div>
+        <div class="product-info">
+          <p class="p-name">Northside Flat White</p>
+          <p class="p-plain">5.50 <span class="cur">EGP</span></p>
+          <p class="p-desc">Double espresso, silky oat milk</p>
+        </div>
+      </article>
+    </div>
+    <article class="offer">
+      <img class="offer-img" src="assets/offer-2.png" alt="">
+      <div class="glass"></div>
+      <div class="o3-sticker o3-offer-sticker"><span>OFF</span><b>20%</b></div>
+      <div class="offer-body">
+        <p class="offer-title">A better morning</p>
+        <p class="o3-price"><b>8.00 EGP</b><s>10.00</s></p>
+        <p class="offer-detail">Coffee and pastry</p>
+        <button class="offer-cta" type="button">GET OFFER</button>
+      </div>
+    </article>
+  </section>
+</div>
+
+<!-- ============ OPTION 4 ============ -->
+<div class="opt-wrap">
+  <p class="opt-label">4 · Disabled old price + NOW tag</p>
+  <p class="opt-note">The old price sits in a greyed-out, struck-through chip, like a disabled control. A small “NOW” tag leads to the new price. The badge is a cream tag.</p>
+  <section class="opt o4">
+    <div class="row">
+      <article class="product">
+        <img class="product-photo" src="assets/offer-1.png" alt="">
+        <div class="glass"></div>
+        <span class="o4-badge">−20% TODAY</span>
+        <div class="product-info">
+          <p class="p-name">Iced caramel latte</p>
+          <div class="o4-row">
+            <span class="o4-was">5.40</span>
+            <span class="o4-tag">NOW</span>
+            <b class="o4-now">4.32 EGP</b>
+          </div>
+          <p class="p-desc">Espresso · milk · caramel</p>
+        </div>
+      </article>
+      <article class="product">
+        <img class="product-photo" src="assets/flat-white.png" alt="">
+        <div class="glass"></div>
+        <div class="product-info">
+          <p class="p-name">Northside Flat White</p>
+          <p class="p-plain">5.50 <span class="cur">EGP</span></p>
+          <p class="p-desc">Double espresso, silky oat milk</p>
+        </div>
+      </article>
+    </div>
+    <article class="offer">
+      <img class="offer-img" src="assets/offer-2.png" alt="">
+      <div class="glass"></div>
+      <span class="o4-badge" style="left:auto; right:14px; top:14px;">−20% TODAY</span>
+      <div class="offer-body">
+        <p class="offer-title">A better morning</p>
+        <div class="o4-row big">
+          <span class="o4-was">10.00</span>
+          <span class="o4-tag">NOW</span>
+          <b class="o4-now">8.00 EGP</b>
+        </div>
+        <p class="offer-detail">Coffee and pastry</p>
+        <button class="offer-cta" type="button">GET OFFER</button>
+      </div>
+    </article>
+  </section>
+</div>
+
+<!-- ============ OPTION 5 ============ -->
+<div class="opt-wrap">
+  <p class="opt-label">5 · Gold top strip + savings line</p>
+  <p class="opt-note">A full-width gold strip across the top reads “20% OFF TODAY”. Below the prices, a gold line says how much the guest saves.</p>
+  <section class="opt o5">
+    <div class="row">
+      <article class="product">
+        <img class="product-photo" src="assets/offer-1.png" alt="">
+        <div class="glass"></div>
+        <div class="o5-strip">20% OFF TODAY</div>
+        <div class="product-info">
+          <p class="p-name">Iced caramel latte</p>
+          <p class="o5-price"><s>5.40</s><b>4.32 EGP</b></p>
+          <p class="o5-save">You save 1.08 EGP</p>
+          <p class="p-desc">Espresso · milk · caramel</p>
+        </div>
+      </article>
+      <article class="product">
+        <img class="product-photo" src="assets/flat-white.png" alt="">
+        <div class="glass"></div>
+        <div class="product-info">
+          <p class="p-name">Northside Flat White</p>
+          <p class="p-plain">5.50 <span class="cur">EGP</span></p>
+          <p class="p-desc">Double espresso, silky oat milk</p>
+        </div>
+      </article>
+    </div>
+    <article class="offer">
+      <img class="offer-img" src="assets/offer-2.png" alt="">
+      <div class="glass"></div>
+      <div class="o5-strip">20% OFF TODAY</div>
+      <div class="offer-body">
+        <p class="offer-title">A better morning</p>
+        <p class="o5-price"><s>10.00</s><b>8.00 EGP</b></p>
+        <p class="o5-save o5-offer-save">You save 2.00 EGP</p>
+        <p class="offer-detail">Coffee and pastry</p>
+        <button class="offer-cta" type="button">GET OFFER</button>
+      </div>
+    </article>
+  </section>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Footer preview</title>
+<link rel="stylesheet" href="FooterWordmarkRise.module.css">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f4f4f4; }
+  .filler { min-height: 150vh; padding: 2rem; color: #333; }
+</style>
+</head>
+<body>
+<div class="filler"><h1>Page content</h1><p>Scroll down to the footer.</p></div>
+
+<footer class="root">
+  <div aria-hidden="true" class="glow" data-reveal></div>
+  <div class="inner">
+    <div class="top rise" data-reveal>
+      <div class="brandCol">
+        <a href="#" class="brand">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="mark">
+            <rect width="24" height="24" rx="6" fill="#045f64"/>
+            <path d="M5 19 C 9.5 8.9, 5 5, 19 5" fill="none" stroke="#c6f56f" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="19" cy="5" r="1.8" fill="#c6f56f"/>
+          </svg>
+          <span class="brandName">Tween UI</span>
+        </a>
+        <p class="desc">GSAP &amp; CSS animated components for React. Copy the source, own the animation.</p>
+        <ul aria-label="Social links" class="socials">
+          <li><a href="#" class="social" aria-label="Tween UI on GitHub">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="socialIcon"><circle cx="12" cy="12" r="10"/></svg>
+          </a></li>
+        </ul>
+      </div>
+      <nav aria-label="Footer" class="nav">
+        <div class="group">
+          <p class="groupHeading">Components</p>
+          <ul class="groupList">
+            <li><a href="#" class="link"><span class="srOnly">All components</span><span aria-hidden="true" class="roll"><span class="rollChar" style="--i:0">A</span><span class="rollChar" style="--i:1">l</span><span class="rollChar" style="--i:2">l</span><span class="rollChar" style="--i:3"> </span><span class="rollChar" style="--i:4">c</span><span class="rollChar" style="--i:5">o</span><span class="rollChar" style="--i:6">m</span><span class="rollChar" style="--i:7">p</span><span class="rollChar" style="--i:8">o</span><span class="rollChar" style="--i:9">n</span><span class="rollChar" style="--i:10">e</span><span class="rollChar" style="--i:11">n</span><span class="rollChar" style="--i:12">t</span><span class="rollChar" style="--i:13">s</span></span></a></li>
+            <li><a href="#" class="link">Sliding Tabs</a></li>
+          </ul>
+        </div>
+        <div class="group">
+          <p class="groupHeading">Community</p>
+          <ul class="groupList">
+            <li><a href="#" class="link">GitHub</a></li>
+            <li><a href="#" class="link">Report an issue</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="wordBox">
+      <p aria-hidden="true" class="wordmark" data-reveal>
+        <svg class="wordSvg" viewBox="0 0 1000 180" focusable="false">
+          <defs>
+            <linearGradient id="fwr-fade" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0.13" stop-color="#9fd4d6" stop-opacity="0"/>
+              <stop offset="1" stop-color="#9fd4d6" stop-opacity="0.7"/>
+            </linearGradient>
+            <linearGradient id="fwr-fade-m" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0.13" stop-color="#9fd4d6" stop-opacity="0.7"/>
+              <stop offset="0.88" stop-color="#9fd4d6" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <text class="wordText" x="0" y="150" textLength="1000" lengthAdjust="spacing">TWEEN UI</text>
+        </svg>
+      </p>
+    </div>
+
+    <div class="bottom riseLate" data-reveal>
+      <p class="notice">© 2026 Tween UI</p>
+      <ul class="legal">
+        <li><a href="#" class="legalLink">MIT License</a></li>
+        <li><a href="#" class="legalLink">Changelog</a></li>
+      </ul>
+    </div>
+  </div>
+  <script>(function(){var r=document.currentScript.parentElement;if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;r.setAttribute('data-fwr-js','');var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.setAttribute('data-in','')}else{e.target.removeAttribute('data-in')}})},{rootMargin:'0px 0px -10% 0px'});r.querySelectorAll('[data-reveal]').forEach(function(el){io.observe(el)})})();</script>
+</footer>
+</body>
+</html>

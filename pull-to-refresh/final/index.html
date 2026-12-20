@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pull to refresh, hand-free</title>
+  <link rel="stylesheet" href="pull-to-refresh.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <main class="stage" data-stage>
+    <div class="browser">
+      <div class="browser-bar">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+        <span class="url">today.app</span>
+        <span class="bar-spacer"></span>
+      </div>
+      <section class="ptr" data-ptr="web" aria-label="Refreshable content">
+        <div class="ptr-rays" data-ptr-rays aria-hidden="true"></div>
+        <div class="ptr-content" data-ptr-content></div>
+        <span class="ptr-live" data-ptr-live aria-live="polite"></span>
+      </section>
+    </div>
+
+    <div class="phone">
+      <div class="phone-screen">
+        <section class="ptr" data-ptr="phone" aria-label="Refreshable content">
+          <div class="ptr-rays" data-ptr-rays aria-hidden="true"></div>
+          <div class="ptr-content" data-ptr-content></div>
+          <span class="ptr-live" data-ptr-live aria-live="polite"></span>
+        </section>
+        <span class="notch"></span>
+      </div>
+    </div>
+  </main>
+
+  <script src="pull-to-refresh.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

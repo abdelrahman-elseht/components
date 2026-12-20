@@ -1,0 +1,102 @@
+﻿/*
+ * FAQ motion, CSS only.
+ *   POP   = the original SEND spring   (visualDuration 0.42s, bounce 0.28)
+ *   SHIFT = the original SHIFT spring  (visualDuration 0.40s, bounce 0.10)
+ * Both are sampled into linear() curves, so the bounce is kept. Opacity and
+ * transform run on the compositor; no JavaScript runs per frame.
+ */
+
+.item {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The question bubble: press feedback, colour change without motion-library cost */
+.question {
+  transition:
+    transform 0.2s ease-out,
+    background-color 0.2s ease-out,
+    color 0.2s ease-out,
+    box-shadow 0.2s ease-out;
+}
+.question:active {
+  transform: scale(0.97);
+}
+
+/* Slot that grows from 0 to the answer's height. Bubbles below slide, like layout="position". */
+.track {
+  display: grid;
+  grid-template-rows: 0fr;
+  /* closing: the answer fades first (0.16s), then the space closes */
+  transition: grid-template-rows 0.42s linear(0 0%, 0.023 4.2%, 0.08 8.3%, 0.157 12.5%, 0.244 16.7%, 0.334 20.8%, 0.422 25%, 0.505 29.2%, 0.582 33.3%, 0.65 37.5%, 0.71 41.7%, 0.763 45.8%, 0.807 50%, 0.845 54.2%, 0.877 58.3%, 0.903 62.5%, 0.925 66.7%, 0.942 70.8%, 0.956 75%, 0.967 79.2%, 0.976 83.3%, 0.983 87.5%, 0.988 91.7%, 0.992 95.8%, 1 100%) 0.16s;
+}
+.track[data-open] {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.42s linear(0 0%, 0.023 4.2%, 0.08 8.3%, 0.157 12.5%, 0.244 16.7%, 0.334 20.8%, 0.422 25%, 0.505 29.2%, 0.582 33.3%, 0.65 37.5%, 0.71 41.7%, 0.763 45.8%, 0.807 50%, 0.845 54.2%, 0.877 58.3%, 0.903 62.5%, 0.925 66.7%, 0.942 70.8%, 0.956 75%, 0.967 79.2%, 0.976 83.3%, 0.983 87.5%, 0.988 91.7%, 0.992 95.8%, 1 100%);
+}
+
+/* Clips the slot. The padding and negative margin keep the avatar's shadow visible. */
+.clip {
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 24px;
+  margin-bottom: -24px;
+  visibility: hidden; /* closed: hidden from the eye and from focus (after the close finishes) */
+  transition: visibility 0s linear 0.58s;
+}
+.track[data-open] .clip {
+  visibility: visible;
+  transition: none;
+}
+
+/* The answer row: bubble and avatar */
+.row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.75rem; /* the 12px gap between question and answer */
+  transform-origin: right bottom;
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 0.16s cubic-bezier(0.4, 0, 1, 1),
+    transform 0.16s cubic-bezier(0.4, 0, 1, 1);
+}
+.track[data-open] .row {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: pop 0.57s linear(0 0%, 0.038 4.2%, 0.131 8.3%, 0.253 12.5%, 0.386 16.7%, 0.516 20.8%, 0.635 25%, 0.739 29.2%, 0.825 33.3%, 0.894 37.5%, 0.946 41.7%, 0.984 45.8%, 1.01 50%, 1.026 54.2%, 1.035 58.3%, 1.038 62.5%, 1.038 66.7%, 1.035 70.8%, 1.03 75%, 1.025 79.2%, 1.02 83.3%, 1.015 87.5%, 1.011 91.7%, 1.008 95.8%, 1 100%);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question,
+  .question:active,
+  .track,
+  .track[data-open],
+  .clip,
+  .row,
+  .track[data-open] .row {
+    transition: none;
+    animation: none;
+  }
+  .question:active {
+    transform: none;
+  }
+  .track[data-open] .row {
+    opacity: 1;
+    transform: none;
+  }
+}

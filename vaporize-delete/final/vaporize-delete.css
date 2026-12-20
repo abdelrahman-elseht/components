@@ -1,0 +1,405 @@
+/*
+ * Vaporize delete: pure CSS. No framework, no per-frame JavaScript.
+ *
+ * Colours and durations read the project's tokens when they exist (for example --card or
+ * --duration-deliberate). Where a token is missing, the value after the comma is used: the
+ * fallbacks for durations and easings are the values the React original falls back to; the
+ * colours are guesses for the project's theme.
+ */
+
+/* ---------- stage and card ---------- */
+
+.vd {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: min(380px, 100%);
+  height: 372px;
+  padding-top: 16px;
+  color: var(--foreground, #18181b);
+  font-family: inherit;
+}
+
+.vd-card {
+  width: min(300px, 100%);
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.vd-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+}
+
+.vd-hash {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary, #71717a);
+}
+
+.vd-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.vd-count {
+  margin: 0 0 0 auto;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary, #a1a1aa);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- message list ---------- */
+
+.vd-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+
+/* One grid row per message. Its track collapses to 0fr when the message is deleted. */
+.vd-msg {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.vd-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.vd-row {
+  display: flex;
+  gap: 8px;
+  padding: 8px 8px 0 0;
+  transition: opacity var(--duration-base, 220ms) var(--ease-entrance, ease-out);
+}
+
+.vd-msg[data-deleted] .vd-row {
+  opacity: 0;
+  transition-duration: var(--duration-fast, 150ms);
+  transition-timing-function: var(--ease-exit, ease-in);
+}
+
+/* 24 px face (placeholder for the project's Avatar, size sm). Initials show under the picture. */
+.vd-avatar {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-muted, #e4e4e7);
+  color: var(--text-secondary, #71717a);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.vd-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vd-body {
+  min-width: 0;
+}
+
+.vd-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.vd-name {
+  font-weight: 500;
+  color: var(--foreground, #18181b);
+}
+
+.vd-time {
+  color: var(--text-tertiary, #a1a1aa);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the bubble hangs under the name line; its top-left corner is flat towards the face */
+.vd-bubble {
+  position: relative;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 220px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border-top-left-radius: 4px;
+  background: var(--bg-subtle, #f4f4f5);
+  color: var(--foreground, #18181b);
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 1;
+}
+
+.vd-msg[data-deleted] .vd-bubble {
+  opacity: 0;
+}
+
+/* delete control: hidden until hover or keyboard focus; always shown on touch screens */
+.vd-delete {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border-control, #d4d4d8);
+  border-radius: 999px;
+  background: var(--card, #ffffff);
+  color: var(--text-secondary, #71717a);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity var(--duration-fast, 150ms) var(--ease-entrance, ease-out);
+}
+
+.vd-bubble:hover .vd-delete,
+.vd-bubble:focus-within .vd-delete,
+.vd-delete:focus-visible {
+  opacity: 1;
+}
+
+.vd-delete:hover {
+  background: var(--bg-subtle, #f4f4f5);
+  color: var(--foreground, #18181b);
+}
+
+.vd-delete:focus-visible {
+  outline: 2px solid var(--ring, #6d28d9);
+  outline-offset: 2px;
+}
+
+@media (hover: none) {
+  .vd-delete { opacity: 1; }
+}
+
+.vd-i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- vaporize particles ---------- */
+
+.vd-dust-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* A particle starts invisible (base opacity 0). Its delay is set per particle inline; it stays
+   at its end state until it is removed in the animationend handler. */
+.vd-dust {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--text-tertiary, #a1a1aa);
+  opacity: 0;
+  animation: vd-dust var(--duration-deliberate, 450ms) var(--ease-exit, ease-in) forwards;
+}
+
+@keyframes vd-dust {
+  from { transform: translate(0, 0) scale(1); opacity: 0.9; }
+  to   { transform: translate(var(--vd-dx, 0px), var(--vd-dy, 0px)) scale(0.3); opacity: 0; }
+}
+
+/* ---------- empty state line ---------- */
+
+.vd-empty {
+  margin: 0;
+  padding-top: 12px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary, #a1a1aa);
+}
+
+/* ---------- undo toast ---------- */
+
+.vd-toast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.vd-toast[data-visible="false"] {
+  opacity: 0;
+  translate: 0 16px;
+  pointer-events: none;
+}
+
+.vd-toast[data-visible="true"] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.vd-toast-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* red tint: names the deletion (guessed tint colours) */
+.vd-toast-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--tint-red, #fee2e2);
+  color: var(--tint-text-red, #991b1b);
+}
+
+.vd-toast-icon .vd-i {
+  width: 12px;
+  height: 12px;
+}
+
+.vd-toast-text {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--foreground, #18181b);
+  white-space: nowrap;
+}
+
+/* the 28 px action sits 8 px inside the toast (radius 4) */
+.vd-undo {
+  height: 28px;
+  margin-left: 12px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--foreground, #18181b);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.vd-undo:hover {
+  background: var(--bg-subtle, #f4f4f5);
+}
+
+.vd-undo:focus-visible {
+  outline: 2px solid var(--ring, #6d28d9);
+  outline-offset: 2px;
+}
+
+/* ---------- motion ---------- */
+
+/* The row collapses in two steps: the message fades, then (after a beat) the gap closes, so the
+   particles drift off before the next message moves into their place. Motion-only, as in the original. */
+@media (prefers-reduced-motion: no-preference) {
+  .vd-msg {
+    transition: grid-template-rows var(--duration-slow, 350ms) var(--ease-move, ease);
+  }
+
+  .vd-msg[data-deleted] {
+    grid-template-rows: 0fr;
+    transition-delay: var(--duration-base, 220ms);
+  }
+
+  .vd-bubble {
+    transition-property: opacity, filter, scale;
+    transition-duration: var(--duration-base, 220ms);
+    transition-timing-function: var(--ease-entrance, ease-out);
+  }
+
+  .vd-msg[data-deleted] .vd-bubble {
+    filter: blur(4px);
+    scale: 0.96;
+    transition-duration: var(--duration-fast, 150ms);
+    transition-timing-function: var(--ease-exit, ease-in);
+  }
+
+  .vd-toast {
+    transition: opacity var(--duration-base, 220ms) var(--ease-entrance, ease-out),
+      translate var(--duration-base, 220ms) var(--ease-entrance, ease-out);
+  }
+
+  .vd-toast[data-visible="false"] {
+    transition-duration: var(--duration-fast, 150ms);
+    transition-timing-function: var(--ease-exit, ease-in);
+  }
+
+  /* empty line: fades in after the last gap has closed */
+  .vd-empty:not([hidden]) {
+    animation: vd-fade var(--duration-base, 220ms) var(--ease-entrance, ease-out) var(--duration-slow, 350ms) both;
+  }
+
+  @keyframes vd-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+}
+
+/*
+ * Reduced motion: the particles do not drift. Each one still runs for 1 ms so its animationend
+ * fires and it is removed; the delay is cut to zero.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .vd-dust {
+    animation-duration: 1ms;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* ---------- screen reader only ---------- */
+
+.vd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

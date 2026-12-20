@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toast (pure HTML, CSS and JS)</title>
+  <link rel="stylesheet" href="toast.css">
+  <style>
+    /* demo page only: not part of the component */
+    html, body { margin: 0; height: 100%; }
+    body { background: #111111; color: #fafafa; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .demo { position: absolute; left: 0; right: 0; bottom: 120px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 16px; }
+    .demo button { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #26262b; color: #fafafa; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .demo button:hover { background: #32323a; }
+    .demo button:focus-visible { outline: 2px solid #fc4c01; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="demo">
+    <button type="button" data-demo="success">Success</button>
+    <button type="button" data-demo="error">Error</button>
+    <button type="button" data-demo="warning">Warning</button>
+    <button type="button" data-demo="info">Info</button>
+    <button type="button" data-demo="promise">Promise</button>
+    <button type="button" data-demo="undo">Undo</button>
+  </main>
+
+  <script src="toast.js" defer></script>
+  <script>
+    (function () {
+      var T = window.Toast.toast;
+      var actions = {
+        "success": function () { T.success("Changes saved"); },
+        "error": function () { T.error("Upload failed", { description: "Check your connection and try again." }); },
+        "warning": function () { T.warning("Storage almost full", { description: "You have used 92% of your 5 GB." }); },
+        "info": function () { T.info("New version available", { action: { label: "Update", onClick: function () { T("Updating..."); } } }); },
+        "promise": function () {
+          T.promise(new Promise(function (resolve) { setTimeout(function () { resolve({ n: 3 }); }, 1800); }), {
+            loading: "Saving...", success: function (d) { return "Saved " + d.n + " items"; }, error: "Could not save"
+          });
+        },
+        "undo": function () {
+          T("Message deleted", { action: { label: "Undo", onClick: function () { T.success("Message restored"); } } });
+        }
+      };
+      document.querySelectorAll("[data-demo]").forEach(function (button) {
+        button.addEventListener("click", function () { actions[button.getAttribute("data-demo")](); });
+      });
+    })();
+  </script>
+</body>
+</html>

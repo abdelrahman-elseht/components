@@ -1,0 +1,20 @@
+{
+  "brotliBudget": { "app.js": 24000, "app.css": 23000, "index.html": 17000 },
+  "fontFamilies": ["Poppins", "Open Sans", "Tajawal", "SFMono-Regular", "Menlo", "Consolas"],
+  "rawValueMax": { "rawFontSizePx": 8, "rawHexColour": 20 },
+  "protectedSha256": {
+    "confirm-bottom-up/index.html": "95afe07923c3d4e0b5ae478e2a1c23bf444b33b4e33b33bfec0c52ae64c6f25c"
+  },
+  "regressionPatterns": [
+    { "file": "src/app.js", "pattern": "this\\.wrap\\.textContent = text;\\s*return;", "reason": "the price digit roll was replaced by plain text; keep the reel animation (each slot sized to its own digit)" },
+    { "file": "src/app.js", "pattern": "const pick = \\(\\) => \\{[\\s\\S]{0,600}?renderOptionGroups\\(\\)", "reason": "a tap re-renders the whole option list, so the scribble fill never animates; update the rows with syncOptionGroups()" },
+    { "file": "src/app.css", "pattern": "\\.sel-row[^{]*(is-jelly|:active)[^{]*\\{[^}]*(animation|scale)", "reason": "option rows are not buttons: no jelly or press scaling on them" },
+    { "file": "src/app.js", "pattern": "const TAX = 1\\.14", "reason": "taxes were a fixed 1.14 EGP while the label says 14%; compute 14% of the subtotal" },
+    { "file": "src/app.js", "pattern": "\\$\\{o\\.group\\}: \\$\\{o\\.label\\}\\$\\{o\\.price[^\\n]*\\n[^\\n]*cart-item-bottom", "reason": "the cart card lists every option with its group and price and pushes its buttons out; show one line of names" }
+  ],
+  "requiredPatterns": [
+    { "file": "src/app.js", "pattern": "querySelector\\('#photo-track img'\\)", "reason": "the add-to-cart flight must reuse the photo the item window already shows (otherwise it flies blank on a slow network)" },
+    { "file": "src/app.js", "pattern": "cancel\\.addEventListener\\('click', \\(\\) => \\{[\\s\\S]{0,120}closeConfirmReceipt\\(\\)", "reason": "receipt Cancel must close the receipt and return to the cart" },
+    { "file": "src/app.css", "pattern": "\\.cart-desc\\.is-one-line", "reason": "the cart card's options line must stay one line so the card keeps its height" }
+  ]
+}

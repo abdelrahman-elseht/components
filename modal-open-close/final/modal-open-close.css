@@ -1,0 +1,236 @@
+/*
+ * Modal open and close: pure CSS. The state lives on the root as data-open and data-sent; the dialog,
+ * the backdrop, the team card's two subtexts and the status all follow from those attributes.
+ * Motion sits inside no-preference, so reduced motion switches states at once.
+ */
+
+.mo {
+  --mo-d-fast: var(--duration-fast, 150ms);
+  --mo-d-base: var(--duration-base, 250ms);
+  --mo-d-slow: var(--duration-slow, 450ms);
+  --mo-d-instant: var(--duration-instant, 60ms);
+  --mo-ease-entrance: var(--ease-entrance, cubic-bezier(0.22, 1, 0.36, 1));
+  --mo-ease-exit: var(--ease-exit, cubic-bezier(0.7, 0, 0.84, 0));
+  --mo-travel: var(--travel-md, 8px);
+  position: relative;
+  display: flex;
+  height: 340px;
+  width: min(420px, var(--motion-w, 420px));
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  color: var(--foreground, #111);
+}
+
+/* ---- the page behind the dialog ---- */
+.mo-page {
+  width: min(300px, var(--motion-w, 300px));
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 12px;
+  background: var(--card, #fff);
+  padding: 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+.mo-title { margin: 0; font-size: 14px; font-weight: 600; }
+
+.mo-sub {
+  display: grid;
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary, #666);
+}
+.mo-sub > span { grid-area: 1 / 1; }
+
+.mo-members { display: flex; flex-direction: column; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.mo-member { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mo-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-muted, #f4f4f4);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary, #666);
+}
+.mo-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mo-who { min-width: 0; flex: 1; }
+.mo-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.mo-email { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-secondary, #666); }
+.mo-role { flex: none; font-size: 12px; color: var(--text-tertiary, #888); }
+
+/* ---- buttons ---- */
+.mo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mo-btn:focus-visible,
+.mo-icon-btn:focus-visible,
+.mo-input:focus-visible,
+.mo-seg-btn:focus-visible { outline: 2px solid var(--primary, #2563eb); outline-offset: 2px; }
+.mo-btn-dark { background: var(--dark, #171717); color: var(--dark-foreground, #fff); }
+.mo-btn-plain { background: transparent; color: var(--foreground, #111); }
+.mo-btn-plain:hover { background: var(--bg-subtle, #f5f5f5); }
+.mo-btn-full { width: 100%; margin-top: 16px; }
+.mo-icon { width: 16px; height: 16px; flex: none; }
+
+/* ---- the click area behind the dialog; it only takes clicks while open ---- */
+.mo-backdrop { position: absolute; inset: 0; }
+
+/* ---- the dialog ---- */
+.mo-holder {
+  position: absolute;
+  left: 50px;
+  top: 26px;
+  width: min(320px, var(--motion-w, 320px));
+  pointer-events: none;
+}
+
+.mo-dialog {
+  position: relative;
+  border-radius: 12px;
+  background: var(--popover, #fff);
+  padding: 16px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 12px 32px rgb(0 0 0 / 0.14);
+  opacity: 0;
+  scale: 0.96;
+  translate: 0 var(--mo-travel);
+  pointer-events: none;
+}
+.mo[data-open] .mo-dialog {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.mo-icon-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--foreground, #111);
+  cursor: pointer;
+}
+.mo-icon-btn:hover { background: var(--bg-subtle, #f5f5f5); }
+
+.mo-h { margin: 0; padding-right: 32px; font-size: 16px; font-weight: 600; }
+.mo-lede { margin: 8px 0 0; font-size: 14px; color: var(--text-secondary, #666); }
+
+.mo-field { display: block; margin-top: 16px; }
+.mo-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; }
+.mo-input {
+  width: 100%;
+  height: 36px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-control, #d4d4d4);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: var(--background, #fff);
+  color: var(--foreground, #111);
+  font: inherit;
+  font-size: 14px;
+}
+
+.mo-role-label { margin: 20px 0 0; font-size: 13px; font-weight: 500; }
+
+/* the role choice: a segmented control, one radio per option */
+.mo-seg {
+  display: flex;
+  margin-top: 8px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--bg-muted, #f4f4f4);
+}
+.mo-seg-btn {
+  flex: 1;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-secondary, #666);
+  cursor: pointer;
+}
+.mo-seg-btn[aria-checked="true"] {
+  background: var(--card, #fff);
+  color: var(--foreground, #111);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.mo-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+.mo-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- states ---- */
+/* the two subtexts swap: the one for the current state shows */
+.mo-sub-a,
+.mo-sub-b { opacity: 0; translate: 0 4px; filter: blur(2px); }
+.mo:not([data-sent]) .mo-sub-a,
+.mo[data-sent] .mo-sub-b { opacity: 1; translate: 0 0; filter: none; }
+
+/* the backdrop takes clicks only while the dialog is open */
+.mo-backdrop { pointer-events: none; }
+.mo[data-open] .mo-backdrop { pointer-events: auto; }
+
+/* ---- motion: only when the user has not asked for less ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .mo-sub > span {
+    transition: opacity var(--mo-d-fast) var(--mo-ease-exit), filter var(--mo-d-fast) var(--mo-ease-exit), translate var(--mo-d-fast) var(--mo-ease-exit);
+  }
+  .mo:not([data-sent]) .mo-sub-a,
+  .mo[data-sent] .mo-sub-b {
+    transition: opacity var(--mo-d-base) var(--mo-ease-entrance) var(--mo-d-instant), filter var(--mo-d-base) var(--mo-ease-entrance) var(--mo-d-instant), translate var(--mo-d-base) var(--mo-ease-entrance) var(--mo-d-instant);
+  }
+
+  .mo-dialog {
+    transition: opacity var(--mo-d-fast) var(--mo-ease-exit), scale var(--mo-d-fast) var(--mo-ease-exit), translate var(--mo-d-fast) var(--mo-ease-exit);
+  }
+  .mo[data-open] .mo-dialog {
+    transition: opacity var(--mo-d-slow) var(--mo-ease-entrance), scale var(--mo-d-slow) var(--mo-ease-entrance), translate var(--mo-d-slow) var(--mo-ease-entrance);
+  }
+
+  .mo-btn,
+  .mo-icon-btn,
+  .mo-seg-btn { transition: background-color var(--mo-d-fast) var(--mo-ease-entrance); }
+}
+
+/* reduced motion: every state changes at once */
+@media (prefers-reduced-motion: reduce) {
+  .mo *, .mo *::before, .mo *::after { transition: none !important; }
+}
+
+/* ---- dark: the surfaces come from the page's tokens; these only fix the shadow ---- */
+.dark .mo-dialog { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 12px 32px rgb(0 0 0 / 0.5); }
+
+/* ---- demo page only ---- */
+.mo-demo { margin: 0; padding: 32px 16px; min-height: 100vh; background: #f6f6f5; font-family: system-ui, sans-serif; color: #171717; }
+.mo-demo h1 { margin: 0 0 4px; font-size: 20px; }
+.mo-demo .mo-lede-page { margin: 0 0 24px; font-size: 14px; color: #555; }
+.mo-demo .mo-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); justify-items: center; }
+.mo-demo figure { margin: 0; }
+.mo-demo figcaption { margin-bottom: 4px; font-size: 13px; color: #555; text-align: center; }
